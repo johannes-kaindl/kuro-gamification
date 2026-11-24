@@ -49,6 +49,7 @@ import { cwd } from 'node:process';
 
 import { Cdp, attachTo, beimAbbruch, bereiteInstanzVor, entferneFakeManager, installFakeManager as installZentralFakeManager, istAbgebrochen, pollUntil, requireVisible, schliesseEinstellungen as schliesseEinstellungenZentral } from '../../tools/obsidian-cdp/cdp.js';
 import { messeFolge, zeichneFolge } from '../../tools/obsidian-cdp/folge.js';
+import { istZerstoerendJs } from '../../tools/obsidian-cdp/knoepfe.js';
 import { gegenprobeErreichbarkeit, gegenprobeFokus, messeDenkblockKopierbar, messeErreichbarkeit, messeFokusErhalt, mitHoehe, optOutPflicht, zeichneDenkblock, zeichnePflicht, type PflichtTeilurteil } from '../../tools/obsidian-cdp/pflichtpunkte.js';
 import { echoText, startLlmStub } from '../../tools/obsidian-cdp/llm-stub.js';
 import { createBilanz, parseArgs, runDriver } from '../../tools/obsidian-cdp/bilanz.js';
@@ -2113,11 +2114,10 @@ async function sektionDestruktiv(cdp: Cdp): Promise<void> {
     const knoepfe = [...wurzel.querySelectorAll("button")];
     if (knoepfe.length === 0) return null;
     const auffaellig = knoepfe.filter(
-      (b) => b.classList.contains("mod-warning") || b.classList.contains("mod-destructive"),
+      (b) => ${istZerstoerendJs("b")},
     );
     const normal = knoepfe.find(
-      (b) => !b.classList.contains("mod-warning")
-        && !b.classList.contains("mod-destructive")
+      (b) => !${istZerstoerendJs("b")}
         && !b.classList.contains("mod-cta")
         && b.textContent.trim().length > 0,
     );

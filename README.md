@@ -78,7 +78,7 @@ Optionally install the CRT/phosphor aesthetic CSS snippet afterwards — see [Ae
 
 ### Quick start (3 clicks)
 
-1. Open the **Kuro Status** sidebar via the ribbon icon (terminal) or the command palette → "Open status sidebar"
+1. Open the **Kuro Status** sidebar via the ribbon icon (terminal) or the command palette → "Open status"
 2. Tick a checkbox in your daily note → sidebar refreshes within ~1 second
 3. Once you reach Level 2 (200 XP), click the **🎲 Redeem loot** button to redeem your first reward
 

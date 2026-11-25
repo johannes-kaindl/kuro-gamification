@@ -12,6 +12,7 @@
    ========================================================== */
 import type { ChatDailyContext, KuroSettings, KuroSnapshot } from '../types';
 import { parseNumeric } from '../vendor/kit/num';
+import { locateFrontmatter } from '../vendor/kit/frontmatter';
 import { parseNumberFields } from '../utils/numberFields';
 
 export interface DailyExtract {
@@ -28,14 +29,14 @@ export interface DailyExtract {
 
 /** Deckt dieselben Formen ab wie utils/checkboxes.ts (callout-aware). */
 const CHECKBOX_RX = /^[ \t>]*[-*+] (\[[ xX>~\-/!?]\].*)$/gm;
-const FRONTMATTER_RX = /^---\r?\n([\s\S]*?)\r?\n---/;
 
 /** Frontmatter grob lesen — nur flache "key: value"-Zeilen, mehr braucht es hier nicht. */
 function frontmatterOf(text: string): Record<string, string> {
-  const m = FRONTMATTER_RX.exec(text);
-  if (!m) return {};
+  // Zaunregel von Obsidian (getFrontMatterInfo) aus dem Kit: leerer Block, BOM und `---x` wie in Obsidian.
+  const span = locateFrontmatter(text);
+  if (!span) return {};
   const out: Record<string, string> = {};
-  for (const line of m[1].split(/\r?\n/)) {
+  for (const line of span.raw.split(/\r?\n/)) {
     const idx = line.indexOf(':');
     if (idx <= 0) continue;
     out[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();

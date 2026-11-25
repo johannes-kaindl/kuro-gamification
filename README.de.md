@@ -78,7 +78,7 @@ Optional danach das CRT-Phosphor-CSS-Snippet einrichten — siehe [Ästhetik-CSS
 
 ### Schnellstart (3 Klicks)
 
-1. Öffne die **Kuro Status**-Sidebar via Ribbon-Icon (Terminal) oder über die Befehlspalette → „Status-Sidebar öffnen"
+1. Öffne die **Kuro Status**-Sidebar via Ribbon-Icon (Terminal) oder über die Befehlspalette → „Status öffnen"
 2. Hake eine Checkbox in deiner Daily-Note ab → Sidebar refresht binnen ~1 Sekunde
 3. Sobald du Level 2 erreichst (200 XP), klick **🎲 Loot einlösen** für deine erste Belohnung
 

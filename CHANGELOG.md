@@ -1,9 +1,13 @@
 # Changelog
 
-All notable changes to this plugin are documented here.
-This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org).
+All notable changes to this plugin are documented here. This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
+
+### Changed
+
+- The command that opens the status sidebar is now called **Open status** (DE „Status öffnen“), after the sidebar's title; the old name repeated the panel type.
+- Kit pins move to obsidian-kit 0.111.0 and code-kit 0.91.1; `styles.css` takes the kit's current hub bar rules (no visible change).
 
 ## [1.20.2] — 2026-11-24
 

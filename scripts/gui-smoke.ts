@@ -2413,7 +2413,7 @@ async function main(): Promise<void> {
     //
     // Der Pfad kommt aus der LAUFENDEN Instanz, nicht aus `stagingVaultDir(PLUGIN_ID)`.
     // Das ist der Unterschied zum Muster in `tools/obsidian-cdp/README.md` und er ist
-    // load-bearing: der Fehllauf lief gegen `10_Pallas`, und ein Check gegen den
+    // load-bearing: der Fehllauf lief gegen den Arbeits-Vault, und ein Check gegen den
     // Staging-Pfad hätte eine ganz andere Datei geprüft — also genau den Fall nicht
     // gesehen, für den er gebaut ist. Geprüft wird, was gemessen wird.
     const pluginDir = join(vaultInfo.basePath, vaultInfo.configDir, 'plugins', PLUGIN_ID);

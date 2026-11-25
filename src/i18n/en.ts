@@ -72,7 +72,7 @@ export const en: Record<string, string> = {
   'modal.import.success': 'Data imported.',
   'modal.import.error': 'Import failed: {err}',
 
-  'cmd.openStatus': 'Open status sidebar',
+  'cmd.openStatus': 'Open status',
   'cmd.refresh': 'Recompute status',
   'cmd.newChat': 'Start new chat',
   'cmd.pastChats': 'Open past chats…',
@@ -165,7 +165,7 @@ export const en: Record<string, string> = {
   'set.sidebarEnabled.name': 'Sidebar view enabled',
   'set.sidebarEnabled.desc': 'Enables the Kuro status sidebar. When disabled, you can still embed the status via a ```kuro-status``` code block.',
   'set.sidebarOnStartup.name': 'Open sidebar on startup',
-  'set.sidebarOnStartup.desc': 'Open the Kuro status sidebar automatically when Obsidian starts. Off by default — open it anytime via the ribbon icon or the "Open status sidebar" command.',
+  'set.sidebarOnStartup.desc': 'Open the Kuro status sidebar automatically when Obsidian starts. Off by default — open it anytime via the ribbon icon or the "Open status" command.',
 
   'set.advanced.showWelcome': 'Show welcome / getting started',
   'set.advanced.showWelcomeBtn': 'Show',
@@ -271,7 +271,7 @@ export const en: Record<string, string> = {
   'modal.help.step.xp': 'Earn XP from checkboxes, habits and weekly reviews. Tune the amounts under Settings → XP.',
   'modal.help.step.loot': 'Levelling up unlocks loot (small self-care rewards) and lore fragments. The default pack is Plain (calm, in your language).',
   'modal.help.step.pack': 'Want your own flavour? Settings → Loot/Lore/Habits → Export, ask any LLM to rewrite it, then Import. Ready-made packs (Gothic, Cozy) are in the repo\'s packs/ folder.',
-  'modal.help.step.sidebar': 'Open the status sidebar anytime via the ribbon icon or the "Open status sidebar" command.',
+  'modal.help.step.sidebar': 'Open the status sidebar anytime via the ribbon icon or the "Open status" command.',
   'modal.help.close': 'Got it',
   'sidebar.empty.setup.title': 'Let\'s get you set up',
   'sidebar.empty.setup.dailyFolder': 'Daily-notes folder: {path} — change it in settings if your notes live elsewhere.',

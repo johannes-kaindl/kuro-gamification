@@ -5,6 +5,7 @@
    ========================================================== */
 import type { KuroLootTier, KuroPack } from '../types';
 import { MAX_PERSONA_LEN } from '../llm/kuroPrompt';
+import { isPlainObject } from '../vendor/kit/settings_schema';
 
 export interface PackIssue {
   /** Dotted path into the pack, e.g. "loot.epc" or "lore[2].title". */
@@ -25,16 +26,13 @@ export interface ValidateOpts {
 
 const TIERS: KuroLootTier[] = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 
-function isObj(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
 function isStr(v: unknown): v is string { return typeof v === 'string'; }
 
 export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidation {
   const errors: PackIssue[] = [];
   const warnings: PackIssue[] = [];
 
-  if (!isObj(raw)) {
+  if (!isPlainObject(raw)) {
     return { ok: false, errors: [{ path: '', code: 'notObject' }] };
   }
   if (typeof raw.kuroPack !== 'number') {
@@ -50,7 +48,7 @@ export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidat
 
   // ── loot ──
   if (hasLoot) {
-    if (!isObj(raw.loot)) {
+    if (!isPlainObject(raw.loot)) {
       errors.push({ path: 'loot', code: 'lootNotObject' });
     } else {
       for (const [tier, items] of Object.entries(raw.loot)) {
@@ -63,7 +61,7 @@ export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidat
           continue;
         }
         items.forEach((it, i) => {
-          if (!isObj(it) || !isStr(it.name) || !isStr(it.cat)) {
+          if (!isPlainObject(it) || !isStr(it.name) || !isStr(it.cat)) {
             errors.push({ path: `loot.${tier}[${i}]`, code: 'lootItemInvalid', vars: { tier, index: i } });
           }
         });
@@ -83,7 +81,7 @@ export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidat
     } else {
       const seen = new Set<number>();
       raw.lore.forEach((f, i) => {
-        if (!isObj(f) || typeof f.level !== 'number' || !isStr(f.title) || !isStr(f.text)) {
+        if (!isPlainObject(f) || typeof f.level !== 'number' || !isStr(f.title) || !isStr(f.text)) {
           errors.push({ path: `lore[${i}]`, code: 'loreItemInvalid', vars: { index: i } });
           return;
         }
@@ -107,7 +105,7 @@ export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidat
       errors.push({ path: 'habits', code: 'habitsNotArray' });
     } else {
       raw.habits.forEach((h, i) => {
-        if (!isObj(h) || !isStr(h.key) || !isStr(h.label) || typeof h.xp !== 'number') {
+        if (!isPlainObject(h) || !isStr(h.key) || !isStr(h.label) || typeof h.xp !== 'number') {
           errors.push({ path: `habits[${i}]`, code: 'habitItemInvalid', vars: { index: i } });
         }
       });

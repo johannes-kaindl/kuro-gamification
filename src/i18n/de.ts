@@ -79,7 +79,7 @@ export const de: Record<string, string> = {
   'modal.import.error': 'Import fehlgeschlagen: {err}',
 
   /* Commands */
-  'cmd.openStatus': 'Status-Sidebar öffnen',
+  'cmd.openStatus': 'Status öffnen',
   'cmd.refresh': 'Status neu berechnen',
   'cmd.newChat': 'Neues Gespräch beginnen',
   'cmd.pastChats': 'Vergangene Chats öffnen…',
@@ -175,7 +175,7 @@ export const de: Record<string, string> = {
   'set.sidebarEnabled.name': 'Sidebar-View aktiv',
   'set.sidebarEnabled.desc': 'Aktiviert die Kuro-Status-Sidebar. Wenn deaktiviert, kannst du den Status weiterhin per ```kuro-status```-Codeblock einbetten.',
   'set.sidebarOnStartup.name': 'Sidebar beim Start öffnen',
-  'set.sidebarOnStartup.desc': 'Öffnet die Kuro-Status-Sidebar automatisch, wenn Obsidian startet. Standard: aus — du kannst sie jederzeit über das Ribbon-Icon oder den Befehl „Status-Sidebar öffnen" öffnen.',
+  'set.sidebarOnStartup.desc': 'Öffnet die Kuro-Status-Sidebar automatisch, wenn Obsidian startet. Standard: aus — du kannst sie jederzeit über das Ribbon-Icon oder den Befehl „Status öffnen" öffnen.',
 
   'set.advanced.showWelcome': 'Willkommen / Erste Schritte anzeigen',
   'set.advanced.showWelcomeBtn': 'Anzeigen',
@@ -283,7 +283,7 @@ export const de: Record<string, string> = {
   'modal.help.step.xp': 'Sammle XP aus Checkboxen, Habits und Weekly-Reviews. Die Beträge stellst du unter Einstellungen → XP ein.',
   'modal.help.step.loot': 'Level-Aufstiege schalten Loot (kleine Self-Care-Belohnungen) und Lore-Fragmente frei. Das Standard-Paket ist Plain (ruhig, in deiner Sprache).',
   'modal.help.step.pack': 'Eigener Stil? Einstellungen → Loot/Lore/Habits → Exportieren, ein LLM umschreiben lassen, dann Importieren. Fertige Packs (Gothic, Cozy) liegen im packs/-Ordner des Repos.',
-  'modal.help.step.sidebar': 'Öffne die Status-Sidebar jederzeit über das Ribbon-Icon oder den Befehl „Status-Sidebar öffnen".',
+  'modal.help.step.sidebar': 'Öffne die Status-Sidebar jederzeit über das Ribbon-Icon oder den Befehl „Status öffnen".',
   'modal.help.close': 'Verstanden',
   'sidebar.empty.setup.title': 'Lass uns einrichten',
   'sidebar.empty.setup.dailyFolder': 'Daily-Notes-Ordner: {path} — in den Einstellungen ändern, falls deine Notizen woanders liegen.',

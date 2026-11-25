@@ -29,6 +29,7 @@
        validates a JSON.parse'd object (dupes already collapsed),
        not the raw AST. Hand-maintained manifests don't dupe keys.
    ========================================================== */
+import { isPlainObject } from '../vendor/kit/settings_schema';
 
 export interface GateIssue {
   /** Which manifest key / location the issue is about ('' = whole doc). */
@@ -65,9 +66,6 @@ function jsonType(v: unknown): string {
   return typeof v; // 'string' | 'boolean' | 'number' | 'object' | ...
 }
 
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
 
 function checkFundingUrl(value: unknown, issues: GateIssue[]): void {
   if (typeof value === 'string') {

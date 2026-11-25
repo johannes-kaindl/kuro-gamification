@@ -51,7 +51,7 @@ import { activePersona } from './utils/packLibrary';
 
 export default class KuroPlugin extends Plugin {
   // public so views/modals/settings can read/mutate
-  public data: KuroPluginData = JSON.parse(JSON.stringify(DEFAULT_PLUGIN_DATA)) as KuroPluginData;
+  public data: KuroPluginData = structuredClone(DEFAULT_PLUGIN_DATA);
   public dataStore!: DataStore;
   public vaultReader!: VaultReader;
   public logger!: Logger;

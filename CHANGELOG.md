@@ -7,7 +7,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 ### Changed
 
 - The command that opens the status sidebar is now called **Open status** (DE „Status öffnen“), after the sidebar's title; the old name repeated the panel type.
-- Kit pins move to obsidian-kit 0.111.0 and code-kit 0.91.1; `styles.css` takes the kit's current hub bar rules (no visible change).
+- Kit pins move to obsidian-kit 0.115.0 and code-kit 0.96.0; `styles.css` takes the kit's current hub bar rules, the model row's new hint line under the row (the reason for its warning sign) and the chat window's reserve above the floating navigation bar on phones without a home bar.
+- **“Open settings” (welcome dialog, help, sidebar) shows a notice with the way through Settings → Community plugins** when Obsidian cannot open the plugin's tab directly, instead of doing nothing.
 
 ## [1.20.2] — 2026-11-24
 

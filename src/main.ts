@@ -41,6 +41,7 @@ import { kuroConnectionOptions } from './llm/kuroConnection';
 import { createChatArchive, type ChatArchive } from './vendor/kit/chat-archive-store';
 import { clampChatKeep } from './vendor/kit-obsidian/chat-archive-settings';
 import { openChatLeaf } from './vendor/kit-obsidian/chat-leaf';
+import { openPluginSettings } from './vendor/kit-obsidian/plugin-settings';
 import { createLlmConnection, type LlmConnection } from './vendor/kit-obsidian/llm-connection';
 import { buildContext } from './llm/kuroContext';
 import { buildMessages, resolvePersona } from './llm/kuroPrompt';
@@ -487,11 +488,10 @@ export default class KuroPlugin extends Plugin {
 
   /** Open this plugin's own settings tab. */
   openOwnSettings(): void {
-    const setting = (this.app as unknown as {
-      setting?: { open(): void; openTabById(id: string): void };
-    }).setting;
-    setting?.open();
-    setting?.openTabById(this.manifest.id);
+    // Kit `openPluginSettings`: `false`, wenn `app.setting` fehlt oder der Tab nicht aktiv wurde — dann den Weg nennen.
+    if (!openPluginSettings(this.app, this.manifest.id)) {
+      new Notice(t('notice.settingsUnavailable', this.data.settings.language));
+    }
   }
 
   /* ── Persistence ──────────────────────────────────────── */

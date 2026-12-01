@@ -304,6 +304,7 @@ export const en: Record<string, string> = {
   /* Global model — shares the picker with each endpoint row's override */
 
   /* Request */
+  'notice.settingsUnavailable': 'Could not open the settings here. Open them from Settings → Community plugins → Kuro Gamification.',
   'request.dropped': '{n} saved request setting(s) were invalid and were reset to the profile.',
 
   'set.chatDailyContext.name': 'From today\'s note',

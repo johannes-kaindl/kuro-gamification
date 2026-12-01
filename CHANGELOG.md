@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.21.0] — 2026-12-01
+
 ### Changed
 
 - The command that opens the status sidebar is now called **Open status** (DE „Status öffnen“), after the sidebar's title; the old name repeated the panel type.

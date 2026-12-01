@@ -1,20 +1,12 @@
 # Ästhetik-CSS — Gothic-Cyberpunk-CRT-Terminal-Optik
 
-Das Plugin funktioniert auch ohne dieses Snippet — es liefert von Haus aus
-saubere strukturelle CSS mit (siehe `styles.css` im Repo-Root). Dieses Snippet
-ist eine **rein optionale**, separate visuelle Ebene: Phosphor-Grün,
-Scanlines, subtiles CRT-Flackern, ein eigener `[!kuro]`-Callout und
-Glow-Effekte für `[!levelup]`/`[!spoiler]`/`[!streak]`.
+Das Plugin funktioniert auch ohne dieses Snippet — es liefert von Haus aus saubere strukturelle CSS mit (siehe `styles.css` im Repo-Root). Dieses Snippet ist eine **rein optionale**, separate visuelle Ebene: Phosphor-Grün, Scanlines, subtiles CRT-Flackern, ein eigener `[!kuro]`-Callout und Glow-Effekte für `[!levelup]`/`[!spoiler]`/`[!streak]`.
 
-Es liegt hier als Markdown-Codeblock — nicht als getrackte `.css`-Datei im
-Repo —, damit es nie vom CSS-Datei-Lint auf dem Plugin-Quellbaum erfasst
-wird; das Plugin selbst lädt oder bündelt es nie.
+Es liegt hier als Markdown-Codeblock — nicht als getrackte `.css`-Datei im Repo —, damit es nie vom CSS-Datei-Lint auf dem Plugin-Quellbaum erfasst wird; das Plugin selbst lädt oder bündelt es nie.
 
 ## Installation
 
-1. Kopiere das CSS unten in eine neue Datei namens `kuro-gamification.css`
-   innerhalb von `<vault>/.obsidian/snippets/` (leg den Ordner `snippets`
-   an, falls er noch nicht existiert).
+1. Kopiere das CSS unten in eine neue Datei namens `kuro-gamification.css` innerhalb von `<vault>/.obsidian/snippets/` (leg den Ordner `snippets` an, falls er noch nicht existiert).
 2. Settings → Appearance → CSS Snippets → `kuro-gamification` aktivieren.
 
 ## Das CSS

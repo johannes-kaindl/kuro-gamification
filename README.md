@@ -4,10 +4,7 @@
 
 **Neurodivergence-friendly gamification for Obsidian — XP, levels, streaks with freeze tokens, deterministic loot drops, and optional lore, with everything that could escalate off by default.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE)
-[![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE-DOCS)
-[![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases)
-![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.8.7-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.8.7-7c3aed)
 
 Your daily notes already record what you did — this plugin reads them and turns that into XP, levels and a streak that survives a missed day. It runs entirely inside your vault: no account, no server, no network access, and nothing that nags you unless you switch it on yourself.
 
@@ -115,25 +112,13 @@ Optionally install the CRT/phosphor aesthetic CSS snippet afterwards — see [Ae
 
 ### Tasks and pomodoro sessions (optional)
 
-Kuro can award XP for tasks you complete and for pomodoro sessions you finish — **including
-breaks**, which is deliberate: they are the counterweight to hyperfocus, so they are worth
-points too. All three rates start at 0, so nothing counts until you decide it should.
+Kuro can award XP for tasks you complete and for pomodoro sessions you finish — **including breaks**, which is deliberate: they are the counterweight to hyperfocus, so they are worth points too. All three rates start at 0, so nothing counts until you decide it should.
 
-**You tell Kuro what a task is.** Four settings decide it: the frontmatter field that marks a
-note as a task, the value it holds, the field carrying the status, and which status values mean
-"done" (comma-separated, because "done" may have more than one value in your vault). The
-defaults match TaskNotes' own defaults, but they are yours to change — if your vault uses
-`type: 💪 Task` with `status: 6_done_✅`, put that in.
+**You tell Kuro what a task is.** Four settings decide it: the frontmatter field that marks a note as a task, the value it holds, the field carrying the status, and which status values mean "done" (comma-separated, because "done" may have more than one value in your vault). The defaults match TaskNotes' own defaults, but they are yours to change — if your vault uses `type: 💪 Task` with `status: 6_done_✅`, put that in.
 
-If [TaskNotes](https://github.com/callumalpass/tasknotes) is installed and configured
-differently, Kuro offers to adopt its configuration with one click. Pomodoro sessions are read
-from TaskNotes directly when it keeps its history in its own storage. If it writes them into the daily
-note instead, the daily-note pomodoro bonus counts them and the source panel says so.
+If [TaskNotes](https://github.com/callumalpass/tasknotes) is installed and configured differently, Kuro offers to adopt its configuration with one click. Pomodoro sessions are read from TaskNotes directly when it keeps its history in its own storage. If it writes them into the daily note instead, the daily-note pomodoro bonus counts them and the source panel says so.
 
-**The source panel tells you whether any of it works.** It sits in the same section, always
-visible, and shows one line per source: counting (with the rate), readable but sitting at rate
-0, nothing found yet, or unable to count at all — with the reason. It is there because a bonus
-that silently never fires is worse than one that is switched off.
+**The source panel tells you whether any of it works.** It sits in the same section, always visible, and shows one line per source: counting (with the rate), readable but sitting at rate 0, nothing found yet, or unable to count at all — with the reason. It is there because a bonus that silently never fires is worse than one that is switched off.
 
 ### Status code block
 
@@ -170,10 +155,7 @@ Then in Settings → Habits, add e.g.:
 - `draussen` → `🌳 Draußen` → 10 XP
 - `haushalt` → `🏠 Haushalt` → 10 XP
 
-Pomodoros bonus is automatic when `pomodoros >= threshold` (default ≥ 4 → +10 XP). The
-`pomodoros` field also accepts the session array [TaskNotes](https://github.com/callumalpass/tasknotes)
-writes when its `pomodoroStorageLocation` is set to `"daily-notes"` — Kuro counts only
-completed work sessions from that array, ignoring breaks and interrupted sessions.
+Pomodoros bonus is automatic when `pomodoros >= threshold` (default ≥ 4 → +10 XP). The `pomodoros` field also accepts the session array [TaskNotes](https://github.com/callumalpass/tasknotes) writes when its `pomodoroStorageLocation` is set to `"daily-notes"` — Kuro counts only completed work sessions from that array, ignoring breaks and interrupted sessions.
 
 ### Aesthetic CSS
 
@@ -187,14 +169,9 @@ The snippet styles `pre.kuro-status`, `pre.kuro-loot`, and the `[!kuro]`, `[!lev
 
 <sub>The companion chat in the sidebar: the context disclosure showing exactly what gets sent on top, the model row with New, past chats and reload under the input.</sub>
 
-Kuro can talk to you: ask what to start with, say you're stuck, or think out loud about the
-day. It is **off by default** — while `Enable chat` is off, the plugin makes no network
-connection at all and the sidebar looks exactly as before.
+Kuro can talk to you: ask what to start with, say you're stuck, or think out loud about the day. It is **off by default** — while `Enable chat` is off, the plugin makes no network connection at all and the sidebar looks exactly as before.
 
-The chat talks to an **OpenAI-compatible endpoint you configure yourself**. There is no
-preset provider and no cloud default; it is meant for a local server such as
-[LM Studio](https://lmstudio.ai) (`http://localhost:1234`) or
-[Ollama](https://ollama.com) (`http://localhost:11434`).
+The chat talks to an **OpenAI-compatible endpoint you configure yourself**. There is no preset provider and no cloud default; it is meant for a local server such as [LM Studio](https://lmstudio.ai) (`http://localhost:1234`) or [Ollama](https://ollama.com) (`http://localhost:11434`).
 
 If you have the **LLM Endpoint Manager** plugin installed, the chat takes its endpoints and model from there instead, and the settings show the manager's endpoint choice in place of the list. An endpoint of the manager that uses the **Claude API** works too; no extra setting is needed.
 
@@ -211,22 +188,11 @@ An API key you enter for a local endpoint is stored in **Obsidian's keychain**, 
 | Level, XP, streak, freeze tokens, today's progress, open drops, last unlocked lore title | `Nothing` — no note content at all · `Tasks and habits` (default) — the checkbox lines, your configured habit fields and the number fields you list under `Number fields in the note header` (e.g. `tasks: 10`; the value also counts as completed tasks for XP) · `The whole note` |
 | Your notes list (see below) | |
 
-The default deliberately leaves journal prose out of it. Settings → 💬 Kuro chat shows a
-**live preview of exactly what would be sent** from today's note, and the chat tab has the
-same preview behind a disclosure triangle — both render through the same function that
-builds the prompt, so the preview cannot drift from reality.
+The default deliberately leaves journal prose out of it. Settings → 💬 Kuro chat shows a **live preview of exactly what would be sent** from today's note, and the chat tab has the same preview behind a disclosure triangle — both render through the same function that builds the prompt, so the preview cannot drift from reality.
 
-**Notes (📌).** Kuro has no memory of past conversations by design — unless you switch on Past chats, the history is not
-saved and is gone when Obsidian closes, and even a saved chat only reaches the model again if you load it yourself and keep writing. What does persist is a short list of sentences you
-ask it to remember: *"Don't remind me about streaks unprompted."* Add them by writing
-`remember: …` in the chat, or directly in Settings → 📌 Notes, where you can edit and delete
-them at any time. The list holds 20 entries; when it's full the add button is disabled
-rather than silently dropping the oldest one.
+**Notes (📌).** Kuro has no memory of past conversations by design — unless you switch on Past chats, the history is not saved and is gone when Obsidian closes, and even a saved chat only reaches the model again if you load it yourself and keep writing. What does persist is a short list of sentences you ask it to remember: *"Don't remind me about streaks unprompted."* Add them by writing `remember: …` in the chat, or directly in Settings → 📌 Notes, where you can edit and delete them at any time. The list holds 20 entries; when it's full the add button is disabled rather than silently dropping the oldest one.
 
-**Voice.** The tone comes from the active lore pack (`persona` field) — the Cozy pack speaks
-warmly, the Gothic pack darkly — or from your own text in the settings, which overrides it.
-Kuro is instructed not to comment on your numbers unless you ask, and not to act as a
-therapist.
+**Voice.** The tone comes from the active lore pack (`persona` field) — the Cozy pack speaks warmly, the Gothic pack darkly — or from your own text in the settings, which overrides it. Kuro is instructed not to comment on your numbers unless you ask, and not to act as a therapist.
 
 ## How it works
 
@@ -261,6 +227,7 @@ Issues and pull requests are welcome on [GitHub](https://github.com/johannes-kai
 ## License
 
 Code: **AGPL-3.0-or-later** — see [`LICENSE`](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE).
+
 Documentation: **CC BY-SA 4.0** — see [`LICENSE-DOCS`](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE-DOCS).
 
 A commercial license is available for uses incompatible with the AGPL — see [`LICENSING.md`](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSING.md).

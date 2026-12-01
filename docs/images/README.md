@@ -1,12 +1,8 @@
 # Aufnahme-Vertrag — README-Bilder
 
-Dieser Ordner hält die Bilder, die `README.md` und `README.de.md` einbetten. Diese Datei ist
-der **Vertrag** dafür: welche Bilder es gibt, was jedes zeigen muss, in welcher Klasse es
-steht — und wie man sie reproduzierbar neu aufnimmt.
+Dieser Ordner hält die Bilder, die `README.md` und `README.de.md` einbetten. Diese Datei ist der **Vertrag** dafür: welche Bilder es gibt, was jedes zeigen muss, in welcher Klasse es steht — und wie man sie reproduzierbar neu aufnimmt.
 
-Geprüft wird das automatisch: `npm run shots:check` (Workspace-Werkzeug `readme_lint.py`)
-gleicht **Vertrag ↔ Dateien ↔ README-Einbettungen** in alle Richtungen ab. Ein Eintrag ohne
-Datei, eine Datei ohne Eintrag und eine Einbettung ohne Vertragszeile sind je ein Befund.
+Geprüft wird das automatisch: `npm run shots:check` (Workspace-Werkzeug `readme_lint.py`) gleicht **Vertrag ↔ Dateien ↔ README-Einbettungen** in alle Richtungen ab. Ein Eintrag ohne Datei, eine Datei ohne Eintrag und eine Einbettung ohne Vertragszeile sind je ein Befund.
 
 ## Die Bilder
 
@@ -35,25 +31,18 @@ npm run shots -- --port 9401 --only chat.png
 npm run shots:check             # Vertrag ↔ Dateien ↔ README
 ```
 
-Der Vault entsteht unter `$STAGING_VAULTS_DIR/kuro-gamification` — die Variable ist Pflicht;
-ein fest eingebauter Pfad wäre für jeden außer einer Person falsch (und `check-no-abs-paths`
-verbietet ihn zu Recht).
+Der Vault entsteht unter `$STAGING_VAULTS_DIR/kuro-gamification` — die Variable ist Pflicht; ein fest eingebauter Pfad wäre für jeden außer einer Person falsch (und `check-no-abs-paths` verbietet ihn zu Recht).
 
 ## Was der Lauf voraussetzt
 
-- **Ein laufendes Obsidian mit offenem Debug-Port**, im Aufnahme-Vault. Kein LM Studio: der
-  Chat-Verlauf wird gesetzt, nicht generiert (s. u.), und die Modellzeile fragt einen LLM-Stub der Brücke mit zwei Modellnamen (`kuro-demo`), nie einen echten Server.
+- **Ein laufendes Obsidian mit offenem Debug-Port**, im Aufnahme-Vault. Kein LM Studio: der Chat-Verlauf wird gesetzt, nicht generiert (s. u.), und die Modellzeile fragt einen LLM-Stub der Brücke mit zwei Modellnamen (`kuro-demo`), nie einen echten Server.
 - **Sonst nichts.** Kein Modell, kein Server, keine Zugangsdaten.
 - **Obsidians Oberfläche auf Englisch, bevor `--setup` läuft** (`obsidian.json` `"language": "en"` und `localStorage["language"]`). Der erste Plugin-Start übernimmt die Obsidian-Sprache als Kuro-Sprache; in einer deutschen Instanz zeigt der Einstellungs-Tab trotz `language = "en"` im Rezept deutsche Texte (gemessen 2026-10-10).
 - **Höhe des Einstellungs-Bilds:** `settingsBild` simuliert höchstens 7600 px; mit 14 Abschnitten reichen die früheren 6000 nicht mehr und das Bild endet in Leere vor „Notes“.
 
 ## Zwei Festlegungen, die das Ergebnis bestimmen
 
-**1. Der Spielstand wird nicht gesetzt — er wird gerechnet.** `fixture/make-dailies.mjs`
-erzeugt vierzehn Daily Notes relativ zu **heute**, mit Checkboxen und Habit-Frontmatter.
-Level, Gesamt-XP, Streak und Tagesstand im Bild hat Kuro daraus selbst ausgerechnet; kein
-Wert im Treiber ist gesetzt. Feste Datumsangaben wären am Tag nach dem Commit eine
-abgerissene Streak — das Bild dokumentierte dann den Aufnahmetag statt das Plugin.
+**1. Der Spielstand wird nicht gesetzt — er wird gerechnet.** `fixture/make-dailies.mjs` erzeugt vierzehn Daily Notes relativ zu **heute**, mit Checkboxen und Habit-Frontmatter. Level, Gesamt-XP, Streak und Tagesstand im Bild hat Kuro daraus selbst ausgerechnet; kein Wert im Treiber ist gesetzt. Feste Datumsangaben wären am Tag nach dem Commit eine abgerissene Streak — das Bild dokumentierte dann den Aufnahmetag statt das Plugin.
 
 **2. Der Chat-Verlauf wird gesetzt, gerendert wird echt.** Die acht Nachrichten in `chat.png` stehen im Rezept als `chat-history`-Daten. Ein Modell liefert bei jedem Lauf anderen Text, und zwei Aufnahmen sollen dasselbe Bild ergeben. Gesetzt sind nur die Nachrichten (`plugin.chatHistory`, danach `syncChatUI()`) — der Weg dorthin ist der Produktionspfad (das Kit-Fenster bekommt sie als `initial`), und Modellzeile, Kontext-Ausklapper und Layout im Bild sind damit echt. Das Gespräch ist so lang, dass es ohne Rollen in den Ausschnitt passt und mit einer Nachrichtengrenze beginnt (ein angeschnittener Name am oberen Rand sähe im Store-Bild wie ein Fehler aus); das Rezept prüft den Überlauf des Verlaufs und liefert bei einem Überlauf kein Bild statt eines angeschnittenen.
 
@@ -66,32 +55,21 @@ abgerissene Streak — das Bild dokumentierte dann den Aufnahmetag statt das Plu
 | Rechte Seitenleiste aufklappen, Breite 420 px | Der Aufnahme-Vault startet ohne `workspace.json`, und ohne Backlinks/Outline ist die rechte Leiste **eingeklappt** — das erste Hero-Bild zeigte das Panel gar nicht. Die feste Breite verhindert, dass die ASCII-Box umbricht. |
 | Statusleiste per `<style>` ausblenden | Sie schwebt über der rechten Seitenleiste und gehört dem Wirt, nicht dem Plugin. |
 
-Nichts davon wird zurückgestellt: der Aufnahme-Vault ist Wegwerfware und wird bei jedem
-`--setup` neu gebaut. Im Arbeits-Vault des Maintainers läuft der Treiber nicht.
+Nichts davon wird zurückgestellt: der Aufnahme-Vault ist Wegwerfware und wird bei jedem `--setup` neu gebaut. Im Arbeits-Vault des Maintainers läuft der Treiber nicht.
 
 ## Bekannte Bedingung: `status-block.png` mit `--only` aufnehmen
 
-Im **Sammellauf** schlägt dieser eine Shot sporadisch fehl (etwa jeder zweite Lauf), mit
-`npm run shots -- --only status-block.png` läuft er zuverlässig. Die Ursache ist gemessen,
-nicht vermutet — der Treiber gibt sie bei jedem Fehlschlag aus:
+Im **Sammellauf** schlägt dieser eine Shot sporadisch fehl (etwa jeder zweite Lauf), mit `npm run shots -- --only status-block.png` läuft er zuverlässig. Die Ursache ist gemessen, nicht vermutet — der Treiber gibt sie bei jedem Fehlschlag aus:
 
 ```
 · {"datei":"Welcome.md","bloecke":1,"sichtbar":0,"modale":0,"blaetter":1,"preview":1}
 ```
 
-Der einzige gerenderte Kuro-Block liegt dann in der **unsichtbaren CodeMirror-Quelltext-
-ansicht** (0×0); die sichtbare Lesemodus-Ansicht trägt gar keinen. Obsidian hält sie im
-Cache und baut den Codeblock beim Wiedereintritt nicht neu auf. Drei Gegenmittel sind im
-Rezept und reichen einzeln nicht: erneutes Öffnen, `reopenNote`, `previewMode.rerender(true)`.
+Der einzige gerenderte Kuro-Block liegt dann in der **unsichtbaren CodeMirror-Quelltext- ansicht** (0×0); die sichtbare Lesemodus-Ansicht trägt gar keinen. Obsidian hält sie im Cache und baut den Codeblock beim Wiedereintritt nicht neu auf. Drei Gegenmittel sind im Rezept und reichen einzeln nicht: erneutes Öffnen, `reopenNote`, `previewMode.rerender(true)`.
 
-Das ist die Betriebsbedingung „ein Bild pro Obsidian-Start", die der Skill `readme-shots`
-beschreibt — hier trifft sie genau einen Shot. Das Bild selbst ist davon nicht betroffen:
-es entsteht vollständig oder gar nicht, ein halbes gibt es nicht.
+Das ist die Betriebsbedingung „ein Bild pro Obsidian-Start", die der Skill `readme-shots` beschreibt — hier trifft sie genau einen Shot. Das Bild selbst ist davon nicht betroffen: es entsteht vollständig oder gar nicht, ein halbes gibt es nicht.
 
 ## Bewusst nicht im Vertrag
 
-- **Ein Bild vom Streaming.** Ein halb eingelaufener Satz ist ein Zustand, kein Motiv, und
-  bräuchte ein laufendes Modell — womit die Aufnahme von einer Umgebung abhinge, die es
-  beim Leser nicht gibt.
-- **Das Onboarding-Modal.** Es erscheint genau einmal pro Installation; ein Bild davon
-  altert mit dem ersten Textwechsel, ohne dass es jemandem auffällt.
+- **Ein Bild vom Streaming.** Ein halb eingelaufener Satz ist ein Zustand, kein Motiv, und bräuchte ein laufendes Modell — womit die Aufnahme von einer Umgebung abhinge, die es beim Leser nicht gibt.
+- **Das Onboarding-Modal.** Es erscheint genau einmal pro Installation; ein Bild davon altert mit dem ersten Textwechsel, ohne dass es jemandem auffällt.

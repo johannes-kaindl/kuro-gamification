@@ -1,19 +1,12 @@
 # Aesthetic CSS — gothic-cyberpunk CRT terminal look
 
-The plugin works fine without this — it ships with sane structural CSS (see
-`styles.css` in the repo root). This snippet is a **purely optional**,
-separate visual layer: phosphor green, scanlines, subtle CRT flicker, a
-custom `[!kuro]` callout, and glow effects for `[!levelup]`/`[!spoiler]`/`[!streak]`.
+The plugin works fine without this — it ships with sane structural CSS (see `styles.css` in the repo root). This snippet is a **purely optional**, separate visual layer: phosphor green, scanlines, subtle CRT flicker, a custom `[!kuro]` callout, and glow effects for `[!levelup]`/`[!spoiler]`/`[!streak]`.
 
-It's kept here as a markdown code block — not as a tracked `.css` file in the
-repo — so it never gets swept up by CSS-file linting on the plugin's own
-source tree; the plugin itself never loads or bundles it.
+It's kept here as a markdown code block — not as a tracked `.css` file in the repo — so it never gets swept up by CSS-file linting on the plugin's own source tree; the plugin itself never loads or bundles it.
 
 ## Install
 
-1. Copy the CSS below into a new file named `kuro-gamification.css` inside
-   `<vault>/.obsidian/snippets/` (create the `snippets` folder if it doesn't
-   exist yet).
+1. Copy the CSS below into a new file named `kuro-gamification.css` inside `<vault>/.obsidian/snippets/` (create the `snippets` folder if it doesn't exist yet).
 2. Settings → Appearance → CSS Snippets → enable `kuro-gamification`.
 
 ## The CSS

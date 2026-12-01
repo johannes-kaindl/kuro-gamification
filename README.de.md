@@ -4,10 +4,7 @@
 
 **Neurodivergenz-taugliche Gamification für Obsidian — XP, Level, Streaks mit Freeze-Tokens, deterministische Loot-Drops und optionale Lore, off-by-default für alles, was eskalieren könnte.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
-[![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS)
-[![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases)
-![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.8.7-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.8.7-7c3aed)
 
 Deine Daily-Notes halten längst fest, was du getan hast — dieses Plugin liest sie und macht daraus XP, Level und einen Streak, der einen verpassten Tag übersteht. Alles läuft in deinem Vault: kein Account, kein Server, kein Netzwerkzugriff, und nichts nervt dich, solange du es nicht selbst einschaltest.
 
@@ -115,26 +112,13 @@ Optional danach das CRT-Phosphor-CSS-Snippet einrichten — siehe [Ästhetik-CSS
 
 ### Aufgaben und Pomodoro-Sessions (optional)
 
-Kuro kann Punkte für erledigte Aufgaben und abgeschlossene Pomodoro-Sessions vergeben —
-**auch für Pausen**, und das ist Absicht: Pausen sind das Gegengewicht zum Hyperfokus, also
-sind sie Punkte wert. Alle drei Sätze stehen anfangs auf 0; es zählt nichts, bis du es
-einschaltest.
+Kuro kann Punkte für erledigte Aufgaben und abgeschlossene Pomodoro-Sessions vergeben — **auch für Pausen**, und das ist Absicht: Pausen sind das Gegengewicht zum Hyperfokus, also sind sie Punkte wert. Alle drei Sätze stehen anfangs auf 0; es zählt nichts, bis du es einschaltest.
 
-**Du sagst Kuro, was eine Aufgabe ist.** Vier Einstellungen entscheiden das: das
-Frontmatter-Feld, das eine Notiz als Aufgabe ausweist, der Wert darin, das Feld mit dem Status
-und die Werte, die „erledigt" bedeuten (kommagetrennt — „erledigt" hat in manchen Vaults mehr
-als einen Wert). Voreingestellt sind TaskNotes' eigene Standardwerte, aber sie gehören dir:
-Wer `type: 💪 Aufgabe` mit `status: 6_erledigt_✅` fährt, trägt das dort ein.
+**Du sagst Kuro, was eine Aufgabe ist.** Vier Einstellungen entscheiden das: das Frontmatter-Feld, das eine Notiz als Aufgabe ausweist, der Wert darin, das Feld mit dem Status und die Werte, die „erledigt" bedeuten (kommagetrennt — „erledigt" hat in manchen Vaults mehr als einen Wert). Voreingestellt sind TaskNotes' eigene Standardwerte, aber sie gehören dir: Wer `type: 💪 Aufgabe` mit `status: 6_erledigt_✅` fährt, trägt das dort ein.
 
-Ist [TaskNotes](https://github.com/callumalpass/tasknotes) installiert und anders konfiguriert,
-bietet Kuro die Übernahme per Klick an. Pomodoro-Sessions liest Kuro direkt aus TaskNotes,
-wenn es seine Historie im eigenen Speicher führt. Schreibt es sie stattdessen in die Tagesnotiz, zählt
-der Pomodoro-Bonus der Tagesnotiz sie, und das Herkunfts-Panel sagt das.
+Ist [TaskNotes](https://github.com/callumalpass/tasknotes) installiert und anders konfiguriert, bietet Kuro die Übernahme per Klick an. Pomodoro-Sessions liest Kuro direkt aus TaskNotes, wenn es seine Historie im eigenen Speicher führt. Schreibt es sie stattdessen in die Tagesnotiz, zählt der Pomodoro-Bonus der Tagesnotiz sie, und das Herkunfts-Panel sagt das.
 
-**Ob das alles wirkt, sagt das Herkunfts-Panel.** Es steht im selben Abschnitt, immer sichtbar,
-mit einer Zeile je Quelle: zählt (mit Satz), lesbar aber auf Satz 0, noch nichts gefunden, oder
-kann gar nicht zählen — samt Grund. Es gibt das Panel, weil ein Bonus, der still nie feuert,
-schlimmer ist als einer, der aus ist.
+**Ob das alles wirkt, sagt das Herkunfts-Panel.** Es steht im selben Abschnitt, immer sichtbar, mit einer Zeile je Quelle: zählt (mit Satz), lesbar aber auf Satz 0, noch nichts gefunden, oder kann gar nicht zählen — samt Grund. Es gibt das Panel, weil ein Bonus, der still nie feuert, schlimmer ist als einer, der aus ist.
 
 ### Status-Codeblock
 
@@ -171,10 +155,7 @@ In Einstellungen → Habits hinzufügen:
 - `draussen` → `🌳 Draußen` → 10 XP
 - `haushalt` → `🏠 Haushalt` → 10 XP
 
-Pomodoro-Bonus: automatisch wenn `pomodoros >= threshold` (Default ≥ 4 → +10 XP). Das
-Feld `pomodoros` akzeptiert auch das Session-Array, das [TaskNotes](https://github.com/callumalpass/tasknotes)
-schreibt, wenn `pomodoroStorageLocation` auf `"daily-notes"` steht — Kuro zählt daraus nur
-abgeschlossene Work-Sessions, Pausen und abgebrochene Sessions ignoriert es.
+Pomodoro-Bonus: automatisch wenn `pomodoros >= threshold` (Default ≥ 4 → +10 XP). Das Feld `pomodoros` akzeptiert auch das Session-Array, das [TaskNotes](https://github.com/callumalpass/tasknotes) schreibt, wenn `pomodoroStorageLocation` auf `"daily-notes"` steht — Kuro zählt daraus nur abgeschlossene Work-Sessions, Pausen und abgebrochene Sessions ignoriert es.
 
 ### Ästhetik-CSS
 
@@ -188,15 +169,9 @@ Das Snippet stylt `pre.kuro-status`, `pre.kuro-loot` und die Callouts `[!kuro]`,
 
 <sub>Der Companion-Chat in der Seitenleiste: oben der Ausklapper, der zeigt, was tatsächlich gesendet wird, unter der Eingabe die Zeile mit Neu, Vergangene Chats und Modellzeile.</sub>
 
-Kuro kann mit dir reden: fragen, womit du anfangen sollst, sagen, dass du feststeckst, oder
-den Tag laut durchdenken. Der Chat ist **standardmäßig aus** — solange `Chat aktiv` aus ist,
-baut das Plugin überhaupt keine Netzwerkverbindung auf und die Seitenleiste sieht aus wie
-zuvor.
+Kuro kann mit dir reden: fragen, womit du anfangen sollst, sagen, dass du feststeckst, oder den Tag laut durchdenken. Der Chat ist **standardmäßig aus** — solange `Chat aktiv` aus ist, baut das Plugin überhaupt keine Netzwerkverbindung auf und die Seitenleiste sieht aus wie zuvor.
 
-Der Chat spricht mit einem **OpenAI-kompatiblen Endpunkt, den du selbst einträgst**. Es gibt
-keinen voreingestellten Anbieter und keinen Cloud-Default; gedacht ist er für einen lokalen
-Server wie [LM Studio](https://lmstudio.ai) (`http://localhost:1234`) oder
-[Ollama](https://ollama.com) (`http://localhost:11434`).
+Der Chat spricht mit einem **OpenAI-kompatiblen Endpunkt, den du selbst einträgst**. Es gibt keinen voreingestellten Anbieter und keinen Cloud-Default; gedacht ist er für einen lokalen Server wie [LM Studio](https://lmstudio.ai) (`http://localhost:1234`) oder [Ollama](https://ollama.com) (`http://localhost:11434`).
 
 Ist das Plugin **LLM Endpoint Manager** installiert, holt sich der Chat Endpunkte und Modell von dort, und die Einstellungen zeigen statt der Liste dessen Endpunktwahl. Ein Endpunkt des Managers, der die **Claude-API** nutzt, funktioniert ebenfalls; dafür gibt es keine eigene Einstellung.
 
@@ -213,23 +188,11 @@ Ein API-Schlüssel, den du für einen lokalen Endpunkt einträgst, liegt im **Ob
 | Level, XP, Streak, Freeze-Tokens, Tagesfortschritt, offene Drops, zuletzt freigeschalteter Lore-Titel | `Nichts` — kein Notiz-Inhalt · `Aufgaben und Habits` (Standard) — die Checkbox-Zeilen, deine konfigurierten Habit-Felder und die Zahlenfelder, die du unter `Zahlenfelder im Notiz-Kopf` einträgst (z. B. `aufgaben: 10`; der Wert zählt auch als erledigte Aufgaben für XP) · `Die ganze Notiz` |
 | Dein Merkzettel (s. u.) | |
 
-Der Standard lässt Journal-Prosa bewusst außen vor. Einstellungen → 💬 Kuro-Chat zeigt eine
-**Live-Vorschau genau dessen, was aus der heutigen Notiz gesendet würde**, und der Chat-Tab
-hat dieselbe Vorschau hinter einem Aufklapp-Dreieck — beide laufen durch dieselbe Funktion,
-die auch den Prompt baut, die Vorschau kann also nicht von der Wirklichkeit abweichen.
+Der Standard lässt Journal-Prosa bewusst außen vor. Einstellungen → 💬 Kuro-Chat zeigt eine **Live-Vorschau genau dessen, was aus der heutigen Notiz gesendet würde**, und der Chat-Tab hat dieselbe Vorschau hinter einem Aufklapp-Dreieck — beide laufen durch dieselbe Funktion, die auch den Prompt baut, die Vorschau kann also nicht von der Wirklichkeit abweichen.
 
-**Merkzettel (📌).** Kuro hat bewusst kein Gedächtnis für vergangene Gespräche — der Verlauf
-wird, wenn du die vergangenen Chats nicht einschaltest, nicht gespeichert und ist mit dem Schließen von Obsidian weg; und auch ein gespeicherter Chat kommt nur ins Modell zurück, wenn du ihn selbst lädst und weiterschreibst. Was bleibt, ist eine kurze
-Liste von Sätzen, die du dir merken lässt: *„Erinnere mich nicht ungefragt an Streaks."*
-Einträge legst du mit `merk dir: …` im Chat an oder direkt unter Einstellungen →
-📌 Merkzettel, wo du sie jederzeit ändern und löschen kannst. Die Liste fasst 20 Einträge;
-ist sie voll, wird der Hinzufügen-Knopf deaktiviert, statt still den ältesten Eintrag zu
-verwerfen.
+**Merkzettel (📌).** Kuro hat bewusst kein Gedächtnis für vergangene Gespräche — der Verlauf wird, wenn du die vergangenen Chats nicht einschaltest, nicht gespeichert und ist mit dem Schließen von Obsidian weg; und auch ein gespeicherter Chat kommt nur ins Modell zurück, wenn du ihn selbst lädst und weiterschreibst. Was bleibt, ist eine kurze Liste von Sätzen, die du dir merken lässt: *„Erinnere mich nicht ungefragt an Streaks."* Einträge legst du mit `merk dir: …` im Chat an oder direkt unter Einstellungen → 📌 Merkzettel, wo du sie jederzeit ändern und löschen kannst. Die Liste fasst 20 Einträge; ist sie voll, wird der Hinzufügen-Knopf deaktiviert, statt still den ältesten Eintrag zu verwerfen.
 
-**Stimme.** Der Ton kommt aus dem aktiven Lore-Pack (Feld `persona`) — das Cozy-Pack spricht
-warm, das Gothic-Pack düster — oder aus deinem eigenen Text in den Einstellungen, der ihn
-überschreibt. Kuro ist angewiesen, deine Zahlen nur zu kommentieren, wenn du danach fragst,
-und nicht den Therapeuten zu spielen.
+**Stimme.** Der Ton kommt aus dem aktiven Lore-Pack (Feld `persona`) — das Cozy-Pack spricht warm, das Gothic-Pack düster — oder aus deinem eigenen Text in den Einstellungen, der ihn überschreibt. Kuro ist angewiesen, deine Zahlen nur zu kommentieren, wenn du danach fragst, und nicht den Therapeuten zu spielen.
 
 ## Funktionsweise
 
@@ -264,6 +227,7 @@ Issues und Pull-Requests sind auf [GitHub](https://github.com/johannes-kaindl/ku
 ## Lizenz
 
 Code: **AGPL-3.0-or-later** — siehe [`LICENSE`](LICENSE).
+
 Dokumentation: **CC BY-SA 4.0** — siehe [`LICENSE-DOCS`](LICENSE-DOCS).
 
 Für AGPL-inkompatible Nutzung gibt es eine kommerzielle Lizenz-Option — siehe [`LICENSING.md`](LICENSING.md).

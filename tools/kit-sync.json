@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.111.0"
+      "ref": "0.115.0"
     },
     "code-kit": {
-      "ref": "0.91.1"
+      "ref": "0.96.0"
     }
   },
   "targets": [
@@ -46,7 +46,9 @@
         "chat-archive-strings",
         "run-exclusive",
         "chat-archive-store",
-        "settings_schema"
+        "settings_schema",
+        "regexp-escape",
+        "is-record"
       ]
     },
     {
@@ -136,7 +138,8 @@
         "chat-archive-css",
         "status-bar-item",
         "copy-button",
-        "setting-body-host"
+        "setting-body-host",
+        "plugin-settings"
       ],
       "rewrite": [
         [

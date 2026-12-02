@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.22.0] — 2026-12-02
+
 ### Added
 
 - Two new commands: **Open settings** (DE „Einstellungen öffnen“) and **Show welcome** (DE „Willkommen zeigen“), for the buttons that so far only existed inside the plugin’s own windows.

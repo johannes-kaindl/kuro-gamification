@@ -10,7 +10,7 @@ paths:
 
 # Einstellungs-Tab — rein deklarativ
 
-Gotchas zum Einstellungs-Tab (`src/settings/SettingsTab.ts`, `getSettingDefinitions()`), seit 2026-08-18 mit `minAppVersion` 1.13.0, und zur Pack-Ablage in den Einstellungen.
+Gotchas zum Einstellungs-Tab (`src/settings/SettingsTab.ts`, `getSettingDefinitions()`), seit 2026-08-18 deklarativ (`minAppVersion` seit 2026-12-02 1.15.1), und zur Pack-Ablage in den Einstellungen.
 
 - **Der Einstellungs-Tab ist seit 2026-08-18 rein deklarativ** (`minAppVersion` 1.13.0): `getSettingDefinitions()` ist die einzige Wahrheit, `display()` und die ganze imperative Fallback-Maschinerie (`_renderItem`/`_renderControl`/`_section`) sind gelöscht. Damit ist auch die letzte `no-deprecated`-Ausnahme aus `eslint.overrides.mjs` verschwunden — `eslint.overrides.mjs` trägt jetzt nur noch die `parserOptions`.
 

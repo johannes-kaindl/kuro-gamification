@@ -88,9 +88,9 @@ export class KuroChatPanel {
     const d = this.deps;
     this.win = buildChatWindow(this.host, {
       cls: 'kuro-chat',
-      strings: { lang: this.lang, placeholder: t('chat.placeholder', this.lang) },
+      strings: { lang: this.lang, placeholder: t('chat.placeholder') },
       // Der Name gehört zur Figur, also dem Wirt: das Kit bringt keine Texte dafür mit.
-      labels: { user: t('chat.you', this.lang), assistant: t('chat.kuro', this.lang) },
+      labels: { user: t('chat.you'), assistant: t('chat.kuro') },
       send: (messages, h) => d.send(messages, h),
       render: (el, markdown) => d.renderMarkdown(el, markdown),
       header: (el) => this.drawHeader(el),
@@ -98,9 +98,9 @@ export class KuroChatPanel {
       beforeSubmit: (text) => this.beforeSubmit(text),
       empty: {
         when: () => !this.endpointOk,
-        title: t('chat.setup.title', this.lang),
-        text: t('chat.setup.body', this.lang),
-        cta: { label: t('chat.setup.openSettings', this.lang), onClick: () => { d.openSettings(); } },
+        title: t('chat.setup.title'),
+        text: t('chat.setup.body'),
+        cta: { label: t('chat.setup.openSettings'), onClick: () => { d.openSettings(); } },
       },
       initial: d.initial,
       onChange: (h) => { d.onChange(h); },
@@ -137,7 +137,7 @@ export class KuroChatPanel {
       app: this.deps.app,
       containerEl: el,
       llm: this.deps.llm,
-      label: t('chat.tab.chat', this.lang),
+      label: t('chat.tab.chat'),
       strings: { lang: this.lang },
       disabled: () => this.win?.running() ?? false,
     });
@@ -150,16 +150,16 @@ export class KuroChatPanel {
 
   private contextLabel(info: DailyExtract): string {
     return info.mode === 'none'
-      ? t('chat.contextNone', this.lang)
+      ? t('chat.contextNone')
       : info.mode === 'full'
-        ? t('chat.contextFull', this.lang)
+        ? t('chat.contextFull')
         : info.numbers.length > 0
-          ? t('chat.contextToggleNumbers', this.lang, {
+          ? t('chat.contextToggleNumbers', {
               tasks: info.tasks.length,
               habits: info.habits.length,
               numbers: info.numbers.length,
             })
-          : t('chat.contextToggle', this.lang, {
+          : t('chat.contextToggle', {
               tasks: info.tasks.length,
               habits: info.habits.length,
             });
@@ -167,7 +167,7 @@ export class KuroChatPanel {
 
   private contextBody(info: DailyExtract): string {
     const body = renderDailyExtract(info);
-    return body === '' ? t('set.chatDailyContext.previewEmpty', this.lang) : body;
+    return body === '' ? t('set.chatDailyContext.previewEmpty') : body;
   }
 
   private drawContextLine(el: HTMLElement): void {

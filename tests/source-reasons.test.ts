@@ -5,7 +5,7 @@ import type { TaskNotesInput } from '../src/engine/TaskNotesXp';
 import { DEFAULT_SETTINGS } from '../src/types';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
-import { t } from '../src/i18n';
+import { setLang, t } from '../src/i18n';
 
 const CFG = (loc: string) => ({
   identification: { method: 'tag' as const, tag: 'task' },
@@ -37,7 +37,8 @@ describe('src.reason.* — Platzhalter', () => {
   it.each(['en', 'de'] as const)('füllt in %s jede Kombination aus Grund und Fakten vollständig', (lang) => {
     for (const inp of scenarios()) {
       for (const d of diagnoseSources(inp)) {
-        const text = t(`src.reason.${d.reason}`, lang, d.facts);
+        setLang(lang);
+        const text = t(`src.reason.${d.reason}`, d.facts);
         expect(text).not.toMatch(/\{\w+\}/);
         expect(text).not.toBe(`src.reason.${d.reason}`);
       }

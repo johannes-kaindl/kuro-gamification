@@ -13,18 +13,16 @@ import { LoreEngine } from '../engine/LoreEngine';
 import { t } from '../i18n';
 
 export function registerCommands(plugin: KuroPlugin): void {
-  const lang = () => plugin.data.settings.language;
-
   plugin.addCommand({
     id: 'open-status',
-    name: t('cmd.openStatus', lang()),
+    name: t('cmd.openStatus'),
     callback: () => plugin.activateSidebar(),
   });
 
   // UI-STANDARD § 11: Verb plus Gegenstand, Auslassungspunkte hinter dem Dialog; beide nur bei offenem Chat-Tab (`checkCallback`).
   plugin.addCommand({
     id: 'new-chat',
-    name: t('cmd.newChat', lang()),
+    name: t('cmd.newChat'),
     checkCallback: (checking) => {
       const view = plugin.activeChatView();
       if (view === null) return false;
@@ -35,7 +33,7 @@ export function registerCommands(plugin: KuroPlugin): void {
 
   plugin.addCommand({
     id: 'open-past-chats',
-    name: t('cmd.pastChats', lang()),
+    name: t('cmd.pastChats'),
     checkCallback: (checking) => {
       const view = plugin.activeChatView();
       if (view === null) return false;
@@ -46,43 +44,43 @@ export function registerCommands(plugin: KuroPlugin): void {
 
   plugin.addCommand({
     id: 'refresh',
-    name: t('cmd.refresh', lang()),
+    name: t('cmd.refresh'),
     callback: () => plugin.refreshStatus(true),
   });
 
   plugin.addCommand({
     id: 'redeem-loot',
-    name: t('cmd.redeem', lang()),
+    name: t('cmd.redeem'),
     callback: () => plugin.openRedeemModal(),
   });
 
   plugin.addCommand({
     id: 'show-lore',
-    name: t('cmd.showLore', lang()),
+    name: t('cmd.showLore'),
     callback: () => {
       const snap = plugin.data.lastSnapshot;
       if (!snap) {
-        new Notice(t('notice.noData', lang()));
+        new Notice(t('notice.noData'));
         return;
       }
       const frag = LoreEngine.fragmentForLevel(snap.currentLevel.level, plugin.data.settings);
       if (!frag) {
-        new Notice(t('notice.noLore', lang()));
+        new Notice(t('notice.noLore'));
         return;
       }
-      new LoreRevealModal(plugin.app, plugin, frag).open();
+      new LoreRevealModal(plugin.app, frag).open();
     },
   });
 
   plugin.addCommand({
     id: 'adjust-xp',
-    name: t('cmd.adjustXp', lang()),
+    name: t('cmd.adjustXp'),
     callback: () => new AdjustXpModal(plugin.app, plugin).open(),
   });
 
   plugin.addCommand({
     id: 'insert-status-codeblock',
-    name: t('cmd.insertCodeblock', lang()),
+    name: t('cmd.insertCodeblock'),
     editorCallback: (editor) => {
       editor.replaceSelection('```kuro-status\nmode: full\nloot: show\nlore: show\n```\n');
     },
@@ -90,31 +88,31 @@ export function registerCommands(plugin: KuroPlugin): void {
 
   plugin.addCommand({
     id: 'export-data',
-    name: t('cmd.exportData', lang()),
+    name: t('cmd.exportData'),
     callback: () => new ExportDataModal(plugin.app, plugin).open(),
   });
 
   plugin.addCommand({
     id: 'import-data',
-    name: t('cmd.importData', lang()),
+    name: t('cmd.importData'),
     callback: () => new ImportDataModal(plugin.app, plugin).open(),
   });
 
   plugin.addCommand({
     id: 'import-pack',
-    name: t('cmd.importPack', lang()),
+    name: t('cmd.importPack'),
     callback: () => new ImportPackModal(plugin.app, plugin).open(),
   });
 
   plugin.addCommand({
     id: 'export-pack',
-    name: t('cmd.exportPack', lang()),
+    name: t('cmd.exportPack'),
     callback: () => new ExportPackModal(plugin.app, plugin).open(),
   });
 
   plugin.addCommand({
     id: 'reset-data',
-    name: t('cmd.resetData', lang()),
+    name: t('cmd.resetData'),
     callback: () => new ResetDataModal(plugin.app, plugin).open(),
   });
 }

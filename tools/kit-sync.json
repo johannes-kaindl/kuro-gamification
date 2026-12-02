@@ -48,7 +48,8 @@
         "chat-archive-store",
         "settings_schema",
         "regexp-escape",
-        "is-record"
+        "is-record",
+        "i18n"
       ]
     },
     {
@@ -140,7 +141,8 @@
         "status-bar-item",
         "copy-button",
         "setting-body-host",
-        "plugin-settings"
+        "plugin-settings",
+        "plugin-language"
       ],
       "rewrite": [
         [

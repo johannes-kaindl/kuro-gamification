@@ -10,23 +10,22 @@ export class WelcomeModal extends Modal {
   constructor(app: App, private readonly plugin: KuroPlugin) { super(app); }
 
   onOpen(): void {
-    const lang = this.plugin.data.settings.language;
-    this.titleEl.setText(t('modal.welcome.title', lang));
+    this.titleEl.setText(t('modal.welcome.title'));
     const c = this.contentEl;
     c.empty();
-    c.createEl('p', { text: t('modal.welcome.intro', lang) });
+    c.createEl('p', { text: t('modal.welcome.intro') });
     const ul = c.createEl('ul');
-    ul.createEl('li', { text: t('modal.welcome.step1', lang) });
-    ul.createEl('li', { text: t('modal.welcome.step2', lang) });
-    ul.createEl('li', { text: t('modal.welcome.step3', lang) });
+    ul.createEl('li', { text: t('modal.welcome.step1') });
+    ul.createEl('li', { text: t('modal.welcome.step2') });
+    ul.createEl('li', { text: t('modal.welcome.step3') });
 
     const footer = c.createDiv({ cls: 'kuro-modal-footer' });
-    const settingsBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.welcome.openSettings', lang) });
+    const settingsBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.welcome.openSettings') });
     settingsBtn.addEventListener('click', () => {
       this.plugin.openOwnSettings();
       this.close();
     });
-    footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.welcome.close', lang) })
+    footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.welcome.close') })
       .addEventListener('click', () => this.close());
   }
 

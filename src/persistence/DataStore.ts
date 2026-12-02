@@ -8,6 +8,7 @@ import {
   type KuroPluginData, type KuroSettings,
 } from '../types';
 import { migrateToLibrary } from '../utils/packLibrary';
+import { setLang } from '../i18n';
 import { GOTHIC_LORE, COZY_LORE } from '../data/default-lore';
 import { migrateChatEndpoints } from '../llm/migrateChatEndpoints';
 import { fillMissingRowModels } from '../vendor/kit/endpoint_config';
@@ -89,9 +90,9 @@ export class DataStore {
       d.onboardingShown = true;
       d.schemaVersion = 2;
     }
-    d.settings = migrateToLibrary(d.settings, {
-      gothicLore: GOTHIC_LORE, cozyLore: COZY_LORE, lang: d.settings.language,
-    });
+    // Vor der Migration: sie benennt Packs, die Daten kommen hier herein (Laden und Import).
+    setLang(d.settings.language);
+    d.settings = migrateToLibrary(d.settings, { gothicLore: GOTHIC_LORE, cozyLore: COZY_LORE });
     return d;
   }
 }

@@ -39,7 +39,7 @@ export class KuroStatusRenderer {
     if (opts.showLoot && snap.lootOptions && snap.lootOptions.length > 0 && snap.lootTier) {
       parent.createEl('pre', {
         cls: 'kuro-loot',
-        text: KuroStatusRenderer.lootLines(snap, settings).join('\n'),
+        text: KuroStatusRenderer.lootLines(snap).join('\n'),
       });
     }
 
@@ -53,7 +53,7 @@ export class KuroStatusRenderer {
       try { setIcon(titleEl.firstElementChild as HTMLElement, 'eye'); } catch { /* obsidian-only */ }
       titleEl.createDiv({
         cls: 'callout-title-inner',
-        text: t('sidebar.lore.heading', settings.language, {
+        text: t('sidebar.lore.heading', {
           n: String(snap.loreFragment.level).padStart(2, '0'),
           title: snap.loreFragment.title,
         }),
@@ -66,7 +66,7 @@ export class KuroStatusRenderer {
 
     if (opts.showBreakdown && settings.statusVerbose && snap.breakdown.length > 0) {
       const wrap = parent.createDiv({ cls: 'kuro-xp-breakdown' });
-      wrap.createEl('h4', { text: t('sidebar.breakdown.heading', settings.language) });
+      wrap.createEl('h4', { text: t('sidebar.breakdown.heading') });
       const table = wrap.createEl('table');
       const tbody = table.createEl('tbody');
       // Group by source-prefix and show top 50 rows for readability
@@ -84,35 +84,34 @@ export class KuroStatusRenderer {
   }
 
   static statusLines(snap: KuroSnapshot, s: KuroSettings, mode: StatusBlockMode): string[] {
-    const lang = s.language;
     const lines: string[] = [];
 
     if (mode !== 'minimal') lines.push(BOX_TOP);
 
     lines.push('  >_ OPERATOR STATUS');
-    lines.push(`  >_ ${t('status.designation', lang)} : ${snap.currentLevel.title}`);
-    lines.push(`  >_ ${t('status.level', lang)}       : ${snap.currentLevel.level}   ·   ${t('status.totalXp', lang)}: ${fmtNum(snap.totalXp)}`);
+    lines.push(`  >_ ${t('status.designation')} : ${snap.currentLevel.title}`);
+    lines.push(`  >_ ${t('status.level')}       : ${snap.currentLevel.level}   ·   ${t('status.totalXp')}: ${fmtNum(snap.totalXp)}`);
 
     if (snap.nextLevel) {
-      lines.push(`  >_ ${t('status.nextLvl', lang)}: ${snap.nextLevel.title}  (${t('status.toNext', lang, { xp: fmtNum(snap.xpToNext) })})`);
+      lines.push(`  >_ ${t('status.nextLvl')}: ${snap.nextLevel.title}  (${t('status.toNext', { xp: fmtNum(snap.xpToNext) })})`);
       if (mode !== 'minimal') {
-        lines.push(`  >_ ${t('status.progress', lang)} : [${progressBar(snap.pctToNext)}] ${Math.round(snap.pctToNext * 100)}%`);
+        lines.push(`  >_ ${t('status.progress')} : [${progressBar(snap.pctToNext)}] ${Math.round(snap.pctToNext * 100)}%`);
       }
     }
 
     if (s.enableStreaks) {
       const labelKey = StreakEngine.labelKey(snap.streak);
-      lines.push(`  >_ ${t('status.streak', lang)}      : ${t('status.streakDays', lang, { n: snap.streak })}  [${t(labelKey, lang)}]`);
+      lines.push(`  >_ ${t('status.streak')}      : ${t('status.streakDays', { n: snap.streak })}  [${t(labelKey)}]`);
       if (mode !== 'minimal' && snap.streakBonus > 0) {
-        lines.push(`  >_ ${t('status.streakBonus', lang, { xp: fmtNum(snap.streakBonus) })}`);
+        lines.push(`  >_ ${t('status.streakBonus', { xp: fmtNum(snap.streakBonus) })}`);
       }
       if (mode === 'full') {
-        lines.push(`  >_ ${t('status.freezeTokens', lang)}: ${snap.freezeTokens}`);
+        lines.push(`  >_ ${t('status.freezeTokens')}: ${snap.freezeTokens}`);
       }
     }
 
     if (mode !== 'minimal' && snap.todayTotal > 0) {
-      lines.push(`  >_ ${t('status.today', lang)}       : ${t('status.todayLine', lang, {
+      lines.push(`  >_ ${t('status.today')}       : ${t('status.todayLine', {
         xp: snap.todayXp,
         done: snap.todayDone,
         total: snap.todayTotal,
@@ -121,31 +120,30 @@ export class KuroStatusRenderer {
     }
 
     if (mode !== 'minimal' && snap.availableDrops > 0) {
-      lines.push(`  ⚡ ${t('status.lootDrops', lang)}  : ${t('status.lootWaiting', lang, { n: snap.availableDrops })} ⚡`);
+      lines.push(`  ⚡ ${t('status.lootDrops')}  : ${t('status.lootWaiting', { n: snap.availableDrops })} ⚡`);
     }
 
     if (mode !== 'minimal') lines.push(BOX_BOTTOM);
     return lines;
   }
 
-  static lootLines(snap: KuroSnapshot, s: KuroSettings): string[] {
+  static lootLines(snap: KuroSnapshot): string[] {
     if (!snap.lootOptions || !snap.lootTier) return [];
-    const lang = s.language;
     const emoji = TIER_EMOJI[snap.lootTier];
     const tierName = snap.lootTier.toUpperCase();
     const out: string[] = [];
-    out.push(`>_ ${t('loot.heading', lang, { emoji, tier: tierName })}`);
+    out.push(`>_ ${t('loot.heading', { emoji, tier: tierName })}`);
     out.push('');
-    out.push(`   ${t('loot.intro', lang, { title: snap.currentLevel.title })}`);
-    out.push(`   ${t('loot.intro2', lang)}`);
+    out.push(`   ${t('loot.intro', { title: snap.currentLevel.title })}`);
+    out.push(`   ${t('loot.intro2')}`);
     out.push('');
     snap.lootOptions.forEach((opt, i) => {
       out.push(`   ${i + 1}. ${emoji} ${opt.name}`);
       out.push(`      [${opt.cat}]`);
       out.push('');
     });
-    out.push(`   ► ${t('loot.outro1', lang)}`);
-    out.push(`   ► ${t('loot.outro2', lang)}`);
+    out.push(`   ► ${t('loot.outro1')}`);
+    out.push(`   ► ${t('loot.outro2')}`);
     return out;
   }
 }

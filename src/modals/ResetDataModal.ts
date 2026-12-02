@@ -14,33 +14,31 @@ export class ResetDataModal extends Modal {
   }
 
   onOpen(): void {
-    const lang = this.plugin.data.settings.language;
-    this.titleEl.setText(t('modal.reset.title', lang));
+    this.titleEl.setText(t('modal.reset.title'));
     this.render();
   }
 
   private render(): void {
-    const lang = this.plugin.data.settings.language;
     this.contentEl.empty();
     const body = this.contentEl.createEl('p');
-    body.setText(t('modal.reset.body', lang, {
+    body.setText(t('modal.reset.body', {
       drops: this.plugin.data.redeemedDrops.length,
       adj: this.plugin.data.manualXpAdjustments.length,
       lore: this.plugin.data.unlockedLore.length,
     }));
 
     const footer = this.contentEl.createDiv({ cls: 'kuro-modal-footer' });
-    const cancelBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel', lang) });
+    const cancelBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel') });
     cancelBtn.addEventListener('click', () => this.close());
 
     if (!this.firstConfirmed) {
-      const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-warning', text: t('modal.reset.confirm1', lang) });
+      const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-warning', text: t('modal.reset.confirm1') });
       okBtn.addEventListener('click', () => {
         this.firstConfirmed = true;
         this.render();
       });
     } else {
-      const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-danger', text: t('modal.reset.confirm2', lang) });
+      const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-danger', text: t('modal.reset.confirm2') });
       okBtn.addEventListener('click', () => { void (async () => {
         // eigene Kopie von DEFAULT_PLUGIN_DATA, damit keine geteilten Arrays mutiert werden
         const fresh = structuredClone(DEFAULT_PLUGIN_DATA);
@@ -48,7 +46,7 @@ export class ResetDataModal extends Modal {
         await this.plugin.persist();
         await this.plugin.refreshStatus(true);
         if (this.plugin.data.settings.enableNotices) {
-          new Notice(t('modal.reset.success', lang));
+          new Notice(t('modal.reset.success'));
         }
         this.close();
       })(); });

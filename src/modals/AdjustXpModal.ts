@@ -17,14 +17,13 @@ export class AdjustXpModal extends Modal {
   }
 
   onOpen(): void {
-    const lang = this.plugin.data.settings.language;
-    this.titleEl.setText(t('modal.adjust.title', lang));
+    this.titleEl.setText(t('modal.adjust.title'));
     this.contentEl.empty();
 
     const wrap = this.contentEl.createDiv({ cls: 'kuro-form' });
 
     const amtRow = wrap.createDiv({ cls: 'kuro-form-row' });
-    amtRow.createEl('label', { text: t('modal.adjust.amount', lang) });
+    amtRow.createEl('label', { text: t('modal.adjust.amount') });
     const amtInput = amtRow.createEl('input', {
       type: 'number',
       attr: { placeholder: '0', step: '1' },
@@ -35,16 +34,16 @@ export class AdjustXpModal extends Modal {
     });
 
     const rsnRow = wrap.createDiv({ cls: 'kuro-form-row' });
-    rsnRow.createEl('label', { text: t('modal.adjust.reason', lang) });
+    rsnRow.createEl('label', { text: t('modal.adjust.reason') });
     const rsnInput = rsnRow.createEl('textarea', {
       attr: { rows: '3' },
     });
     rsnInput.addEventListener('input', () => { this.reason = rsnInput.value; });
 
     const footer = this.contentEl.createDiv({ cls: 'kuro-modal-footer' });
-    const cancelBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel', lang) });
+    const cancelBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel') });
     cancelBtn.addEventListener('click', () => this.close());
-    const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.adjust.apply', lang) });
+    const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.adjust.apply') });
     okBtn.addEventListener('click', () => { void (async () => {
       if (this.amount === 0) return;
       this.plugin.data.manualXpAdjustments.push({
@@ -55,7 +54,7 @@ export class AdjustXpModal extends Modal {
       await this.plugin.persist();
       await this.plugin.refreshStatus(true);
       if (this.plugin.data.settings.enableNotices) {
-        new Notice(t('modal.adjust.success', lang, { amount: (this.amount > 0 ? '+' : '') + this.amount }));
+        new Notice(t('modal.adjust.success', { amount: (this.amount > 0 ? '+' : '') + this.amount }));
       }
       this.close();
     })(); });

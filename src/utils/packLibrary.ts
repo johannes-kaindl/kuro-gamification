@@ -4,7 +4,7 @@
    customLore/customLootPool are the applied cache these
    functions keep in sync.
    ========================================================== */
-import type { InstalledPack, KuroLoreFragment, KuroPack, KuroSettings, Lang } from '../types';
+import type { InstalledPack, KuroLoreFragment, KuroPack, KuroSettings } from '../types';
 import { t } from '../i18n';
 
 /** Structural equality for a lore array (level/title/text per fragment). */
@@ -16,7 +16,6 @@ export function sameLore(a: KuroLoreFragment[] | undefined, b: KuroLoreFragment[
 export interface NameDeps {
   gothicLore: KuroLoreFragment[];
   cozyLore: KuroLoreFragment[];
-  lang: Lang;
 }
 
 /** Human name for an incoming pack: explicit name > content-match > localized fallback. */
@@ -26,7 +25,7 @@ export function resolvePackName(pack: KuroPack, deps: NameDeps): string {
     if (sameLore(pack.lore, deps.gothicLore)) return 'Gothic-Cyberpunk';
     if (sameLore(pack.lore, deps.cozyLore)) return 'Cozy';
   }
-  return t('pack.name.imported', deps.lang);
+  return t('pack.name.imported');
 }
 
 /** Add a pack to the library. Does not activate it. */
@@ -86,7 +85,7 @@ export function migrateToLibrary(settings: KuroSettings, deps: NameDeps): KuroSe
     next.activeLorePackId = 'lib-migrated-lore';
   }
   if (settings.customLootPool != null) {
-    lib.push({ id: 'lib-migrated-loot', name: t('pack.name.importedLoot', deps.lang), loot: settings.customLootPool });
+    lib.push({ id: 'lib-migrated-loot', name: t('pack.name.importedLoot'), loot: settings.customLootPool });
     next.activeLootPackId = 'lib-migrated-loot';
   }
   next.packLibrary = lib;
@@ -121,9 +120,9 @@ export function canActivatePack(settings: KuroSettings, pack: InstalledPack): bo
 }
 
 /** Active pack name per section, or the localized factory-default label. */
-export function activeNames(settings: KuroSettings, lang: Lang): { lore: string; loot: string } {
+export function activeNames(settings: KuroSettings): { lore: string; loot: string } {
   const nameOf = (pid: string | null): string =>
-    pid ? (settings.packLibrary.find((p) => p.id === pid)?.name ?? t('pack.name.factory', lang))
-        : t('pack.name.factory', lang);
+    pid ? (settings.packLibrary.find((p) => p.id === pid)?.name ?? t('pack.name.factory'))
+        : t('pack.name.factory');
   return { lore: nameOf(settings.activeLorePackId), loot: nameOf(settings.activeLootPackId) };
 }

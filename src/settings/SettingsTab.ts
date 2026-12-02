@@ -61,10 +61,10 @@ export class KuroSettingsTab extends PluginSettingTab {
       helpSettingDefinition({
         ...githubHelpUrls('kuro-gamification'),
         texts: {
-          name: t('help.name', lang),
-          desc: t('help.desc', lang),
-          openDocs: t('help.openDocs', lang),
-          reportIssue: t('help.reportIssue', lang),
+          name: t('help.name'),
+          desc: t('help.desc'),
+          openDocs: t('help.openDocs'),
+          reportIssue: t('help.reportIssue'),
         },
       }),
       ...this._groups(lang),
@@ -196,82 +196,82 @@ export class KuroSettingsTab extends PluginSettingTab {
      truth Obsidian renders the settings tab from. */
   private _groups(lang: Lang): KuroGroup[] {
     return [
-      this._generalGroup(lang),
-      this._pathsGroup(lang),
-      this._xpGroup(lang),
-      this._taskNotesGroup(lang),
-      this._weeklyGroup(lang),
-      this._streakGroup(lang),
-      this._loreGroup(lang),
-      this._lootGroup(lang),
-      this._habitsGroup(lang),
-      this._packsGroup(lang),
+      this._generalGroup(),
+      this._pathsGroup(),
+      this._xpGroup(),
+      this._taskNotesGroup(),
+      this._weeklyGroup(),
+      this._streakGroup(),
+      this._loreGroup(),
+      this._lootGroup(),
+      this._habitsGroup(),
+      this._packsGroup(),
       this._chatGroup(lang),
       this._chatArchiveGroup(lang),
-      this._notesGroup(lang),
-      this._advancedGroup(lang),
-      this._aboutGroup(lang),
+      this._notesGroup(),
+      this._advancedGroup(),
+      this._aboutGroup(),
     ];
   }
 
-  private _heading(key: string, lang: Lang): string { return t(`settings.section.${key}`, lang); }
+  private _heading(key: string): string { return t(`settings.section.${key}`); }
 
   /* ── §1 General ───────────────────────────────────────── */
-  private _generalGroup(lang: Lang): KuroGroup {
+  private _generalGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('general', lang),
+      type: 'group', heading: this._heading('general'),
       items: [
-        { name: t('set.lang.name', lang), desc: t('set.lang.desc', lang),
+        { name: t('set.lang.name'), desc: t('set.lang.desc'),
           control: { type: 'dropdown', key: 'language', options: { de: 'Deutsch', en: 'English' } } },
-        { name: t('set.reduceAnim.name', lang), desc: t('set.reduceAnim.desc', lang),
+        { name: t('set.reduceAnim.name'), desc: t('set.reduceAnim.desc'),
           control: { type: 'toggle', key: 'reduceAnimations' } },
-        { name: t('set.statusBar.name', lang), desc: t('set.statusBar.desc', lang),
+        { name: t('set.statusBar.name'), desc: t('set.statusBar.desc'),
           control: { type: 'toggle', key: 'enableStatusBar' } },
-        { name: t('set.notices.name', lang), desc: t('set.notices.desc', lang),
+        { name: t('set.notices.name'), desc: t('set.notices.desc'),
           control: { type: 'toggle', key: 'enableNotices' } },
-        { name: t('set.statusVerbose.name', lang), desc: t('set.statusVerbose.desc', lang),
+        { name: t('set.statusVerbose.name'), desc: t('set.statusVerbose.desc'),
           control: { type: 'toggle', key: 'statusVerbose' } },
-        { name: t('set.sidebarEnabled.name', lang), desc: t('set.sidebarEnabled.desc', lang),
+        { name: t('set.sidebarEnabled.name'), desc: t('set.sidebarEnabled.desc'),
           control: { type: 'toggle', key: 'enableSidebar' } },
-        { name: t('set.sidebarOnStartup.name', lang), desc: t('set.sidebarOnStartup.desc', lang),
+        { name: t('set.sidebarOnStartup.name'), desc: t('set.sidebarOnStartup.desc'),
           control: { type: 'toggle', key: 'openSidebarOnStartup' } },
       ],
     };
   }
 
   /* ── §2 Paths ─────────────────────────────────────────── */
-  private _pathsGroup(lang: Lang): KuroGroup {
+  private _pathsGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('paths', lang),
+      type: 'group', heading: this._heading('paths'),
       items: [
-        { name: t('set.dailyFolder.name', lang), desc: t('set.dailyFolder.desc', lang),
+        { name: t('set.dailyFolder.name'), desc: t('set.dailyFolder.desc'),
           control: { type: 'folder', key: 'dailyFolder' } },
-        { name: t('set.weeklyFolder.name', lang), desc: t('set.weeklyFolder.desc', lang),
+        { name: t('set.weeklyFolder.name'), desc: t('set.weeklyFolder.desc'),
           control: { type: 'folder', key: 'weeklyFolder' } },
-        { name: t('set.dailyFormat.name', lang), desc: t('set.dailyFormat.desc', lang),
+        { name: t('set.dailyFormat.name'), desc: t('set.dailyFormat.desc'),
           control: { type: 'text', key: 'dailyDateFormat' } },
-        { name: t('set.weeklyFormat.name', lang), desc: t('set.weeklyFormat.desc', lang),
+        { name: t('set.weeklyFormat.name'), desc: t('set.weeklyFormat.desc'),
           control: { type: 'text', key: 'weeklyDateFormat' } },
       ],
     };
   }
 
   /* ── §3 XP sources ────────────────────────────────────── */
-  private _xpGroup(lang: Lang): KuroGroup {
+  private _xpGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('xp', lang),
+      type: 'group', heading: this._heading('xp'),
       items: [
-        { name: t('set.xpFromCheckboxes.name', lang), desc: t('set.xpFromCheckboxes.desc', lang),
+        { name: t('set.xpFromCheckboxes.name'), desc: t('set.xpFromCheckboxes.desc'),
           control: { type: 'toggle', key: 'enableXpFromCheckboxes' } },
-        { name: t('set.xpPerCheckbox.name', lang), control: { type: 'number', key: 'xpPerCheckbox', min: 0, max: 100 } },
-        { name: t('set.bonus50.name', lang), control: { type: 'number', key: 'bonusFor50pct', min: 0, max: 999 } },
-        { name: t('set.bonus75.name', lang), control: { type: 'number', key: 'bonusFor75pct', min: 0, max: 999 } },
-        { name: t('set.bonus90.name', lang), control: { type: 'number', key: 'bonusFor90pct', min: 0, max: 999 } },
-        { name: t('set.pomoKey.name', lang), desc: t('set.pomoKey.desc', lang),
+        { name: t('set.xpPerCheckbox.name'), control: { type: 'number', key: 'xpPerCheckbox', min: 0, max: 100 } },
+        { name: t('set.bonus50.name'), control: { type: 'number', key: 'bonusFor50pct', min: 0, max: 999 } },
+        { name: t('set.bonus75.name'), control: { type: 'number', key: 'bonusFor75pct', min: 0, max: 999 } },
+        { name: t('set.bonus90.name'), control: { type: 'number', key: 'bonusFor90pct', min: 0, max: 999 } },
+        { name: t('set.pomoKey.name'), desc: t('set.pomoKey.desc'),
           control: { type: 'text', key: 'pomodoroFrontmatterKey' } },
-        { name: '', render: (setting) => this._renderPomodoroFieldHint(this._hostFor(setting), lang) },
-        { name: t('set.pomoThreshold.name', lang), control: { type: 'number', key: 'pomodoroThreshold', min: 1, max: 99 } },
-        { name: t('set.pomoBonus.name', lang), control: { type: 'number', key: 'pomodoroBonus', min: 0, max: 999 } },
+        { name: '', render: (setting) => this._renderPomodoroFieldHint(this._hostFor(setting)) },
+        { name: t('set.pomoThreshold.name'), control: { type: 'number', key: 'pomodoroThreshold', min: 1, max: 99 } },
+        { name: t('set.pomoBonus.name'), control: { type: 'number', key: 'pomodoroBonus', min: 0, max: 999 } },
       ],
     };
   }
@@ -282,14 +282,14 @@ export class KuroSettingsTab extends PluginSettingTab {
    * pomodoro bonus would otherwise silently never fire. Recomputed on
    * every settings-tab render, so it clears itself after "Übernehmen".
    */
-  private _renderPomodoroFieldHint(el: HTMLElement, lang: Lang): void {
+  private _renderPomodoroFieldHint(el: HTMLElement): void {
     const s = this.plugin.data.settings;
     const info = readTaskNotesPomodoroInfo(this.app);
     const mismatch = pomodoroFieldMismatch(info, s.pomodoroFrontmatterKey);
     if (!mismatch) return;
     new Setting(el)
-      .setDesc(t('set.pomoKey.mismatchHint', lang, { key: mismatch.suggestedKey }))
-      .addButton((b) => b.setButtonText(t('set.pomoKey.mismatchApply', lang, { key: mismatch.suggestedKey }))
+      .setDesc(t('set.pomoKey.mismatchHint', { key: mismatch.suggestedKey }))
+      .addButton((b) => b.setButtonText(t('set.pomoKey.mismatchApply', { key: mismatch.suggestedKey }))
         .onClick(async () => {
           s.pomodoroFrontmatterKey = mismatch.suggestedKey;
           await this._save();
@@ -298,28 +298,28 @@ export class KuroSettingsTab extends PluginSettingTab {
   }
 
   /* ── §3b Aufgaben & Pomodoro (TaskNotes-Quellen) ──────── */
-  private _taskNotesGroup(lang: Lang): KuroGroup {
+  private _taskNotesGroup(): KuroGroup {
     return {
-      type: 'group', heading: t('set.tn.heading', lang),
+      type: 'group', heading: t('set.tn.heading'),
       items: [
-        { name: t('set.tn.matchField.name', lang), desc: t('set.tn.matchField.desc', lang),
+        { name: t('set.tn.matchField.name'), desc: t('set.tn.matchField.desc'),
           control: { type: 'text', key: 'taskMatchField' } },
-        { name: t('set.tn.matchValue.name', lang),
+        { name: t('set.tn.matchValue.name'),
           control: { type: 'text', key: 'taskMatchValue' } },
-        { name: t('set.tn.statusField.name', lang),
+        { name: t('set.tn.statusField.name'),
           control: { type: 'text', key: 'taskStatusField' } },
-        { name: t('set.tn.doneValues.name', lang), desc: t('set.tn.doneValues.desc', lang),
+        { name: t('set.tn.doneValues.name'), desc: t('set.tn.doneValues.desc'),
           control: { type: 'text', key: 'taskDoneValues' } },
-        { name: '', render: (setting) => this._renderTaskRuleSuggestion(this._hostFor(setting), lang) },
-        { name: t('set.tn.task.name', lang), desc: t('set.tn.task.desc', lang),
+        { name: '', render: (setting) => this._renderTaskRuleSuggestion(this._hostFor(setting)) },
+        { name: t('set.tn.task.name'), desc: t('set.tn.task.desc'),
           control: { type: 'number', key: 'xpPerCompletedTask', min: 0, max: 999 } },
-        { name: t('set.tn.work.name', lang), desc: t('set.tn.work.desc', lang),
+        { name: t('set.tn.work.name'), desc: t('set.tn.work.desc'),
           control: { type: 'number', key: 'xpPerWorkSession', min: 0, max: 999 } },
-        { name: t('set.tn.break.name', lang), desc: t('set.tn.break.desc', lang),
+        { name: t('set.tn.break.name'), desc: t('set.tn.break.desc'),
           control: { type: 'number', key: 'xpPerBreakSession', min: 0, max: 999 } },
-        { name: t('set.tn.notify.name', lang), desc: t('set.tn.notify.desc', lang),
+        { name: t('set.tn.notify.name'), desc: t('set.tn.notify.desc'),
           control: { type: 'toggle', key: 'notifyXpGain' } },
-        { name: '', render: (setting) => this._renderSourcePanel(this._hostFor(setting), lang) },
+        { name: '', render: (setting) => this._renderSourcePanel(this._hostFor(setting)) },
       ],
     };
   }
@@ -329,17 +329,17 @@ export class KuroSettingsTab extends PluginSettingTab {
    * Die Wahrheit bleibt die eigene Regel: gemessen am 2026-09-01 fand TaskNotes'
    * Standard 4 erledigte Aufgaben im Vault, das tatsaechlich genutzte Schema 340.
    */
-  private _renderTaskRuleSuggestion(el: HTMLElement, lang: Lang): void {
+  private _renderTaskRuleSuggestion(el: HTMLElement): void {
     const s = this.plugin.data.settings;
     const suggestion = taskRuleSuggestion(
       readTaskNotesConfig(this.app), taskRuleFromSettings(s),
     );
     if (!suggestion) return;
     new Setting(el)
-      .setDesc(t('set.tn.suggest', lang, {
+      .setDesc(t('set.tn.suggest', {
         field: suggestion.field, value: suggestion.value, done: suggestion.doneValues,
       }))
-      .addButton((b) => b.setButtonText(t('set.tn.suggestApply', lang))
+      .addButton((b) => b.setButtonText(t('set.tn.suggestApply'))
         .onClick(async () => {
           s.taskMatchField = suggestion.field;
           s.taskMatchValue = suggestion.value;
@@ -357,82 +357,82 @@ export class KuroSettingsTab extends PluginSettingTab {
    * Funktion, auf der auch die Rechnung beruht; eine zweite Beurteilung wuerde
    * driften und beruhigend etwas anderes zeigen als das, was passiert.
    */
-  private _renderSourcePanel(el: HTMLElement, lang: Lang): void {
+  private _renderSourcePanel(el: HTMLElement): void {
     const wrap = el.createDiv({ cls: 'kuro-src-panel' });
     // setHeading() statt eines eigenen <h4>: der Store-Lint verbietet manuelle
     // Ueberschriften im Einstellungs-Tab (UI-STANDARD §8).
-    new Setting(wrap).setName(t('src.heading', lang)).setHeading();
+    new Setting(wrap).setName(t('src.heading')).setHeading();
     const list = wrap.createDiv({ cls: 'kuro-src-list' });
 
     void this.plugin.collectTaskNotesInput().then((input) => {
       list.empty();
       for (const d of diagnoseSources(input)) {
-        const detail = t(`src.reason.${d.reason}`, lang, d.facts);
+        const detail = t(`src.reason.${d.reason}`, d.facts);
         const row = list.createDiv({ cls: 'kuro-src-row' });
         const icon = row.createSpan({ cls: `kuro-src-status ${sourceStateClass(d.state)}` });
         setIcon(icon, sourceStateIcon(d.state));
         icon.setAttribute('aria-label', detail);
-        row.createSpan({ cls: 'kuro-src-name', text: t(`src.${d.id}`, lang) });
+        row.createSpan({ cls: 'kuro-src-name', text: t(`src.${d.id}`) });
         row.createSpan({ cls: 'kuro-src-detail', text: detail });
       }
     });
   }
 
   /* ── §4 Weekly ────────────────────────────────────────── */
-  private _weeklyGroup(lang: Lang): KuroGroup {
+  private _weeklyGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('weekly', lang),
+      type: 'group', heading: this._heading('weekly'),
       items: [
-        { name: t('set.xpFromWeekly.name', lang), desc: t('set.xpFromWeekly.desc', lang),
+        { name: t('set.xpFromWeekly.name'), desc: t('set.xpFromWeekly.desc'),
           control: { type: 'toggle', key: 'enableXpFromWeekly' } },
-        { name: t('set.weeklyReviewKey.name', lang), control: { type: 'text', key: 'weeklyReviewKey' } },
-        { name: t('set.weeklyReviewXp.name', lang), control: { type: 'number', key: 'weeklyReviewXp', min: 0, max: 999 } },
-        { name: t('set.weeklyPlanningKey.name', lang), control: { type: 'text', key: 'weeklyPlanningKey' } },
-        { name: t('set.weeklyPlanningXp.name', lang), control: { type: 'number', key: 'weeklyPlanningXp', min: 0, max: 999 } },
+        { name: t('set.weeklyReviewKey.name'), control: { type: 'text', key: 'weeklyReviewKey' } },
+        { name: t('set.weeklyReviewXp.name'), control: { type: 'number', key: 'weeklyReviewXp', min: 0, max: 999 } },
+        { name: t('set.weeklyPlanningKey.name'), control: { type: 'text', key: 'weeklyPlanningKey' } },
+        { name: t('set.weeklyPlanningXp.name'), control: { type: 'number', key: 'weeklyPlanningXp', min: 0, max: 999 } },
       ],
     };
   }
 
   /* ── §5 Streak ────────────────────────────────────────── */
-  private _streakGroup(lang: Lang): KuroGroup {
+  private _streakGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('streak', lang),
+      type: 'group', heading: this._heading('streak'),
       items: [
-        { name: t('set.streakEnabled.name', lang), control: { type: 'toggle', key: 'enableStreaks' } },
-        { name: t('set.streakThreshold.name', lang), desc: t('set.streakThreshold.desc', lang),
+        { name: t('set.streakEnabled.name'), control: { type: 'toggle', key: 'enableStreaks' } },
+        { name: t('set.streakThreshold.name'), desc: t('set.streakThreshold.desc'),
           control: { type: 'number', key: 'streakQualifyThreshold', min: 0, max: 1, step: 'any' } },
-        { name: t('set.freezeTokens.name', lang), desc: t('set.freezeTokens.desc', lang),
+        { name: t('set.freezeTokens.name'), desc: t('set.freezeTokens.desc'),
           control: { type: 'number', key: 'streakFreezeTokensPerMonth', min: 0, max: 31 } },
         ...(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const).map((d) => ({
-          name: t(`set.streakDay.${d}.name`, lang),
-          desc: d === 'Mon' ? t('set.streakDay.desc', lang) : undefined,
+          name: t(`set.streakDay.${d}.name`),
+          desc: d === 'Mon' ? t('set.streakDay.desc') : undefined,
           control: { type: 'toggle' as const, key: `streakDay${d}` },
         })),
-        { name: t('set.streakSkipKey.name', lang), desc: t('set.streakSkipKey.desc', lang),
+        { name: t('set.streakSkipKey.name'), desc: t('set.streakSkipKey.desc'),
           control: { type: 'text', key: 'streakSkipKey' } },
-        { name: t('set.streakSkipValues.name', lang), desc: t('set.streakSkipValues.desc', lang),
+        { name: t('set.streakSkipValues.name'), desc: t('set.streakSkipValues.desc'),
           control: { type: 'text', key: 'streakSkipValues' } },
       ],
     };
   }
 
   /* ── §6 Lore ──────────────────────────────────────────── */
-  private _loreGroup(lang: Lang): KuroGroup {
+  private _loreGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('lore', lang),
+      type: 'group', heading: this._heading('lore'),
       items: [
-        { name: t('set.loreEnabled.name', lang), control: { type: 'toggle', key: 'enableLore' } },
+        { name: t('set.loreEnabled.name'), control: { type: 'toggle', key: 'enableLore' } },
       ],
     };
   }
 
   /* ── §6b Loot ─────────────────────────────────────────── */
-  private _lootGroup(lang: Lang): KuroGroup {
+  private _lootGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('loot', lang),
+      type: 'group', heading: this._heading('loot'),
       items: [
-        { name: t('set.lootEnabled.name', lang), control: { type: 'toggle', key: 'enableLoot' } },
-        { name: t('set.lootCount.name', lang), control: { type: 'number', key: 'lootOptionsCount', min: 1, max: 9 } },
+        { name: t('set.lootEnabled.name'), control: { type: 'toggle', key: 'enableLoot' } },
+        { name: t('set.lootCount.name'), control: { type: 'number', key: 'lootOptionsCount', min: 1, max: 9 } },
       ],
     };
   }
@@ -440,32 +440,32 @@ export class KuroSettingsTab extends PluginSettingTab {
   /* ── §7 Habits — the list itself is dynamic (add/remove rows), so it
      stays a single opaque render block rather than declarative controls;
      only the on/off toggle is a plain control. ─────────────────────── */
-  private _habitsGroup(lang: Lang): KuroGroup {
+  private _habitsGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('habits', lang),
+      type: 'group', heading: this._heading('habits'),
       items: [
-        { name: t('set.xpFromHabits.name', lang), desc: t('set.xpFromHabits.desc', lang),
+        { name: t('set.xpFromHabits.name'), desc: t('set.xpFromHabits.desc'),
           control: { type: 'toggle', key: 'enableXpFromHabits' } },
-        { name: t('settings.section.habits', lang),
-          render: (setting) => this._renderHabitList(this._hostFor(setting), lang) },
+        { name: t('settings.section.habits'),
+          render: (setting) => this._renderHabitList(this._hostFor(setting)) },
       ],
     };
   }
 
-  private _renderHabitList(containerEl: HTMLElement, lang: Lang): void {
+  private _renderHabitList(containerEl: HTMLElement): void {
     const s = this.plugin.data.settings;
     s.habits.forEach((habit, idx) => {
       const setting = new Setting(containerEl);
       setting.controlEl.addClass('kuro-habit-row');
       setting
-        .addText((tx) => tx.setPlaceholder(t('habit.key', lang)).setValue(habit.key).onChange(async (v) => { habit.key = v.trim(); await this._save(); }))
-        .addText((tx) => tx.setPlaceholder(t('habit.label', lang)).setValue(habit.label).onChange(async (v) => { habit.label = v; await this._save(); }))
-        .addText((tx) => tx.setPlaceholder(t('habit.xp', lang)).setValue(String(habit.xp)).onChange(async (v) => { habit.xp = clampInt(v, 0, 999, 0); await this._save(); }))
-        .addExtraButton((b) => b.setIcon('trash').setTooltip(t('habit.delete', lang)).onClick(async () => { s.habits.splice(idx, 1); await this._save(); this._refreshUi(); }));
+        .addText((tx) => tx.setPlaceholder(t('habit.key')).setValue(habit.key).onChange(async (v) => { habit.key = v.trim(); await this._save(); }))
+        .addText((tx) => tx.setPlaceholder(t('habit.label')).setValue(habit.label).onChange(async (v) => { habit.label = v; await this._save(); }))
+        .addText((tx) => tx.setPlaceholder(t('habit.xp')).setValue(String(habit.xp)).onChange(async (v) => { habit.xp = clampInt(v, 0, 999, 0); await this._save(); }))
+        .addExtraButton((b) => b.setIcon('trash').setTooltip(t('habit.delete')).onClick(async () => { s.habits.splice(idx, 1); await this._save(); this._refreshUi(); }));
     });
     new Setting(containerEl)
-      .addButton((b) => b.setButtonText(t('habit.add', lang)).onClick(async () => {
-        s.habits.push({ key: 'newhabit', label: t('habit.defaultLabel', lang), xp: 10 });
+      .addButton((b) => b.setButtonText(t('habit.add')).onClick(async () => {
+        s.habits.push({ key: 'newhabit', label: t('habit.defaultLabel'), xp: 10 });
         await this._save();
         this._refreshUi();
       }));
@@ -476,15 +476,15 @@ export class KuroSettingsTab extends PluginSettingTab {
    * unit. Import is NOT here — it is generic (auto-detects which sections a
    * pack carries) and exists exactly once, above the library.
    */
-  private _unitActions(containerEl: HTMLElement, unit: PackUnit, lang: Lang): void {
+  private _unitActions(containerEl: HTMLElement, unit: PackUnit): void {
     new Setting(containerEl)
-      .setName(t(`settings.section.${unit}`, lang))
-      .addButton((b) => b.setButtonText(t('pack.action.export', lang))
+      .setName(t(`settings.section.${unit}`))
+      .addButton((b) => b.setButtonText(t('pack.action.export'))
         .onClick(() => {
           const pack = buildUnitPack(unit, this.plugin.data.settings);
           downloadJson(containerEl.ownerDocument, `kuro-${unit}.kuro.json`, pack);
         }))
-      .addButton((b) => b.setButtonText(t('pack.action.copy', lang))
+      .addButton((b) => b.setButtonText(t('pack.action.copy'))
         .onClick(() => {
           const pack = buildUnitPack(unit, this.plugin.data.settings);
           // `failedMessage: null` = weiterhin still im Fehlerfall. Das ist KEINE
@@ -494,12 +494,12 @@ export class KuroSettingsTab extends PluginSettingTab {
           // sonst durchgaengig uebersetzten Oberflaeche ein sichtbarer Rueckschritt.
           // Ablose braucht zwei neue i18n-Keys (en + de) — eigene UI-Aufgabe.
           void copyToClipboard(JSON.stringify(pack, null, 2), {
-            copiedMessage: t('modal.pack.export.copied', lang),
+            copiedMessage: t('modal.pack.export.copied'),
             failedMessage: null,
           });
         }))
-      .addButton((b) => applyDestructive(b.setButtonText(t('pack.action.reset', lang)))
-        .onClick(() => { void this._resetUnitConfirmed(unit, lang); }));
+      .addButton((b) => applyDestructive(b.setButtonText(t('pack.action.reset')))
+        .onClick(() => { void this._resetUnitConfirmed(unit); }));
   }
 
   /**
@@ -507,13 +507,13 @@ export class KuroSettingsTab extends PluginSettingTab {
    * habits reset replaces the user's own list) and reports the outcome,
    * so the click is never a silent no-op.
    */
-  private async _resetUnitConfirmed(unit: PackUnit, lang: Lang): Promise<void> {
-    const label = t(`settings.section.${unit}`, lang);
+  private async _resetUnitConfirmed(unit: PackUnit): Promise<void> {
+    const label = t(`settings.section.${unit}`);
     const ok = await confirmAction(this.app, {
-      title: t('pack.reset.confirmTitle', lang, { unit: label }),
-      message: t(`pack.reset.confirmBody.${unit}`, lang),
-      confirmLabel: t('pack.action.reset', lang),
-      cancelLabel: t('modal.pack.cancel', lang),
+      title: t('pack.reset.confirmTitle', { unit: label }),
+      message: t(`pack.reset.confirmBody.${unit}`),
+      confirmLabel: t('pack.action.reset'),
+      cancelLabel: t('modal.pack.cancel'),
     });
     if (!ok) return;
     // Lore/Loot are pack-library backed: cache AND pointer must be cleared
@@ -523,48 +523,48 @@ export class KuroSettingsTab extends PluginSettingTab {
       ? resetUnit(this.plugin.data.settings, unit)
       : resetSection(this.plugin.data.settings, unit);
     await this._save();
-    new Notice(t('pack.reset.done', lang, { unit: label }));
+    new Notice(t('pack.reset.done', { unit: label }));
     this._refreshUi();
   }
 
   /* ── §8 Packs library: installed lore/loot packs — fully dynamic
      (variable-length library list + per-unit action rows), so it stays a
      single opaque render block. ────────────────────────────────────── */
-  private _packsGroup(lang: Lang): KuroGroup {
+  private _packsGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('packs', lang),
+      type: 'group', heading: this._heading('packs'),
       items: [
-        { name: this._heading('packs', lang),
-          render: (setting) => this._renderPacksBody(this._hostFor(setting), lang) },
+        { name: this._heading('packs'),
+          render: (setting) => this._renderPacksBody(this._hostFor(setting)) },
       ],
     };
   }
 
-  private _renderPacksBody(el: HTMLElement, lang: Lang): void {
+  private _renderPacksBody(el: HTMLElement): void {
     const s = this.plugin.data.settings;
-    const names = activeNames(s, lang);
+    const names = activeNames(s);
 
-    el.createEl('p', { cls: 'kuro-packs-desc', text: t('set.packs.desc', lang) });
-    el.createEl('p', { cls: 'kuro-packs-active', text: t('set.packs.activeHeading', lang, names) });
+    el.createEl('p', { cls: 'kuro-packs-desc', text: t('set.packs.desc') });
+    el.createEl('p', { cls: 'kuro-packs-active', text: t('set.packs.activeHeading', names) });
 
     new Setting(el)
-      .setName(t('set.packs.import.name', lang))
-      .setDesc(t('set.packs.import.desc', lang))
-      .addButton((b) => b.setButtonText(t('pack.action.import', lang))
+      .setName(t('set.packs.import.name'))
+      .setDesc(t('set.packs.import.desc'))
+      .addButton((b) => b.setButtonText(t('pack.action.import'))
         .onClick(() => new ImportPackModal(this.app, this.plugin, () => this._refreshUi()).open()));
 
     if (s.packLibrary.length === 0) {
-      el.createEl('p', { cls: 'kuro-packs-empty', text: t('set.packs.empty', lang) });
+      el.createEl('p', { cls: 'kuro-packs-empty', text: t('set.packs.empty') });
     }
 
     for (const pack of s.packLibrary) {
       const isLoreActive = s.activeLorePackId === pack.id;
       const isLootActive = s.activeLootPackId === pack.id;
       const badge = [isLoreActive ? 'lore' : null, isLootActive ? 'loot' : null].filter(Boolean).join(' + ');
-      const label = badge ? `${pack.name} — ${t('set.packs.badge.active', lang)}: ${badge}` : pack.name;
+      const label = badge ? `${pack.name} — ${t('set.packs.badge.active')}: ${badge}` : pack.name;
       new Setting(el)
         .setName(label)
-        .addButton((b) => b.setButtonText(t('set.packs.activate', lang))
+        .addButton((b) => b.setButtonText(t('set.packs.activate'))
           // Nothing left to activate → greyed out. The handler re-checks the
           // same predicate, so a stale DOM click can never apply a no-op.
           .setDisabled(!canActivatePack(s, pack))
@@ -572,66 +572,66 @@ export class KuroSettingsTab extends PluginSettingTab {
             if (!canActivatePack(this.plugin.data.settings, pack)) return;
             this.plugin.data.settings = activatePack(this.plugin.data.settings, pack.id);
             await this._save();
-            if (this.plugin.data.settings.enableNotices) new Notice(t('notice.pack.activated', lang, { name: pack.name }));
+            if (this.plugin.data.settings.enableNotices) new Notice(t('notice.pack.activated', { name: pack.name }));
             this._refreshUi();
           }))
-        .addButton((b) => applyDestructive(b.setButtonText(t('set.packs.delete', lang))).onClick(async () => {
+        .addButton((b) => applyDestructive(b.setButtonText(t('set.packs.delete'))).onClick(async () => {
           const ok = await confirmAction(this.app, {
-            title: t('modal.pack.delete.title', lang),
-            message: t('modal.pack.delete.body', lang, { name: pack.name }),
-            confirmLabel: t('modal.pack.delete.confirm', lang),
-            cancelLabel: t('modal.pack.delete.cancel', lang),
+            title: t('modal.pack.delete.title'),
+            message: t('modal.pack.delete.body', { name: pack.name }),
+            confirmLabel: t('modal.pack.delete.confirm'),
+            cancelLabel: t('modal.pack.delete.cancel'),
           });
           if (!ok) return;
           this.plugin.data.settings = deletePack(this.plugin.data.settings, pack.id);
           await this._save();
-          if (this.plugin.data.settings.enableNotices) new Notice(t('notice.pack.deleted', lang, { name: pack.name }));
+          if (this.plugin.data.settings.enableNotices) new Notice(t('notice.pack.deleted', { name: pack.name }));
           this._refreshUi();
         }));
     }
 
     // Per-unit row: export / copy / reset for each unit, in one regular grid.
     // Reset goes through the confirmed path (never a silent destructive click).
-    el.createEl('p', { cls: 'kuro-packs-desc', text: t('set.packs.units.desc', lang) });
+    el.createEl('p', { cls: 'kuro-packs-desc', text: t('set.packs.units.desc') });
     for (const unit of ['lore', 'loot', 'habits'] as const) {
-      this._unitActions(el, unit, lang);
+      this._unitActions(el, unit);
     }
   }
 
   /* ── §9 Advanced ──────────────────────────────────────── */
-  private _advancedGroup(lang: Lang): KuroGroup {
+  private _advancedGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('advanced', lang),
+      type: 'group', heading: this._heading('advanced'),
       items: [
-        { name: t('set.advanced.showWelcome', lang),
-          render: (setting) => { setting.addButton((b) => b.setButtonText(t('set.advanced.showWelcomeBtn', lang))
+        { name: t('set.advanced.showWelcome'),
+          render: (setting) => { setting.addButton((b) => b.setButtonText(t('set.advanced.showWelcomeBtn'))
             .onClick(() => new WelcomeModal(this.app, this.plugin).open())); } },
-        { name: t('set.advanced.logLevel.name', lang),
+        { name: t('set.advanced.logLevel.name'),
           control: { type: 'dropdown', key: 'logLevel', options: { off: 'off', error: 'error', info: 'info', debug: 'debug' } } },
         // Spells out that export/import/reset below are the whole-state backup, so they
         // don't read as yet another pack import/export (the confusion the Packs hub resolves).
-        { name: '', render: (setting) => { this._hostFor(setting).createEl('p', { cls: 'kuro-packs-desc', text: t('set.advanced.dataScope', lang) }); } },
-        { name: t('set.advanced.export', lang),
-          render: (setting) => { setting.addButton((b) => b.setButtonText(t('btn.export', lang))
+        { name: '', render: (setting) => { this._hostFor(setting).createEl('p', { cls: 'kuro-packs-desc', text: t('set.advanced.dataScope') }); } },
+        { name: t('set.advanced.export'),
+          render: (setting) => { setting.addButton((b) => b.setButtonText(t('btn.export'))
             .onClick(() => new ExportDataModal(this.app, this.plugin).open())); } },
-        { name: t('set.advanced.import', lang),
-          render: (setting) => { setting.addButton((b) => b.setButtonText(t('btn.import', lang))
+        { name: t('set.advanced.import'),
+          render: (setting) => { setting.addButton((b) => b.setButtonText(t('btn.import'))
             .onClick(() => new ImportDataModal(this.app, this.plugin).open())); } },
-        { name: t('set.advanced.reset', lang),
-          render: (setting) => { setting.addButton((b) => applyDestructive(b.setButtonText(t('btn.reset', lang)))
+        { name: t('set.advanced.reset'),
+          render: (setting) => { setting.addButton((b) => applyDestructive(b.setButtonText(t('btn.reset')))
             .onClick(() => new ResetDataModal(this.app, this.plugin).open())); } },
       ],
     };
   }
 
   /* ── §10 About ────────────────────────────────────────── */
-  private _aboutGroup(lang: Lang): KuroGroup {
+  private _aboutGroup(): KuroGroup {
     const v = this.plugin.manifest.version;
     return {
-      type: 'group', heading: this._heading('about', lang),
+      type: 'group', heading: this._heading('about'),
       items: [
-        { name: t('set.about.version', lang, { v }),
-          render: (setting) => { setting.addButton((b) => b.setButtonText(t('set.about.docs', lang))
+        { name: t('set.about.version', { v }),
+          render: (setting) => { setting.addButton((b) => b.setButtonText(t('set.about.docs'))
             .onClick(() => new HelpModal(this.app, this.plugin).open())); } },
       ],
     };
@@ -640,27 +640,27 @@ export class KuroSettingsTab extends PluginSettingTab {
   /* ── §12 Companion-Chat ───────────────────────────────── */
   private _chatGroup(lang: Lang): KuroGroup {
     return {
-      type: 'group', heading: this._heading('chat', lang),
+      type: 'group', heading: this._heading('chat'),
       items: [
-        { name: t('set.enableChat.name', lang), desc: t('set.enableChat.desc', lang),
+        { name: t('set.enableChat.name'), desc: t('set.enableChat.desc'),
           control: { type: 'toggle', key: 'enableChat' } },
         // Quelle, Liste und Abschnitt „Anfrage“ (Denkstufe, Temperatur & Co.) zeichnet die Verbindung in
         // einem Zug — der Tab ist rein deklarativ, deshalb hängt das Ganze als `render`-Zeile in der Gruppe.
         // `aliases`: ohne lesbaren Wert wäre der Abschnitt in der Suche unauffindbar.
-        { name: t('set.chatEndpoints.name', lang),
+        { name: t('set.chatEndpoints.name'),
           aliases: ['endpoint', 'request', 'temperature', 'thinking', 'sampling'],
           render: (setting) => this.plugin.llm.renderSettings(this._hostFor(setting).createDiv(), { lang }) },
-        { name: t('set.chatDailyContext.name', lang), desc: t('set.chatDailyContext.desc', lang),
+        { name: t('set.chatDailyContext.name'), desc: t('set.chatDailyContext.desc'),
           control: { type: 'dropdown', key: 'chatDailyContext', options: {
-            none: t('set.chatDailyContext.none', lang),
-            tasks: t('set.chatDailyContext.tasks', lang),
-            full: t('set.chatDailyContext.full', lang),
+            none: t('set.chatDailyContext.none'),
+            tasks: t('set.chatDailyContext.tasks'),
+            full: t('set.chatDailyContext.full'),
           } } },
-        { name: t('set.dailyNumberFields.name', lang), desc: t('set.dailyNumberFields.desc', lang),
+        { name: t('set.dailyNumberFields.name'), desc: t('set.dailyNumberFields.desc'),
           control: { type: 'text', key: 'dailyNumberFields' } },
-        { name: t('set.chatDailyContext.preview', lang),
-          render: (setting) => this._renderContextPreview(this._hostFor(setting), lang) },
-        { name: t('set.chatPersona.name', lang), desc: t('set.chatPersona.desc', lang),
+        { name: t('set.chatDailyContext.preview'),
+          render: (setting) => this._renderContextPreview(this._hostFor(setting)) },
+        { name: t('set.chatPersona.name'), desc: t('set.chatPersona.desc'),
           control: { type: 'text', key: 'chatPersonaOverride' } },
         // UI-STANDARD §8 „Links und Bilder in Antworten“: der Schalter für `obsidian://`-Links aus dem Kit, aus; das Chat-Fenster liest ihn je Antwort
         // (Getter). Der zweite Kit-Schalter („Lokale Bilder anzeigen“) fehlt mit Absicht: im Kit-Chat-Fenster waren Bilder aus dem Vault schon vorher
@@ -708,39 +708,39 @@ export class KuroSettingsTab extends PluginSettingTab {
    * (buildDailyExtract → renderDailyExtract). Eine nachgebaute Vorschau
    * würde driften und beruhigend etwas anderes zeigen, als gesendet wird.
    */
-  private _renderContextPreview(containerEl: HTMLElement, lang: Lang): void {
+  private _renderContextPreview(containerEl: HTMLElement): void {
     const text = renderDailyExtract(
       buildDailyExtract(this.plugin.lastDailyText, this.plugin.data.settings),
     );
     containerEl.createDiv({
       cls: 'kuro-settings-label',
-      text: t('set.chatDailyContext.preview', lang),
+      text: t('set.chatDailyContext.preview'),
     });
     containerEl.createEl('pre', {
       cls: 'kuro-context-preview',
-      text: text === '' ? t('set.chatDailyContext.previewEmpty', lang) : text,
+      text: text === '' ? t('set.chatDailyContext.previewEmpty') : text,
     });
   }
 
   /* ── §13 Merkzettel ───────────────────────────────────── */
-  private _notesGroup(lang: Lang): KuroGroup {
+  private _notesGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('notes', lang),
+      type: 'group', heading: this._heading('notes'),
       items: [
-        { name: t('settings.section.notes', lang), desc: t('notes.desc', lang, { max: MAX_NOTES }),
-          render: (setting) => this._renderNotesList(this._hostFor(setting), lang) },
+        { name: t('settings.section.notes'), desc: t('notes.desc', { max: MAX_NOTES }),
+          render: (setting) => this._renderNotesList(this._hostFor(setting)) },
       ],
     };
   }
 
-  private _renderNotesList(containerEl: HTMLElement, lang: Lang): void {
+  private _renderNotesList(containerEl: HTMLElement): void {
     const notes = this.plugin.data.kuroNotes;
 
     notes.forEach((note, idx) => {
       new Setting(containerEl)
-        .addText((tx) => tx.setPlaceholder(t('notes.placeholder', lang)).setValue(note)
+        .addText((tx) => tx.setPlaceholder(t('notes.placeholder')).setValue(note)
           .onChange(async (v) => { notes[idx] = normalizeNote(v); await this._persistOnly(); }))
-        .addExtraButton((b) => b.setIcon('trash').setTooltip(t('notes.delete', lang))
+        .addExtraButton((b) => b.setIcon('trash').setTooltip(t('notes.delete'))
           .onClick(async () => {
             notes.splice(idx, 1);
             await this._persistOnly();
@@ -753,9 +753,9 @@ export class KuroSettingsTab extends PluginSettingTab {
     // schlimmer als einer, der voll ist.
     const addable = canAddNote(notes);
     const row = new Setting(containerEl);
-    if (!addable) row.setDesc(t('notes.full', lang));
+    if (!addable) row.setDesc(t('notes.full'));
     row.addButton((b) => {
-      b.setButtonText(t('notes.add', lang)).setDisabled(!addable).onClick(async () => {
+      b.setButtonText(t('notes.add')).setDisabled(!addable).onClick(async () => {
         // Prädikat erneut prüfen: ein veralteter DOM-Klick darf nie durchschlagen.
         if (!canAddNote(this.plugin.data.kuroNotes)) return;
         this.plugin.data.kuroNotes.push('');

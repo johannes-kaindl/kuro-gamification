@@ -32,7 +32,7 @@ import {
 } from './engine/TaskNotesXp';
 import { todayIso, isIsoDate, isIsoWeek } from './utils/dateUtils';
 import { fmtNum } from './utils/progressBar';
-import { t, detectLang } from './i18n';
+import { t, setLang, detectLang } from './i18n';
 import { defaultHabits } from './data/default-habits';
 import { splitChatMessages } from './llm/chatRequest';
 import { EMPTY_CHAT, type ChatHistory, type ChatModelMessage } from './vendor/kit/chat-history';
@@ -87,8 +87,7 @@ export default class KuroPlugin extends Plugin {
 
     this.data = await this.dataStore.load();
     if (this.dataStore.lastRequestDropped.length > 0) {
-      const lang = this.data.settings.language;
-      new Notice(t('request.dropped', lang, { n: this.dataStore.lastRequestDropped.length }));
+      new Notice(t('request.dropped', { n: this.dataStore.lastRequestDropped.length }));
       console.warn('[kuro-gamification] ungültige request-Einstellungen verworfen:', this.dataStore.lastRequestDropped);
     }
 
@@ -140,7 +139,7 @@ export default class KuroPlugin extends Plugin {
     this.registerEvent(this.app.vault.on('delete', (f) => this.onVaultChange(f)));
     this.registerEvent(this.app.vault.on('rename', (f) => this.onVaultChange(f)));
 
-    this.addRibbonIcon('terminal', t('plugin.name', this.data.settings.language), () => {
+    this.addRibbonIcon('terminal', t('plugin.name'), () => {
       void this.activateSidebar();
     });
 
@@ -310,7 +309,7 @@ export default class KuroPlugin extends Plugin {
       if (shouldNotifyGain({
         eventPending: pending, delta, enabled: this.data.settings.notifyXpGain,
       })) {
-        new Notice(t('notice.xpGain', this.data.settings.language, { amount: delta }));
+        new Notice(t('notice.xpGain', { amount: delta }));
       }
 
       this.data.lastSnapshot = snap;
@@ -452,16 +451,15 @@ export default class KuroPlugin extends Plugin {
 
   /** Merkzettel-Eintrag anlegen. Kappt hart, statt still zu vergessen. */
   rememberNote(text: string): void {
-    const lang = this.data.settings.language;
     const before = this.data.kuroNotes.length;
     this.data.kuroNotes = addNote(this.data.kuroNotes, text);
 
     if (this.data.kuroNotes.length === before) {
-      new Notice(t('chat.notesFull', lang, { max: MAX_NOTES }));
+      new Notice(t('chat.notesFull', { max: MAX_NOTES }));
       return;
     }
     void this.persist();
-    new Notice(t('chat.remembered', lang, {
+    new Notice(t('chat.remembered', {
       note: this.data.kuroNotes[this.data.kuroNotes.length - 1],
     }));
   }
@@ -490,18 +488,19 @@ export default class KuroPlugin extends Plugin {
   openOwnSettings(): void {
     // Kit `openPluginSettings`: `false`, wenn `app.setting` fehlt oder der Tab nicht aktiv wurde — dann den Weg nennen.
     if (!openPluginSettings(this.app, this.manifest.id)) {
-      new Notice(t('notice.settingsUnavailable', this.data.settings.language));
+      new Notice(t('notice.settingsUnavailable'));
     }
   }
 
   /* ── Persistence ──────────────────────────────────────── */
   async persist(): Promise<void> {
+    setLang(this.data.settings.language);
     try {
       await this.dataStore.save(this.data);
     } catch (err) {
       this.logger.error('persist failed', err);
       if (this.data.settings.enableNotices) {
-        new Notice(t('notice.saveFailed', this.data.settings.language));
+        new Notice(t('notice.saveFailed'));
       }
     }
   }

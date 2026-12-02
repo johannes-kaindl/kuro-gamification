@@ -11,6 +11,7 @@ import type { ChatSendHandlers, ChatSendResult } from '../src/vendor/kit-obsidia
 import { EMPTY_CHAT, type ChatHistory } from '../src/vendor/kit/chat-history';
 import { makeFakeEl } from './vendor/kit/obsidian-mock';
 import { installWindowTimers } from './vendor/kit/window-timers';
+import { setLang } from '../src/i18n';
 
 // Das Kit-Fenster nimmt seine Uhr aus `window` (Renderer); die Testumgebung ist Node.
 let restoreWindow: () => void = () => {};
@@ -67,6 +68,7 @@ function setup(opts: {
     renderMarkdown: jest.fn(async (el: HTMLElement, md: string) => { el.setText(md); }),
   };
   const host = makeFakeEl();
+  setLang(opts.lang ?? 'en');
   const panel = new KuroChatPanel(host as never, opts.lang ?? 'en', deps, { domGuard: false });
   panel.build();
   return { panel, host, deps, flag, send, models, setModel, history, info, archive, keep };

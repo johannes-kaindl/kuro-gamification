@@ -14,8 +14,7 @@ export class ExportDataModal extends Modal {
   }
 
   onOpen(): void {
-    const lang = this.plugin.data.settings.language;
-    this.titleEl.setText(t('modal.export.title', lang));
+    this.titleEl.setText(t('modal.export.title'));
     this.contentEl.empty();
     const ta = this.contentEl.createEl('textarea', {
       cls: 'kuro-data-io',
@@ -24,17 +23,17 @@ export class ExportDataModal extends Modal {
     ta.value = JSON.stringify(this.plugin.data, null, 2);
 
     const footer = this.contentEl.createDiv({ cls: 'kuro-modal-footer' });
-    const copyBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.export.copy', lang) });
+    const copyBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.export.copy') });
     copyBtn.addEventListener('click', () => {
       void copyToClipboard(ta.value, {
-        copiedMessage: t('modal.export.copied', lang),
+        copiedMessage: t('modal.export.copied'),
         // Keine Fehler-Notice: `ta.select()` ist die ortsnahe, bessere Quittung —
         // der Text steht markiert da und kann von Hand kopiert werden.
         failedMessage: null,
         onFailed: () => ta.select(),
       });
     });
-    const closeBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.lore.close', lang) });
+    const closeBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.lore.close') });
     closeBtn.addEventListener('click', () => this.close());
   }
 
@@ -47,19 +46,18 @@ export class ImportDataModal extends Modal {
   }
 
   onOpen(): void {
-    const lang = this.plugin.data.settings.language;
-    this.titleEl.setText(t('modal.import.title', lang));
+    this.titleEl.setText(t('modal.import.title'));
     this.contentEl.empty();
-    this.contentEl.createEl('p', { text: t('modal.import.paste', lang) });
+    this.contentEl.createEl('p', { text: t('modal.import.paste') });
     const ta = this.contentEl.createEl('textarea', {
       cls: 'kuro-data-io',
       attr: { rows: '14', spellcheck: 'false' },
     });
 
     const footer = this.contentEl.createDiv({ cls: 'kuro-modal-footer' });
-    const cancelBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel', lang) });
+    const cancelBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel') });
     cancelBtn.addEventListener('click', () => this.close());
-    const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.import.apply', lang) });
+    const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.import.apply') });
     okBtn.addEventListener('click', () => { void (async () => {
       try {
         const parsed = JSON.parse(ta.value) as Partial<KuroPluginData>;
@@ -67,12 +65,12 @@ export class ImportDataModal extends Modal {
         await this.plugin.persist();
         await this.plugin.refreshStatus(true);
         if (this.plugin.data.settings.enableNotices) {
-          new Notice(t('modal.import.success', lang));
+          new Notice(t('modal.import.success'));
         }
         this.close();
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        new Notice(t('modal.import.error', lang, { err: msg }));
+        new Notice(t('modal.import.error', { err: msg }));
       }
     })(); });
   }

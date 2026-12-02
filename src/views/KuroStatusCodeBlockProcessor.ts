@@ -31,7 +31,7 @@ export function makeKuroCodeBlockProcessor(plugin: KuroPlugin) {
     } catch (err) {
       el.createDiv({
         cls: 'kuro-codeblock-error',
-        text: t('codeblock.error.invalidConfig', plugin.data.settings.language, {
+        text: t('codeblock.error.invalidConfig', {
           err: (err instanceof Error ? err.message : String(err)),
         }),
       });
@@ -42,7 +42,7 @@ export function makeKuroCodeBlockProcessor(plugin: KuroPlugin) {
     if (!snap) {
       el.createEl('pre', {
         cls: 'kuro-status',
-        text: t('codeblock.noData', plugin.data.settings.language),
+        text: t('codeblock.noData'),
       });
       return;
     }

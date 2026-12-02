@@ -16,21 +16,20 @@ export class LootRedeemModal extends Modal {
   }
 
   onOpen(): void {
-    const lang = this.plugin.data.settings.language;
     const snap = this.plugin.data.lastSnapshot;
-    this.titleEl.setText(t('modal.redeem.title', lang));
+    this.titleEl.setText(t('modal.redeem.title'));
     this.contentEl.empty();
 
     if (!snap || !snap.lootOptions || !snap.lootTier || snap.availableDrops <= 0) {
-      this.contentEl.createEl('p', { text: t('sidebar.no-loot', lang) });
-      const closeBtn = this.contentEl.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel', lang) });
+      this.contentEl.createEl('p', { text: t('sidebar.no-loot') });
+      const closeBtn = this.contentEl.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel') });
       closeBtn.addEventListener('click', () => this.close());
       return;
     }
 
     const lootTier = snap.lootTier;
     const intro = this.contentEl.createEl('p');
-    intro.setText(t('modal.redeem.choose', lang));
+    intro.setText(t('modal.redeem.choose'));
 
     const list = this.contentEl.createDiv({ cls: 'kuro-loot-list' });
     snap.lootOptions.forEach((opt, i) => {
@@ -50,11 +49,11 @@ export class LootRedeemModal extends Modal {
     });
 
     const footer = this.contentEl.createDiv({ cls: 'kuro-modal-footer' });
-    const cancelBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel', lang) });
+    const cancelBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel') });
     cancelBtn.addEventListener('click', () => this.close());
-    const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.redeem.confirm', lang) });
+    const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.redeem.confirm') });
     setIcon(okBtn, 'check');
-    okBtn.appendText(` ${t('modal.redeem.confirm', lang)}`);
+    okBtn.appendText(` ${t('modal.redeem.confirm')}`);
     okBtn.addEventListener('click', () => { void (async () => {
       if (this.selectedIdx === null) return;
       await this.applyRedeem(this.selectedIdx);
@@ -64,7 +63,6 @@ export class LootRedeemModal extends Modal {
 
   private async applyRedeem(idx: number): Promise<void> {
     const snap = this.plugin.data.lastSnapshot;
-    const lang = this.plugin.data.settings.language;
     if (!snap || !snap.lootOptions || !snap.lootTier) return;
     const opt = snap.lootOptions[idx];
     if (!opt) return;
@@ -78,7 +76,7 @@ export class LootRedeemModal extends Modal {
     await this.plugin.persist();
     await this.plugin.refreshStatus(true);
     if (this.plugin.data.settings.enableNotices) {
-      new Notice(t('modal.redeem.success', lang, { name: opt.name }));
+      new Notice(t('modal.redeem.success', { name: opt.name }));
     }
   }
 

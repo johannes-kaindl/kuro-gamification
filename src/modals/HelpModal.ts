@@ -11,11 +11,10 @@ export class HelpModal extends Modal {
   constructor(app: App, private readonly plugin: KuroPlugin) { super(app); }
 
   onOpen(): void {
-    const lang = this.plugin.data.settings.language;
-    this.titleEl.setText(t('modal.help.title', lang));
+    this.titleEl.setText(t('modal.help.title'));
     const c = this.contentEl;
     c.empty();
-    c.createEl('p', { text: t('modal.help.intro', lang) });
+    c.createEl('p', { text: t('modal.help.intro') });
 
     const ul = c.createEl('ul');
     for (const key of [
@@ -25,16 +24,16 @@ export class HelpModal extends Modal {
       'modal.help.step.pack',
       'modal.help.step.sidebar',
     ]) {
-      ul.createEl('li', { text: t(key, lang) });
+      ul.createEl('li', { text: t(key) });
     }
 
     const footer = c.createDiv({ cls: 'kuro-modal-footer' });
-    const settingsBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.welcome.openSettings', lang) });
+    const settingsBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.welcome.openSettings') });
     settingsBtn.addEventListener('click', () => {
       this.plugin.openOwnSettings();
       this.close();
     });
-    footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.help.close', lang) })
+    footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.help.close') })
       .addEventListener('click', () => this.close());
   }
 

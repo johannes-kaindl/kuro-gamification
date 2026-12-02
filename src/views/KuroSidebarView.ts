@@ -57,7 +57,7 @@ export class KuroSidebarView extends ItemView {
   }
 
   getViewType(): string { return VIEW_TYPE_KURO; }
-  getDisplayText(): string { return t('sidebar.title', this.plugin.data.settings.language); }
+  getDisplayText(): string { return t('sidebar.title'); }
   getIcon(): string { return 'terminal'; }
 
   get activeTab(): KuroTab { return this.hub?.currentTab() ?? 'status'; }
@@ -74,14 +74,14 @@ export class KuroSidebarView extends ItemView {
 
     /* toolbar */
     const toolbar = root.createDiv({ cls: 'kuro-toolbar' });
-    const refreshBtn = toolbar.createEl('button', { cls: 'kuro-btn', attr: { 'aria-label': t('sidebar.refresh', lang) } });
+    const refreshBtn = toolbar.createEl('button', { cls: 'kuro-btn', attr: { 'aria-label': t('sidebar.refresh') } });
     setIcon(refreshBtn, 'refresh-cw');
-    refreshBtn.appendText(` ${t('sidebar.refresh', lang)}`);
+    refreshBtn.appendText(` ${t('sidebar.refresh')}`);
     refreshBtn.addEventListener('click', () => { void this.plugin.refreshStatus(true); });
 
     const redeemBtn = toolbar.createEl('button', { cls: 'kuro-btn kuro-btn-primary' });
     setIcon(redeemBtn, 'gift');
-    redeemBtn.appendText(` ${t('sidebar.redeem', lang)}`);
+    redeemBtn.appendText(` ${t('sidebar.redeem')}`);
     redeemBtn.addEventListener('click', () => this.plugin.openRedeemModal());
 
     if (chatOn) {
@@ -105,14 +105,14 @@ export class KuroSidebarView extends ItemView {
   private makePanels(lang: Lang): HubPanel<KuroTab>[] {
     const status: HubPanel<KuroTab> = {
       id: 'status',
-      get label() { return t('chat.tab.status', lang); },
+      get label() { return t('chat.tab.status'); },
       icon: 'activity',
       mount: (el) => { this.statusBodyEl = el.createDiv({ cls: 'kuro-view-body' }); },
       destroy: () => {},
     };
     const chat: HubPanel<KuroTab> = {
       id: 'chat',
-      get label() { return t('chat.tab.chat', lang); },
+      get label() { return t('chat.tab.chat'); },
       icon: 'message-square',
       mount: (el) => {
         this.chatBodyEl = el.createDiv({ cls: 'kuro-view-body kuro-chat-body' });
@@ -198,16 +198,15 @@ export class KuroSidebarView extends ItemView {
   renderSnapshot(): void {
     if (!this.statusBodyEl) return;
     const snap = this.plugin.data.lastSnapshot;
-    const lang = this.plugin.data.settings.language;
     if (!snap) {
       this.statusBodyEl.empty();
       const empty = this.statusBodyEl.createDiv({ cls: 'kuro-empty' });
-      empty.createEl('h3', { text: t('sidebar.empty.setup.title', lang) });
+      empty.createEl('h3', { text: t('sidebar.empty.setup.title') });
       const ul = empty.createEl('ul');
-      ul.createEl('li', { text: t('sidebar.empty.setup.dailyFolder', lang, { path: this.plugin.data.settings.dailyFolder }) });
-      ul.createEl('li', { text: t('sidebar.empty.setup.xp', lang) });
-      ul.createEl('li', { text: t('sidebar.empty.setup.checkbox', lang) });
-      const btn = empty.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('sidebar.empty.setup.openSettings', lang) });
+      ul.createEl('li', { text: t('sidebar.empty.setup.dailyFolder', { path: this.plugin.data.settings.dailyFolder }) });
+      ul.createEl('li', { text: t('sidebar.empty.setup.xp') });
+      ul.createEl('li', { text: t('sidebar.empty.setup.checkbox') });
+      const btn = empty.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('sidebar.empty.setup.openSettings') });
       btn.addEventListener('click', () => this.plugin.openOwnSettings());
       return;
     }

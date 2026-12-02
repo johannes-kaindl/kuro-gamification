@@ -2,8 +2,10 @@ import { canActivatePack, activePersona } from '../src/utils/packLibrary';
 import { installPack, resolvePackName, sameLore, activatePack, deletePack, resetSection, activeNames, migrateToLibrary, importPack } from '../src/utils/packLibrary';
 import { DEFAULT_SETTINGS } from '../src/types';
 import { GOTHIC_LORE, COZY_LORE } from '../src/data/default-lore';
+import { setLang } from '../src/i18n';
 
-const deps = { gothicLore: GOTHIC_LORE, cozyLore: COZY_LORE, lang: 'de' as const };
+setLang('de');
+const deps = { gothicLore: GOTHIC_LORE, cozyLore: COZY_LORE };
 
 describe('sameLore', () => {
   it('is true for structurally equal lore and false otherwise', () => {
@@ -132,7 +134,7 @@ describe('activeNames', () => {
       activeLorePackId: 'a',
       activeLootPackId: null,
     };
-    expect(activeNames(s, 'de')).toEqual({ lore: 'Gothic-Cyberpunk', loot: 'Factory-Default' });
+    expect(activeNames(s)).toEqual({ lore: 'Gothic-Cyberpunk', loot: 'Factory-Default' });
   });
 });
 

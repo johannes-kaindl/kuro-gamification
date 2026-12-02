@@ -1,37 +1,22 @@
 /* ==========================================================
-   i18n — minimal lookup with positional {var} substitution.
-   Falls back to English, then to the key itself.
+   i18n — Kuros Texte im code-kit-i18n (benannte {var}-Platzhalter,
+   Fallback currentLang → en → key). Die Sprache folgt der Einstellung
+   `settings.language`; `setLang` rufen DataStore.merge (Daten kommen
+   herein) und Plugin.persist (Einstellung geändert).
    ========================================================== */
-import { getLanguage } from 'obsidian';
 import type { Lang } from '../types';
+import { defineStrings, pickLang, setLang, t } from '../vendor/kit/i18n';
+import { readObsidianLanguage } from '../vendor/kit-obsidian/plugin-language';
 import { de } from './de';
 import { en } from './en';
 
-const dict: Record<Lang, Record<string, string>> = { de, en };
+defineStrings({ en, de });
 
-export function t(
-  key: string,
-  lang: Lang,
-  vars: Record<string, string | number> = {},
-): string {
-  let s = dict[lang]?.[key] ?? dict.en[key] ?? key;
-  for (const [k, v] of Object.entries(vars)) {
-    s = s.split(`{${k}}`).join(String(v));
-  }
-  return s;
-}
+export { setLang, t };
 
-/**
- * Detect a supported Kuro language from Obsidian's UI language
- * (`getLanguage()`, requires minAppVersion 1.8.7). Regional variants are
- * matched by prefix; anything unsupported falls back to English.
- */
+/** Die Kuro-Sprache aus Obsidians Oberfläche: Regionalvarianten per Präfix, alles andere Englisch. */
 export function detectLang(): Lang {
-  let raw = '';
-  try {
-    raw = getLanguage().toLowerCase();
-  } catch { raw = ''; }
-  return raw.startsWith('de') ? 'de' : 'en';
+  return pickLang(readObsidianLanguage());
 }
 
 export type { Lang };

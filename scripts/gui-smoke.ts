@@ -120,6 +120,8 @@ const PUNKTE = [
   'verlauf/neu-fragt-zurueck-bei-aufbewahrung-0',
   'verlauf/legt-ab-und-der-dialog-zeigt-das-gespraech',
   'befehle/chat-befehle-nur-bei-offenem-chat-tab',
+  'befehle/willkommen-oeffnet-den-dialog',
+  'befehle/einstellungen-oeffnen-den-eigenen-tab',
   'blaetter/eigener-verlauf-nach-chat-schalter',
   'kontext/zeile-folgt-der-notiz',
   'manager/einstellungen-zeigen-den-manager-abschnitt',
@@ -1076,6 +1078,8 @@ const VERLAUF_NAMEN = [
   'befehle/chat-befehle-nur-bei-offenem-chat-tab',
 ] as const;
 
+const EINSTIEGS_NAMEN = ['befehle/willkommen-oeffnet-den-dialog', 'befehle/einstellungen-oeffnen-den-eigenen-tab'] as const;
+
 async function sektionVerlauf(cdp: Cdp): Promise<void> {
   let stub: Awaited<ReturnType<typeof startLlmStub>> | null = null;
   const ordner = await cdp.evaluate<string>(`return ${PLUGIN_EXPR}.manifest.name + "/Chats";`);
@@ -1183,6 +1187,33 @@ async function sektionVerlauf(cdp: Cdp): Promise<void> {
       await setSetting(cdp, 'chatEndpoints', [{ url: SMOKE_ENDPOINT_URL }]).catch(() => undefined);
     }
     if (stub) await stub.stop().catch(() => undefined);
+  }
+}
+
+/* ------------------- 9e · Befehle für Einstellungen und Willkommen (Welle 40) */
+async function sektionEinstiege(cdp: Cdp): Promise<void> {
+  let ui: SettingsUi | null = null;
+  try {
+    const namen = await cdp.evaluate<string[]>(`return ["show-welcome", "open-settings"].map((c) => app.commands.commands["${PLUGIN_ID}:" + c]?.name ?? "");`);
+    await cdp.evaluate(`app.commands.executeCommandById("${PLUGIN_ID}:show-welcome"); return true;`);
+    const titel = await pollUntil<string>(cdp, `return [...activeDocument.querySelectorAll(".modal-title")].map((e) => e.textContent).find((x) => x === ${JSON.stringify(en['modal.welcome.title'])}) ?? null;`, 6000, 200).catch(() => null);
+    await cdp.evaluate(`activeDocument.querySelector(".modal-close-button")?.click(); await new Promise((r) => setTimeout(r, 500)); return true;`);
+    record('befehle/willkommen-oeffnet-den-dialog', titel !== null && namen[0] === 'Kuro Gamification: Show welcome', `Name „${namen[0]}“, Dialogtitel ${titel ?? 'FEHLT'}`);
+
+    await cdp.evaluate(`app.commands.executeCommandById("${PLUGIN_ID}:open-settings"); await new Promise((r) => setTimeout(r, 1500)); return true;`);
+    const imModal = await cdp.evaluate<boolean>(`return Boolean(document.querySelector(".modal.mod-settings"));`);
+    if (imModal) ui = { cdp, wurzel: 'document.querySelector(".modal.mod-settings")', eigenes: false };
+    else {
+      const fenster = await attachTo('settings', PORT);
+      ui = fenster ? { cdp: fenster, wurzel: 'document', eigenes: true } : null;
+    }
+    const aktiv = ui === null ? '' : await ui.cdp.evaluate<string>(`return ${ui.wurzel}.querySelector(".vertical-tab-nav-item.is-active")?.textContent ?? "";`);
+    record('befehle/einstellungen-oeffnen-den-eigenen-tab', aktiv.includes('Kuro Gamification') && namen[1] === 'Kuro Gamification: Open settings', `Name „${namen[1]}“, aktiver Tab „${aktiv}“`);
+  } catch (e) {
+    if (istAbgebrochen()) throw e;
+    for (const n of EINSTIEGS_NAMEN) if (!aufgezeichnet(n)) unmeasured(n, `Messung abgebrochen: ${(e as Error).message}`);
+  } finally {
+    if (!istAbgebrochen()) await schliesseEinstellungen(cdp, ui).catch(() => undefined);
   }
 }
 
@@ -2589,6 +2620,9 @@ async function main(): Promise<void> {
     console.log('');
     console.log('── 9d · Chat-Zeile, Verlauf vergangener Chats, Befehle (Kit 0.74.0)');
     await sektionVerlauf(cdp);
+    console.log('');
+    console.log('── 9e · Befehle für Einstellungen und Willkommen');
+    await sektionEinstiege(cdp);
     console.log('');
     console.log('── 9c · Zwei Blätter, je ein Chat');
     await sektionBlaetter(cdp);

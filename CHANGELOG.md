@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- Two new commands: **Open settings** (DE „Einstellungen öffnen“) and **Show welcome** (DE „Willkommen zeigen“), for the buttons that so far only existed inside the plugin’s own windows.
+
 ### Changed
 
 - **Obsidian 1.15.1 or newer is required** (before: 1.13.0). The Kit components move to obsidian-kit 0.116.0 and code-kit 0.97.0, and `styles.css` takes the kit's new hub bar rules.

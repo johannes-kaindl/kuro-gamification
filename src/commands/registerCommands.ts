@@ -9,6 +9,7 @@ import { AdjustXpModal } from '../modals/AdjustXpModal';
 import { ExportDataModal, ImportDataModal } from '../modals/DataIoModal';
 import { ImportPackModal, ExportPackModal } from '../modals/PackIoModal';
 import { ResetDataModal } from '../modals/ResetDataModal';
+import { WelcomeModal } from '../modals/WelcomeModal';
 import { LoreEngine } from '../engine/LoreEngine';
 import { t } from '../i18n';
 
@@ -40,6 +41,18 @@ export function registerCommands(plugin: KuroPlugin): void {
       if (!checking) view.openArchive();
       return true;
     },
+  });
+
+  plugin.addCommand({
+    id: 'open-settings',
+    name: t('cmd.openSettings'),
+    callback: () => plugin.openOwnSettings(),
+  });
+
+  plugin.addCommand({
+    id: 'show-welcome',
+    name: t('cmd.showWelcome'),
+    callback: () => new WelcomeModal(plugin.app, plugin).open(),
   });
 
   plugin.addCommand({

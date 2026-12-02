@@ -80,6 +80,8 @@ export const de: Record<string, string> = {
 
   /* Commands */
   'cmd.openStatus': 'Status öffnen',
+  'cmd.openSettings': 'Einstellungen öffnen',
+  'cmd.showWelcome': 'Willkommen zeigen',
   'cmd.refresh': 'Status neu berechnen',
   'cmd.newChat': 'Neues Gespräch beginnen',
   'cmd.pastChats': 'Vergangene Chats öffnen…',

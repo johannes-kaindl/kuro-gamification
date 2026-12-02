@@ -73,6 +73,8 @@ export const en: Record<string, string> = {
   'modal.import.error': 'Import failed: {err}',
 
   'cmd.openStatus': 'Open status',
+  'cmd.openSettings': 'Open settings',
+  'cmd.showWelcome': 'Show welcome',
   'cmd.refresh': 'Recompute status',
   'cmd.newChat': 'Start new chat',
   'cmd.pastChats': 'Open past chats…',

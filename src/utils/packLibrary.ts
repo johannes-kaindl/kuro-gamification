@@ -119,10 +119,15 @@ export function canActivatePack(settings: KuroSettings, pack: InstalledPack): bo
   return loreStale || lootStale;
 }
 
+/** The installed pack that is active per section, or null for the factory default (also for a pointer without a pack). */
+export function activePacks(settings: KuroSettings): { lore: InstalledPack | null; loot: InstalledPack | null } {
+  const entryOf = (pid: string | null): InstalledPack | null =>
+    pid ? (settings.packLibrary.find((p) => p.id === pid) ?? null) : null;
+  return { lore: entryOf(settings.activeLorePackId), loot: entryOf(settings.activeLootPackId) };
+}
+
 /** Active pack name per section, or the localized factory-default label. */
 export function activeNames(settings: KuroSettings): { lore: string; loot: string } {
-  const nameOf = (pid: string | null): string =>
-    pid ? (settings.packLibrary.find((p) => p.id === pid)?.name ?? t('pack.name.factory'))
-        : t('pack.name.factory');
-  return { lore: nameOf(settings.activeLorePackId), loot: nameOf(settings.activeLootPackId) };
+  const active = activePacks(settings);
+  return { lore: active.lore?.name ?? t('pack.name.factory'), loot: active.loot?.name ?? t('pack.name.factory') };
 }

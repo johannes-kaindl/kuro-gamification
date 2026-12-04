@@ -71,17 +71,12 @@ export function registerCommands(plugin: KuroPlugin): void {
     id: 'show-lore',
     name: t('cmd.showLore'),
     callback: () => {
-      const snap = plugin.data.lastSnapshot;
-      if (!snap) {
-        new Notice(t('notice.noData'));
+      const found = LoreEngine.lookup(plugin.data.lastSnapshot, plugin.data.settings);
+      if (found.kind !== 'ok') {
+        new Notice(t(found.kind === 'no-snapshot' ? 'notice.noData' : 'notice.noLore'));
         return;
       }
-      const frag = LoreEngine.fragmentForLevel(snap.currentLevel.level, plugin.data.settings);
-      if (!frag) {
-        new Notice(t('notice.noLore'));
-        return;
-      }
-      new LoreRevealModal(plugin.app, frag).open();
+      new LoreRevealModal(plugin.app, found.fragment).open();
     },
   });
 

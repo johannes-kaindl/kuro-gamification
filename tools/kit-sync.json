@@ -49,7 +49,8 @@
         "settings_schema",
         "regexp-escape",
         "is-record",
-        "i18n"
+        "i18n",
+        { "name": "cli-contract", "ref": "0.103.0" }
       ]
     },
     {
@@ -142,7 +143,8 @@
         "copy-button",
         "setting-body-host",
         "plugin-settings",
-        "plugin-language"
+        "plugin-language",
+        { "name": "cli-actions", "ref": "0.121.0" }
       ],
       "rewrite": [
         [
@@ -166,7 +168,7 @@
       "modules": [
         "dom-guard-probe",
         "kit-css",
-        "obsidian-mock",
+        { "name": "obsidian-mock", "ref": "0.121.0" },
         "window-timers"
       ]
     }

@@ -21,6 +21,8 @@ import { LootRedeemModal } from './modals/LootRedeemModal';
 import { WelcomeModal } from './modals/WelcomeModal';
 import { KuroSettingsTab } from './settings/SettingsTab';
 import { registerCommands } from './commands/registerCommands';
+import { cliState, kuroCliActions } from './commands/cli';
+import { registerCliActions } from './vendor/kit-obsidian/cli-actions';
 import { isInFolder } from './vendor/kit/folder-scope';
 import { readDailyNotesConfig } from './vendor/kit-obsidian/daily-notes';
 import {
@@ -144,6 +146,8 @@ export default class KuroPlugin extends Plugin {
     });
 
     registerCommands(this);
+    // Die Befehle am Obsidian-CLI (`kuro-gamification:status` und die Aktionen aus `commands/cli.ts`); auf einer App ohne die API passiert nichts.
+    registerCliActions(this, kuroCliActions(this), { state: () => cliState(this.data, this.hasChatEndpointSource()) });
     this.addSettingTab(new KuroSettingsTab(this.app, this));
 
     this.app.workspace.onLayoutReady(() => {

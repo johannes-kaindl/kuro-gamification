@@ -88,6 +88,25 @@ Optional danach das CRT-Phosphor-CSS-Snippet einrichten — siehe [Ästhetik-CSS
 - Einen Tag verpasst? Ein Freeze-Token fängt das automatisch ab — keine Aktion nötig, kein Streak-Verlust.
 - Den Befehl **„XP manuell anpassen…"** für Offline-Aktivitäten, Korrekturen oder Geschenke nutzen.
 
+## Kommandozeile
+
+Das Plugin meldet lesende Befehle an Obsidians Kommandozeile an (sie wird in Obsidians allgemeinen Einstellungen eingeschaltet). Die Befehle brauchen Obsidian ab 1.12.2 (das Plugin ohnehin 1.15.1), arbeiten gegen die laufende Desktop-App und antworten auf Englisch. In einem Vault, der nicht der Standard-Vault ist, erreicht sie nur `vault=<name>` an erster Stelle; ohne antwortet das CLI `Error: Command … not found`. Der Exit-Code des CLI ist auch bei Fehlern 0 und stderr leer; mit `format=json` steht das Ergebnis in `ok`, `obsidian-shell run` macht aus einem Fehler Exit 20.
+
+| Befehl | Parameter | Wirkung |
+|---|---|---|
+| `kuro-gamification:status` | | Befehlsliste, zuletzt berechneter Stand, Schalter und aktive Packs |
+| `kuro-gamification:sources` | | Welche TaskNotes-XP-Quellen zählen und warum die übrigen nicht |
+| `kuro-gamification:packs` | `limit=<n>` (1 bis 500, Vorgabe 50), `names` | Installierte Packs nach ID; `names` ergänzt die Namen |
+| `kuro-gamification:lore` | `level=<n>` (bis zum aktuellen Level) | Lore-Fragment des aktuellen oder eines früheren Levels |
+
+Alle Befehle nehmen `format=json` und lesen nur; keine Antwort enthält Notiztext, Merkzettel, Endpunkt-Adresse oder Schlüssel.
+
+```text
+$ obsidian vault=<vault> kuro-gamification:lore level=1
+Lore fragment of level 1: INVENTED PIER
+A pier made up for the proof.
+```
+
 ## Konfiguration
 
 <a href="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/thumbs/settings.png" width="380" alt="Kuro-Einstellungen, alle vierzehn Abschnitte"></a>

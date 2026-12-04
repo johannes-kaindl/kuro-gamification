@@ -88,6 +88,46 @@ Optionally install the CRT/phosphor aesthetic CSS snippet afterwards — see [Ae
 - Missed a day? A freeze token absorbs it automatically — no action needed, no streak lost.
 - Use the **"Adjust XP manually…"** command for offline activities, corrections, or gifts.
 
+## Command line
+
+The plugin adds read-only commands to Obsidian's command line interface (it has to be switched on in Obsidian's general settings). The commands need Obsidian 1.12.2 or newer (this plugin needs 1.15.1 anyway), work against the running desktop app and answer in English. In a vault that is not the default vault, only `vault=<name>` **in front of** the command reaches them; without it the CLI answers `Error: Command … not found`. The exit code of the CLI is 0 even for errors and stderr stays empty; add `format=json` and read `ok`, or run the command through `obsidian-shell run`, which turns a failed answer into exit code 20.
+
+| Command | Parameters | What it does |
+|---|---|---|
+| `kuro-gamification:status` | | Lists the commands and the last computed status (level, XP, streak, freeze tokens, today's tasks, open loot drops), the feature switches and the active packs |
+| `kuro-gamification:sources` | | Says which TaskNotes XP sources count and why the others do not |
+| `kuro-gamification:packs` | `limit=<n>` (1 to 500, default 50), `names` | Lists the installed packs by id, with their sections and what they are active for; `names` adds the pack names |
+| `kuro-gamification:lore` | `level=<n>` (up to the current level) | Shows the lore fragment of the current level or of an earlier one |
+
+Every command takes `format=json`. All of them only read: they change neither notes nor plugin data, and no answer carries note text, memo entries, an endpoint address or a key. The figures are those of the last computation (`computed_at` in the status).
+
+```text
+$ obsidian vault=<vault> kuro-gamification:sources
+2 of 4 TaskNotes XP sources count: tasks, frontmatterPomodoro.
+tasks: ok (counting), rate 5, count 1
+work: off (no-history-rate-zero)
+break: off (no-history-rate-zero)
+frontmatterPomodoro: ok (counting-daily), key pomodoros, threshold 4, rate 10
+
+$ obsidian vault=<vault> kuro-gamification:packs names
+2 packs are installed; active lore: Invented Harbour, active loot: factory.
+pack-harbour Invented Harbour: lore (active for lore)
+pack-meadow Invented Meadow: loot
+
+$ obsidian vault=<vault> kuro-gamification:lore level=1
+Lore fragment of level 1: INVENTED PIER
+A pier made up for the proof.
+```
+
+A level that is not reached yet stays closed (answer shortened):
+
+```text
+$ obsidian vault=<vault> kuro-gamification:lore level=9 format=json
+{"ok":false,"error":{"code":"refused","message":"level 9 is not reached yet (current level 3)","hint":"A fragment is shown from the level that unlocks it."}, …}
+```
+
+`lore` is also refused while **Lore reveal enabled** is off or before the status has been computed, and answers `not-found` for a level without a fragment.
+
 ## Configuration
 
 <a href="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/thumbs/settings.png" width="380" alt="Kuro settings tab, all fourteen sections"></a>

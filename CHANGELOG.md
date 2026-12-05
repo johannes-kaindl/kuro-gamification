@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.24.0] — 2026-12-05
+
 ### Added
 
 - **The model’s thoughts appear in a collapsible block above the answer** (plain text, copy button). They are never sent back with the next question; with past chats switched on, the saved file and the exported note contain them.

@@ -2583,7 +2583,7 @@ async function main(): Promise<void> {
 
     // Ein frischer Staging-Vault startet im Restricted Mode, ein frisches Profil fragt „Dem Ersteller vertrauen“:
     // `bereiteInstanzVor` bestätigt den Dialog und lädt das Plugin — nur im eigenen Staging-Vault (`nurVault`).
-    const vorbereitet = await bereiteInstanzVor(cdp, { pluginIds: [PLUGIN_ID], nurVault: PLUGIN_ID, sprache: 'en' });
+    const vorbereitet = await bereiteInstanzVor(cdp, { pluginIds: [PLUGIN_ID], nurVault: vault, sprache: 'en' });
     instanzHinweis = vorbereitet.hinweis;
     console.log(`Instanz vorbereitet: ${vorbereitet.hinweis}`);
 

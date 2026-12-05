@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.127.0, src/apps/kuro-gamification/obsidian/views/KuroStatusRenderer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/obsidian/views/KuroStatusRenderer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroStatusRenderer — builds the <pre class="kuro-status">,
    <pre class="kuro-loot"> blocks and lore-callout DOM.

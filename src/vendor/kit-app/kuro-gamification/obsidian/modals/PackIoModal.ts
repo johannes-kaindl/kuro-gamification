@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.127.0, src/apps/kuro-gamification/obsidian/modals/PackIoModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/obsidian/modals/PackIoModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    PackIoModal — import/export a focused KuroPack (loot/lore).
    Separate from DataIoModal (full-state backup): this never

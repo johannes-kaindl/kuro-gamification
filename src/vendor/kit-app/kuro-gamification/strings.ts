@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.127.0, src/apps/kuro-gamification/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* Kuros Texte (EN kanonisch, DE). Die Tabellen liegen unter `core/`; hier steht die Kit-Form `…_STRINGS_EN/DE`. */
 import { de } from './core/strings-de';
 import { en } from './core/strings-en';

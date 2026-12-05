@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.127.0, src/apps/kuro-gamification/obsidian/persistence/DataStore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/obsidian/persistence/DataStore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    DataStore — load/save with deep-merge against defaults.
    Forward-compatible: missing keys get default values.

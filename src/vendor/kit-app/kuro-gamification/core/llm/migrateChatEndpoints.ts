@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.127.0, src/apps/kuro-gamification/core/llm/migrateChatEndpoints.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/core/llm/migrateChatEndpoints.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Hebt die alten Einzel-Chat-Settings (chatEndpoint/chatApiKey) auf die
    Kit-Liste chatEndpoints[]. migrateEndpointList() (Kit) trägt dabei nur

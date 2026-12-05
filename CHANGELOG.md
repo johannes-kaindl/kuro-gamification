@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.23.0] — 2026-12-05
+
 ### Added
 
 - **Commands at the Obsidian command line** (Obsidian 1.12.2 or newer): `kuro-gamification:status` (last computed status, switches, active packs), `:sources` (which TaskNotes XP sources count, and why the others do not), `:packs` (installed lore and loot packs; names with `names`) and `:lore` (the fragment of the current level or of an earlier one with `level=`). All of them only read; none returns note text, an endpoint address or a key.

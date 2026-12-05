@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.129.0, src/apps/kuro-gamification/obsidian/utils/fileIo.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.130.0, src/apps/kuro-gamification/obsidian/utils/fileIo.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // src/utils/fileIo.ts
 /* ==========================================================
    Browser file I/O for pack import/export. DOM-only glue.

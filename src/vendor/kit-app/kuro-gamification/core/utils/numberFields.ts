@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.129.0, src/apps/kuro-gamification/core/utils/numberFields.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.130.0, src/apps/kuro-gamification/core/utils/numberFields.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Zahlenfelder im Notiz-Kopf der Tagesnotiz (z. B. "aufgaben: 10") — pure.
    Eine Regel für zwei Leser: der Kontext-Auszug (Chat) und die XP-Rechnung

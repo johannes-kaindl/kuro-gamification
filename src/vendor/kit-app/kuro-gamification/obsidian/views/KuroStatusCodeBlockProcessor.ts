@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.129.0, src/apps/kuro-gamification/obsidian/views/KuroStatusCodeBlockProcessor.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.130.0, src/apps/kuro-gamification/obsidian/views/KuroStatusCodeBlockProcessor.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    ```kuro-status``` MarkdownCodeBlockProcessor — embeds the
    status snapshot into any note. Optional YAML config inside

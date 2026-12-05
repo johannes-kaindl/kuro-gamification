@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.129.0, src/apps/kuro-gamification/obsidian/modals/AdjustXpModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.130.0, src/apps/kuro-gamification/obsidian/modals/AdjustXpModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    AdjustXpModal — manual XP override (positive or negative).
    Supports the autism-friendly "I see why this XP is here"

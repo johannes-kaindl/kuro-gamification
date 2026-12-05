@@ -4,10 +4,20 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- **The model’s thoughts appear in a collapsible block above the answer** (plain text, copy button). They are never sent back with the next question; with past chats switched on, the saved file and the exported note contain them.
+- Thinking level in the model row (for models whose thinking can be set, off by default) and the command “Toggle thinking”.
+- Settings “Input position” and “Enter sends” for the chat window.
+
 ### Changed
 
-- The code of the plugin now lives in the shared library obsidian-kit (app `kuro-gamification`) and is vendored from there. Commands, view, code block, command-line actions, settings, texts and styles are unchanged.
-- Kit pins move to obsidian-kit 0.128.0 and code-kit 0.106.1; the guard for companion answers handles answers with many forms in one pass.
+- The code of the plugin now lives in the shared library obsidian-kit (app `kuro-gamification`) and is vendored from there; the move itself changes neither commands nor settings.
+- Kit pins move to obsidian-kit 0.130.0 and code-kit 0.108.0; the guard for companion answers handles answers with many forms in one pass.
+
+### Fixed
+
+- “Insert status code block” is available while the Kuro sidebar has the focus and writes into the note in the main area; a selection there is replaced.
 
 ## [1.23.0] — 2026-12-05
 

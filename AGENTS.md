@@ -46,13 +46,13 @@ Projektspezifische Konventionen hier. Workspace-weite Standards: siehe `_docs/CO
 
 ## Context index
 
-- Bevor du `core/llm/` oder `obsidian/views/KuroChatPanel.ts` (Pfade der App im Kit) (Companion-Chat: Kontext, Prompt-Reihenfolge, Verbindung, Markdown) änderst: `.claude/rules/companion-chat.md`.
-- Bevor du die TaskNotes-Quellen, XP, Streak oder den Notiz-Parser (`obsidian/utils/taskNotesBridge.ts`, `core/engine/`, `obsidian/persistence/VaultReader.ts`) anfasst: `.claude/rules/tasknotes-und-streak.md`.
-- Bevor du den Einstellungs-Tab (`obsidian/settings/`) oder die Pack-Ablage änderst: `.claude/rules/settings-tab.md`.
-- Bevor du `obsidian/app.ts` (Lade-Reihenfolge, Vault-Ereignisse) oder `src/main.ts` änderst: `.claude/rules/onload-und-vault.md`.
+- Bevor du `src/vendor/kit-app/kuro-gamification/core/llm/` oder `src/vendor/kit-app/kuro-gamification/obsidian/views/KuroChatPanel.ts` (Companion-Chat: Kontext, Prompt-Reihenfolge, Verbindung, Markdown) änderst: `.claude/rules/companion-chat.md`.
+- Bevor du die TaskNotes-Quellen, XP, Streak oder den Notiz-Parser (`src/vendor/kit-app/kuro-gamification/obsidian/utils/taskNotesBridge.ts`, `src/vendor/kit-app/kuro-gamification/core/engine/`, `src/vendor/kit-app/kuro-gamification/obsidian/persistence/VaultReader.ts`) anfasst: `.claude/rules/tasknotes-und-streak.md`.
+- Bevor du den Einstellungs-Tab (`src/vendor/kit-app/kuro-gamification/obsidian/settings/`) oder die Pack-Ablage änderst: `.claude/rules/settings-tab.md`.
+- Bevor du `src/vendor/kit-app/kuro-gamification/obsidian/app.ts` (Lade-Reihenfolge, Vault-Ereignisse) oder `src/main.ts` änderst: `.claude/rules/onload-und-vault.md`.
 - Bevor du `scripts/gui-smoke.ts` oder `scripts/shots.ts` änderst: `.claude/rules/smoke-treiber.md`, `docs/SMOKE.md` und im Dach `../.claude/rules/gui-smoke-treiber.md`, `../.claude/rules/obsidian-instanz.md`, `../.claude/rules/cdp-lock.md`.
 - Bevor du `tools/kit-sync.json` oder etwas unter `src/vendor/` änderst (zwei Quellen, nie von Hand): `.claude/rules/vendoring.md`.
-- Vor einem Release oder am Submission-Gate (`core/engine/SubmissionGate.ts`): `.claude/rules/release-und-gate.md` und im Dach `../.claude/rules/release-und-store.md`; `npm run release` fährt der Master.
+- Vor einem Release oder am Submission-Gate (`src/vendor/kit-app/kuro-gamification/core/engine/SubmissionGate.ts`): `.claude/rules/release-und-gate.md` und im Dach `../.claude/rules/release-und-store.md`; `npm run release` fährt der Master.
 - Bevor du die Optik als Vault-Snippet (`docs/aesthetic-css.*.md`) oder `styles.css` änderst: `.claude/rules/aesthetic-css.md`, dazu im Dach `../.claude/rules/store-css.md`.
 - Bevor du eine Altentscheidung übernimmst (Store-Gate, deklarative Einstellungen, Herkunft des Repos): `docs/internal/decisions.md`.
 

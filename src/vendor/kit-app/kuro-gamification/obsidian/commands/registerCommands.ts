@@ -1,9 +1,9 @@
-// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/obsidian/commands/registerCommands.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.129.0, src/apps/kuro-gamification/obsidian/commands/registerCommands.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    registerCommands — wires up Plugin.addCommand for everything
    surfaced via the command palette.
    ========================================================== */
-import { Notice } from 'obsidian';
+import { MarkdownView, Notice, type Editor } from 'obsidian';
 import type { KuroApp } from '../app';
 import { LoreRevealModal } from '../modals/LoreRevealModal';
 import { AdjustXpModal } from '../modals/AdjustXpModal';
@@ -14,6 +14,18 @@ import { WelcomeModal } from '../modals/WelcomeModal';
 import { LoreEngine } from '../../core/engine/LoreEngine';
 import { t } from '../../core/i18n';
 import { registerThinkingCommand } from '../../../../kit-obsidian/model-bar';
+import { mainMarkdownView } from '../../../../kit-obsidian/main-markdown-view';
+import { KuroSidebarView } from '../views/KuroSidebarView';
+
+/** Der Editor für den Notiz-Befehl: der aktive (wie bei `editorCallback`, im Lesemodus keiner); hat die Kuro-Ansicht selbst den Fokus (Obsidians `activeEditor` ist dort `null`),
+ *  der Editor der Notiz im Hauptbereich. Bei jeder anderen Ansicht ohne Editor bleibt der Befehl weg. */
+function noteEditor(plugin: KuroApp): Editor | null {
+  const { workspace } = plugin.app;
+  const active = workspace.activeEditor;
+  if (active?.editor) return active instanceof MarkdownView && active.getMode() !== 'source' ? null : active.editor;
+  if (workspace.getActiveViewOfType(KuroSidebarView) === null) return null;
+  return mainMarkdownView(plugin.app)?.editor ?? null;
+}
 
 export function registerCommands(plugin: KuroApp): void {
   plugin.addCommand({
@@ -94,8 +106,11 @@ export function registerCommands(plugin: KuroApp): void {
   plugin.addCommand({
     id: 'insert-status-codeblock',
     name: t('cmd.insertCodeblock'),
-    editorCallback: (editor) => {
-      editor.replaceSelection('```kuro-status\nmode: full\nloot: show\nlore: show\n```\n');
+    checkCallback: (checking) => {
+      const editor = noteEditor(plugin);
+      if (editor === null) return false;
+      if (!checking) editor.replaceSelection('```kuro-status\nmode: full\nloot: show\nlore: show\n```\n');
+      return true;
     },
   });
 

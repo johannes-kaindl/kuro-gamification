@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.129.0, src/apps/kuro-gamification/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* Die eigenen Regeln der App. Das Kit injiziert kein CSS: die Hülle baut ihre „styles.css“ aus diesen vier Konstanten und denen der Kit-Bausteine, in dieser
  * Reihenfolge: KURO_GAMIFICATION_CSS, COLLAPSIBLE, HUB, KURO_GAMIFICATION_HUB_CSS, STREAM_AREA, COPY_BUTTON, KURO_GAMIFICATION_CONTEXT_CSS, ENDPOINT_LIST,
  * KURO_GAMIFICATION_SOURCES_CSS, dann die übrigen Bausteine. Die Plätze sind die der früheren „styles.css“ des Plugins: bei gleicher Spezifität entscheidet die

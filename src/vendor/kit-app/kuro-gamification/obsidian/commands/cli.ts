@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/obsidian/commands/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.129.0, src/apps/kuro-gamification/obsidian/commands/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`kuro-gamification:<name>`), under the contract of the kit (`cli-actions`).
 // Each action calls what the surface calls (`diagnoseSources` of the source panel, `LoreEngine.lookup` of the lore command, the pack
 // library of the settings) and turns the result into an answer. All of them only read. The answers are English and do not go through

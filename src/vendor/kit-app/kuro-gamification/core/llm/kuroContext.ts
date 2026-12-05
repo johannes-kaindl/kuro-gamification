@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/core/llm/kuroContext.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.129.0, src/apps/kuro-gamification/core/llm/kuroContext.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kontext-Aufbau für den Companion-Chat — pure, kein Obsidian-Import.
 

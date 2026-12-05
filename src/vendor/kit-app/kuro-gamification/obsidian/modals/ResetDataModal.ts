@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.128.0, src/apps/kuro-gamification/obsidian/modals/ResetDataModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.129.0, src/apps/kuro-gamification/obsidian/modals/ResetDataModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    ResetDataModal — destructive operation, double-confirm.
    ========================================================== */

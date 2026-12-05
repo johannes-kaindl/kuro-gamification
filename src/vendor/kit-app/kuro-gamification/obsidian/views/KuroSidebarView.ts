@@ -28,6 +28,7 @@ import { ItemView, MarkdownRenderer, type WorkspaceLeaf, setIcon } from 'obsidia
 import type { KuroApp } from '../app';
 import { KuroStatusRenderer } from './KuroStatusRenderer';
 import { KuroChatPanel } from './KuroChatPanel';
+import type { ModelBar } from '../../../../kit-obsidian/model-bar';
 import { buildDailyExtract } from '../../core/llm/kuroContext';
 import type { ChatHistory } from '../../../../kit/chat-history';
 import { buildHubInto, type HubController, type HubPanel } from '../../../../kit-obsidian/hub';
@@ -140,6 +141,9 @@ export class KuroSidebarView extends ItemView {
           hasEndpoint: () => plugin.hasChatEndpointSource(),
           linkOptions: () => ({ allowObsidianLinks: plugin.data.settings.chatAllowObsidianLinks }),
           openSettings: () => plugin.openOwnSettings(),
+          thinking: plugin.chatThinking(),
+          inputPosition: () => plugin.data.settings.chatInputPosition,
+          enterSends: () => plugin.data.settings.chatEnterSends,
           // Die View ist die Component, an der die gerenderten Blöcke hängen: schließt sie, räumt
           // Obsidian deren Listener und eingebettete Kinder mit ab. Neutralisiert wird im Kit-Fenster.
           renderMarkdown: (el2, md) => MarkdownRenderer.render(this.app, md, el2, '', this),
@@ -177,6 +181,11 @@ export class KuroSidebarView extends ItemView {
   /** Offen und sichtbar: das Chat-Fenster steht da und der Chat-Tab ist der aktive (nur dann wirken die Befehle des Chats). */
   chatTabOpen(): boolean {
     return this.chatPanel !== null && this.activeTab === 'chat';
+  }
+
+  /** Die Modellzeile des Chat-Fensters (Befehl „Denken umschalten“). */
+  modelBar(): ModelBar | null {
+    return this.chatPanel?.modelBar() ?? null;
   }
 
   /** Befehl „Start new chat“. */

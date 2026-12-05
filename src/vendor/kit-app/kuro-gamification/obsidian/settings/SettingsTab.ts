@@ -23,6 +23,7 @@ import { clampInt } from '../../../../kit/num';
 import { copyToClipboard } from '../../../../kit-obsidian/clipboard';
 import { githubHelpUrls, helpSettingDefinition } from '../../../../kit-obsidian/help-setting';
 import { linkSettingDefinitions } from '../../../../kit-obsidian/link-settings';
+import { chatInputSettingDefinitions } from '../../../../kit-obsidian/chat-input-settings';
 import { chatArchiveSettingDefinitions } from '../../../../kit-obsidian/chat-archive-settings';
 import { resolveChatArchiveStrings } from '../../../../kit/chat-archive-strings';
 import type { Lang, LogLevel } from '../../core/types';
@@ -99,6 +100,8 @@ export class KuroSettingsTab extends PluginSettingTab {
         this.kuro.syncSidebar();
         return;
       case 'openSidebarOnStartup': s.openSidebarOnStartup = Boolean(value); break;
+      case 'chatInputPosition': s.chatInputPosition = value === 'top' ? 'top' : 'bottom'; break;
+      case 'chatEnterSends': s.chatEnterSends = Boolean(value); break;
       case 'enableChat':
         s.enableChat = Boolean(value);
         await this._save();
@@ -663,6 +666,8 @@ export class KuroSettingsTab extends PluginSettingTab {
           render: (setting) => this._renderContextPreview(this._hostFor(setting)) },
         { name: t('set.chatPersona.name'), desc: t('set.chatPersona.desc'),
           control: { type: 'text', key: 'chatPersonaOverride' } },
+        // Die zwei Eingabe-Zeilen aus dem Kit (E2). „Enter sendet“ wirkt sofort, die Position beim nächsten Öffnen (so sagt es die Zeile).
+        ...chatInputSettingDefinitions({ keys: { inputPosition: 'chatInputPosition', enterSends: 'chatEnterSends' }, strings: { lang } }),
         // UI-STANDARD §8 „Links und Bilder in Antworten“: der Schalter für `obsidian://`-Links aus dem Kit, aus; das Chat-Fenster liest ihn je Antwort
         // (Getter). Der zweite Kit-Schalter („Lokale Bilder anzeigen“) fehlt mit Absicht: im Kit-Chat-Fenster waren Bilder aus dem Vault schon vorher
         // Text (Kit-MIGRATION 0.70.0), er wirkte nie (gemessen Welle 28) und ist gestrichen.

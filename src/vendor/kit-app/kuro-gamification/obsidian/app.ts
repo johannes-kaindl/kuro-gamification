@@ -49,6 +49,9 @@ import { kuroConnectionOptions } from './llm/kuroConnection';
 import { createChatArchive, type ChatArchive } from '../../../kit/chat-archive-store';
 import { clampChatKeep } from '../../../kit-obsidian/chat-archive-settings';
 import { openChatLeaf } from '../../../kit-obsidian/chat-leaf';
+import { thinkingLevelTexts, thinkingOffTexts, type ThinkingControlOptions } from '../../../kit-obsidian/thinking-control';
+import { onLevelFor, thinkingFor, withThinkingLevel } from '../../../kit/sampling-profiles';
+import { MODE } from '../core/llm/requestSettings';
 import { openPluginSettings } from '../../../kit-obsidian/plugin-settings';
 import { createLlmConnection, type LlmConnection } from '../../../kit-obsidian/llm-connection';
 import { buildContext } from '../core/llm/kuroContext';
@@ -441,8 +444,9 @@ export class KuroApp {
       const result = await this.llm.complete(
         { messages: request },
         {
-          // Reasoning wird bewusst nicht angezeigt: kein `onReasoning`.
           onToken: (token) => { h.onToken(token); },
+          // Gedanken zeigt das Fenster im Gedankenblock (reiner Text); sie gehen nie in eine Folgeanfrage, ein eingeschalteter Verlauf speichert sie mit.
+          onReasoning: (text) => { h.onReasoning(text); },
           // Gemma 4 schreibt sein Denken ohne Öffner in den Inhalt (Kit meldet es am Kanalende): den bisherigen Text verwerfen.
           onContentReset: () => { h.onContentReset(); },
           signal: h.signal,
@@ -455,6 +459,27 @@ export class KuroApp {
       this.logger.error('chat failed before sending', errorMessage(err));
       throw err;
     }
+  }
+
+  /** Die Denk-Steuerung der Modellzeile im Chat: Modus companion, Wahl in `request.thinking`. */
+  chatThinking(): Omit<ThinkingControlOptions, 'containerEl'> {
+    const lang = this.data.settings.language;
+    const texts = thinkingLevelTexts(lang);
+    return {
+      family: () => this.llm.source().family,
+      backend: () => this.llm.source().backend,
+      current: () => thinkingFor(this.data.settings.request, MODE),
+      onLevel: () => onLevelFor(this.data.settings.request, MODE),
+      setLevel: async (level) => {
+        this.data.settings.request = withThinkingLevel(this.data.settings.request, MODE, level);
+        await this.persist();
+        // Weitere offene Chat-Blätter zeigen die neue Stufe.
+        this.syncChat();
+      },
+      // Pflichtfeld des Kit-Typs, ohne Wirkung: die Modellzeile zeigt die Stufen immer als Auswahl.
+      levelPicker: () => false,
+      strings: { button: (level) => texts.level(level), pickerLabel: t('chat.thinkingLevel'), offNotPossible: thinkingOffTexts(lang), ...texts },
+    };
   }
 
   /** „merk dir: …“ ist ein Merkzettel-Eintrag, keine Frage ans Modell: `true`, wenn die Nachricht damit erledigt ist. */

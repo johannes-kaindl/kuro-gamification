@@ -208,6 +208,9 @@ export interface KuroSettings {
   chatFolder: string;
   /** Wie viele vergangene Chats der Verlauf behält. 0 = aus (Vorgabe dieses Plugins; die 50 des Kits gelten hier nicht). */
   chatKeep: number;
+  /** Eingabe des Chat-Fensters (Kit-Zeilen `chat-input-settings`): Position und „Enter sendet“. */
+  chatInputPosition: 'bottom' | 'top';
+  chatEnterSends: boolean;
 }
 
 export interface KuroPluginData {
@@ -348,6 +351,8 @@ export const DEFAULT_SETTINGS: KuroSettings = {
   chatAllowObsidianLinks: false,
   chatFolder: '',
   chatKeep: 0,
+  chatInputPosition: 'bottom',
+  chatEnterSends: true,
 };
 
 export const DEFAULT_PLUGIN_DATA: KuroPluginData = {

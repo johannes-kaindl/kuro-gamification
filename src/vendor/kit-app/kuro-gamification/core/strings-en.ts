@@ -288,6 +288,7 @@ export const en: Record<string, string> = {
   'chat.placeholder': 'Ask Kuro …',
   'chat.you': 'You',
   'chat.kuro': 'Kuro',
+  'chat.thinkingLevel': 'Thinking level',
   'chat.remembered': 'Noted: {note}',
   'chat.notesFull': 'Notes are full ({max} entries) — delete one in the settings.',
   'chat.contextToggle': 'Kuro currently sees: {tasks} tasks, {habits} habits',

@@ -7,8 +7,8 @@
    Hier steht nur, was Kuro selbst sagt: die Kontextzeile, der
    Einrichtungs-Hinweis und das Anbinden von Senden, Verlauf und
    „merk dir“. Verlauf, Eingabe, Abbruch, Fehlerzeile, Kopieren,
-   der Verlauf vergangener Chats und Markdown (Neutralisierung,
-   Stream-Schreiber) trägt das Kit.
+   der Verlauf vergangener Chats, der Gedankenblock (reiner Text)
+   und Markdown (Neutralisierung, Stream-Schreiber) trägt das Kit.
 
    Aufbau seit Kit 0.74.0: die Kontextzeile steht im Einschub `header`
    über dem Gespräch, die Modellzeile im Einschub `composer` als
@@ -33,6 +33,7 @@ import {
   type ChatWindow,
 } from '../../../../kit-obsidian/chat-window';
 import { buildModelBar, type ModelBar, type ModelBarConnection } from '../../../../kit-obsidian/model-bar';
+import type { ThinkingControlOptions } from '../../../../kit-obsidian/thinking-control';
 
 export interface ChatPanelDeps {
   app: App;
@@ -52,6 +53,11 @@ export interface ChatPanelDeps {
   /** Linkschutz der Antworten (Einstellung „obsidian://-Links erlauben“); das Fenster liest ihn je Antwort, ein Umschalten wirkt ohne Neuaufbau. */
   linkOptions(): { allowObsidianLinks: boolean };
   openSettings(): void;
+  /** Denkstufe in der Modellzeile (dieselben Optionen wie in den übrigen Chat-Apps); der Befehl „Denken umschalten“ wirkt auf diese Zeile. */
+  thinking: Omit<ThinkingControlOptions, 'containerEl'>;
+  /** Die zwei Eingabe-Einstellungen. „Enter sendet“ liest das Fenster je Taste, die Position beim Bau und bei `win.refresh()`. */
+  inputPosition(): 'bottom' | 'top';
+  enterSends(): boolean;
   /** Rendert Markdown in ein Element (Obsidians `MarkdownRenderer` — braucht `App` und eine Component, beides gehört der View). */
   renderMarkdown(el: HTMLElement, markdown: string): Promise<void>;
 }
@@ -94,6 +100,8 @@ export class KuroChatPanel {
       labels: { user: t('chat.you'), assistant: t('chat.kuro') },
       send: (messages, h) => d.send(messages, h),
       render: (el, markdown) => d.renderMarkdown(el, markdown),
+      enterSends: () => d.enterSends(),
+      inputPosition: () => d.inputPosition(),
       header: (el) => this.drawHeader(el),
       composer: (el) => this.drawComposer(el),
       beforeSubmit: (text) => this.beforeSubmit(text),
@@ -109,7 +117,7 @@ export class KuroChatPanel {
       onRunChange: () => { this.bar?.update(); },
       // Lokale Bilder bleiben aus: im Chat-Fenster waren sie schon vorher Text (Kit-MIGRATION 0.70.0), der Schalter dafür ist gestrichen.
       domGuard: this.opts.domGuard ?? (() => ({ ...d.linkOptions(), allowLocalImages: false })),
-      archive: { store: d.archive, app: d.app, model: () => d.llm.modelInUse() },
+      archive: { store: d.archive, app: d.app, model: () => d.llm.modelInUse(), thinking: () => d.thinking.current() },
     });
   }
 
@@ -140,6 +148,7 @@ export class KuroChatPanel {
       llm: this.deps.llm,
       label: t('chat.tab.chat'),
       strings: { lang: this.lang },
+      thinking: this.deps.thinking,
       disabled: () => this.win?.running() ?? false,
     });
     this.bar = bar;
@@ -235,6 +244,11 @@ export class KuroChatPanel {
   /** Nach einer geänderten Aufbewahrung folgt der Verlauf-Knopf des Fensters (`refresh()` zeichnet Kopf und Einschub, nie das Textfeld). */
   refreshArchive(): void {
     this.win?.refresh();
+  }
+
+  /** Die Modellzeile des Fensters, `null` im Leerzustand und nach dem Abbau (Ziel des Befehls „Denken umschalten“). */
+  modelBar(): ModelBar | null {
+    return this.bar;
   }
 
   history(): ChatHistory | null {

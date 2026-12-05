@@ -13,6 +13,7 @@ import { ResetDataModal } from '../modals/ResetDataModal';
 import { WelcomeModal } from '../modals/WelcomeModal';
 import { LoreEngine } from '../../core/engine/LoreEngine';
 import { t } from '../../core/i18n';
+import { registerThinkingCommand } from '../../../../kit-obsidian/model-bar';
 
 export function registerCommands(plugin: KuroApp): void {
   plugin.addCommand({
@@ -43,6 +44,9 @@ export function registerCommands(plugin: KuroApp): void {
       return true;
     },
   });
+
+  // Kit-Befehl (E4): wirkt auf die Modellzeile des offenen Chat-Tabs; ohne ihn sagt eine Meldung, warum nichts geschieht.
+  registerThinkingCommand(plugin, () => plugin.activeChatView()?.modelBar() ?? null, { strings: { lang: plugin.data.settings.language } });
 
   plugin.addCommand({
     id: 'open-settings',

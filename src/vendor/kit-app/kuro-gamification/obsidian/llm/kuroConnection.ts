@@ -5,7 +5,7 @@
    Eigene Datei, damit die goldenen Requests und der Speicherpfad gegen die echten Optionen
    laufen (mit eingespritztem Transport) statt gegen eine Nachbildung.
 
-   Reasoning wird bewusst nicht angezeigt: der Aufrufer reicht kein `onReasoning`.
+   Die Gedanken reicht der Aufrufer (`sendChat`) ans Chat-Fenster durch.
    ========================================================== */
 import type { App } from 'obsidian';
 import type { KuroSettings } from '../../core/types';

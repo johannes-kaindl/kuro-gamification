@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.130.0, src/apps/kuro-gamification/core/llm/kuroPrompt.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/core/llm/kuroPrompt.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Prompt-Bau für den Companion-Chat — pure, kein Obsidian-Import.
 

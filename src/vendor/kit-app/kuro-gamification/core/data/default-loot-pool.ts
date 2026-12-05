@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.130.0, src/apps/kuro-gamification/core/data/default-loot-pool.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/core/data/default-loot-pool.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Default Loot Pool — small-self-care rewards.
    Tone: low-stakes, no obligations, reachable in ≤ 30 min.

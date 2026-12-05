@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.130.0, src/apps/kuro-gamification/obsidian/utils/taskNotesBridge.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/utils/taskNotesBridge.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Die einzige Stelle im Repo, die das TaskNotes-Plugin kennt.
 

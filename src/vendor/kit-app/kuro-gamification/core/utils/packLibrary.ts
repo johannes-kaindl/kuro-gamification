@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.130.0, src/apps/kuro-gamification/core/utils/packLibrary.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/core/utils/packLibrary.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Pure pack-library logic. Free of Obsidian imports (Node-
    testable). Pointers (activeLore/LootPackId) are the truth;

@@ -13,11 +13,12 @@ All notable changes to this plugin are documented here. This project follows [Ke
 ### Changed
 
 - The code of the plugin now lives in the shared library obsidian-kit (app `kuro-gamification`) and is vendored from there; the move itself changes neither commands nor settings.
-- Kit pins move to obsidian-kit 0.130.0 and code-kit 0.108.0; the guard for companion answers handles answers with many forms in one pass.
+- Kit pins move to obsidian-kit 0.131.0 and code-kit 0.109.0; the guard for companion answers handles answers with many forms in one pass.
 
 ### Fixed
 
-- “Insert status code block” is available while the Kuro sidebar has the focus and writes into the note in the main area; a selection there is replaced.
+- “Insert status code block” no longer replaces selected text: the block is inserted after the selection (also when the Kuro sidebar has the focus), after the front matter or the code block at the cursor. Versions 1.0.0 to 1.23.0 replaced the selection with the block. In a code block that is never closed, or one inside a quote, callout or list, nothing is written and a notice says why.
+- “Insert status code block” is available while the Kuro sidebar has the focus and writes into the note in the main area.
 
 ## [1.23.0] — 2026-12-05
 

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.130.0, src/apps/kuro-gamification/core/utils/progressBar.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/core/utils/progressBar.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    ASCII progress bar — used inside <pre class="kuro-status">.
    ========================================================== */

@@ -29,13 +29,15 @@ import { capture } from '../../tools/obsidian-cdp/shot.js';
 
 const PLUGIN_ID = 'kuro-gamification';
 const VIEW_TYPE = 'kuro-status-view';
-const FAKE_MODEL = 'local-model';
+const FAKE_MODEL = 'qwen/qwen3.6-35b-a3b'; // Qwen-Familie, damit die Modellzeile die Denkstufe trägt und die Antwort einen Gedankenblock hat
 const BREITE = 390;
 const HOEHE = 844;
 /** iOS-Tastatur mit Vorschlagsleiste, iPhone 6,1 Zoll, hochkant. */
 const TASTATUR = 336;
 
 const q = (s: string): string => JSON.stringify(s);
+/** Name des Staging-Vaults (`--vault`, Vorgabe wie der GUI-Smoke). */
+const VAULT = argv.includes('--vault') ? (argv[argv.indexOf('--vault') + 1] ?? PLUGIN_ID) : PLUGIN_ID;
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 const ANTWORT = [
@@ -53,6 +55,7 @@ interface Messung {
   isMobile: boolean;
   chat: Box | null; log: Box | null; zeilenhoehe: number; logZeilen: number;
   kontext: Box | null; modellzeile: Box | null; eingabe: Box | null; knopfreihe: Box | null; senden: Box | null; neu: Box | null; verlauf: Box | null; neuLaden: Box | null; statuszeile: Box | null;
+  denkstufe: Box | null; gedanken: Box | null;
   statustext: string;
   /** Verdeckt eine Zeile die andere? Paare der Reihe nach, ein Treffer = Überdeckung > 2 px in beiden Achsen. */
   ueberdeckungen: string[];
@@ -83,6 +86,7 @@ const MESS_JS = `
     kontext: r(".kuro-chat-context"), modellzeile: r(".okit-model-bar"), eingabe: r(".okit-chat-input"),
     knopfreihe: r(".okit-chat-buttons-start") || r(".okit-chat-buttons"), senden: r(".okit-chat-send"), neu: r(".okit-chat-new"),
     verlauf: r(".okit-chat-archive"), neuLaden: r(".okit-model-bar-refresh"), statuszeile: r(".okit-chat-statusbar"),
+    denkstufe: r(".okit-model-bar .okit-thinking-control select"), gedanken: r(".okit-stream-reasoning"),
   };
   const namen = [["Kontext", "kontext"], ["Modellzeile", "modellzeile"], ["Eingabe", "eingabe"], ["Knopfreihe", "knopfreihe"], ["Statuszeile", "statuszeile"], ["Senden", "senden"]];
   const paare = [];
@@ -114,7 +118,7 @@ const MESS_JS = `
     werkzeugleiste: r(".kuro-toolbar"), tabLeiste: r(".okit-hub-tabs"),
     kette, ort, floating: document.body.classList.contains("is-floating-nav"), hostMarkiert: !!(host && host.classList.contains("okit-chat-host")), hostPaddingUnten: host ? getComputedStyle(host).paddingBottom : "—",
     kopfzeile: r(".view-header"), hostPadding: host ? getComputedStyle(host).padding : "—",
-    tippflaechen: [["Neu", "neu"], ["Verlauf", "verlauf"], ["Neu laden", "neuLaden"], ["Senden", "senden"]].map(flaeche),
+    tippflaechen: [["Neu", "neu"], ["Verlauf", "verlauf"], ["Neu laden", "neuLaden"], ["Senden", "senden"], ["Denkstufe", "denkstufe"]].map(flaeche),
   };
 `;
 
@@ -146,11 +150,11 @@ function flag(name: string): string | undefined {
 
 async function haenge(port: number): Promise<Cdp> {
   for (let i = 0; i < 40; i++) {
-    const cdp = await attachTo('workspace', port, PLUGIN_ID).catch(() => null);
+    const cdp = await attachTo('workspace', port, VAULT).catch(() => null);
     if (cdp) return cdp;
     await sleep(1000);
   }
-  throw new Error(`Kein Obsidian-Fenster für Vault "${PLUGIN_ID}" auf Port ${port}.`);
+  throw new Error(`Kein Obsidian-Fenster für Vault "${VAULT}" auf Port ${port}.`);
 }
 
 async function main(): Promise<void> {
@@ -161,7 +165,7 @@ async function main(): Promise<void> {
   const out = flag('--out') ?? '/tmp/kuro-w29';
   mkdirSync(out, { recursive: true });
 
-  const stub = await startLlmStub({ models: [FAKE_MODEL], standard: { text: ANTWORT, teile: 2, model: FAKE_MODEL } });
+  const stub = await startLlmStub({ models: [FAKE_MODEL], standard: { reasoning: 'Ich sehe erst nach, was heute offen ist, und wähle dann die kleinste Aufgabe.', reasoningFeld: 'reasoning_content', text: ANTWORT, teile: 2, model: FAKE_MODEL } });
   let cdp: Cdp | null = null;
   const messungen: Messung[] = [];
   const setze = async (c: Cdp): Promise<void> => {
@@ -179,7 +183,7 @@ async function main(): Promise<void> {
   try {
     cdp = await haenge(port);
     await sleep(1500);
-    await bereiteInstanzVor(cdp, { pluginIds: [PLUGIN_ID], nurVault: PLUGIN_ID, sprache: 'en' });
+    await bereiteInstanzVor(cdp, { pluginIds: [PLUGIN_ID], nurVault: VAULT, sprache: 'en' });
     await setze(cdp);
 
     // Mobil-Emulation: lädt Obsidian neu (der Aufruf endet mit „Execution context was destroyed“), danach neu anhängen.
@@ -188,7 +192,7 @@ async function main(): Promise<void> {
     await sleep(4000);
     cdp = await haenge(port);
     await requireVisible(cdp);
-    await bereiteInstanzVor(cdp, { pluginIds: [PLUGIN_ID], nurVault: PLUGIN_ID, sprache: 'en' });
+    await bereiteInstanzVor(cdp, { pluginIds: [PLUGIN_ID], nurVault: VAULT, sprache: 'en' });
     await setze(cdp);
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: BREITE, height: HOEHE, deviceScaleFactor: 2, mobile: true });
     await sleep(1200);

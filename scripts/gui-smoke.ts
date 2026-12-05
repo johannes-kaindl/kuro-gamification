@@ -158,6 +158,7 @@ const PUNKTE = [
   'eingabe/position-oben',
   'eingabe/zeilen-im-einstellungstab-schreiben',
   'befehle/codeblock-befehl-bei-fokussierter-seitenleiste',
+  'befehle/codeblock-befehl-laesst-markierung-stehen',
   'pflicht/fokus-erhalt',
   'pflicht/fokus-gegenprobe',
   'pflicht/erreichbar-natuerliche-hoehe',
@@ -1970,7 +1971,7 @@ async function schiessen(cdp: Cdp, name: string): Promise<void> {
   await thema(vorher);
 }
 
-const KANON_NAMEN = ['denken/modellzeile-traegt-die-stufe', 'denken/befehl-schaltet-die-stufe', 'denken/befehl-ohne-offenen-chat-meldet', 'eingabe/enter-sendet-aus', 'eingabe/position-oben', 'eingabe/zeilen-im-einstellungstab-schreiben', 'befehle/codeblock-befehl-bei-fokussierter-seitenleiste'] as const;
+const KANON_NAMEN = ['denken/modellzeile-traegt-die-stufe', 'denken/befehl-schaltet-die-stufe', 'denken/befehl-ohne-offenen-chat-meldet', 'eingabe/enter-sendet-aus', 'eingabe/position-oben', 'eingabe/zeilen-im-einstellungstab-schreiben', 'befehle/codeblock-befehl-bei-fokussierter-seitenleiste', 'befehle/codeblock-befehl-laesst-markierung-stehen'] as const;
 
 async function sektionKanon(cdp: Cdp): Promise<void> {
   let stub: Awaited<ReturnType<typeof startLlmStub>> | null = null;
@@ -2083,6 +2084,29 @@ async function sektionKanon(cdp: Cdp): Promise<void> {
     `);
     record(KANON_NAMEN[6], probe.gelistetMitNotiz && probe.aktiv === VIEW_TYPE && probe.gelistetMitLeiste && probe.inhalt.includes('```kuro-status'),
       `bei Fokus in der Notiz gelistet ${String(probe.gelistetMitNotiz)} · aktive Ansicht ${probe.aktiv}: gelistet ${String(probe.gelistetMitLeiste)}, Codeblock in der Notiz ${String(probe.inhalt.includes('```kuro-status'))}`);
+
+    // Eine Markierung in der Notiz überlebt den Befehl: bei fokussierter Seitenleiste (dort sieht sie niemand) und bei fokussiertem Editor.
+    const markiert = await cdp.evaluate<{ fokus: string; vorher: string; aktiv: string; inhalt: string }[]>(`
+      const warte = () => new Promise((r) => setTimeout(r, 600));
+      const laeufe = [];
+      for (const fokus of ["leiste", "notiz"]) {
+        // Je Lauf eine eigene Notiz: das beim Schließen nachgezogene Speichern legte eine eben gelöschte Datei gleichen Namens sonst wieder an.
+        const pfad = "markierungsprobe-" + fokus + "-" + Date.now() + ".md";
+        const f = await app.vault.create(pfad, "Hallo wichtige Welt\\n");
+        const haupt = app.workspace.getLeaf("tab"); await haupt.openFile(f, { state: { mode: "source" } }); app.workspace.setActiveLeaf(haupt, { focus: true }); await warte();
+        haupt.view.editor.setSelection({ line: 0, ch: 6 }, { line: 0, ch: 14 });
+        const vorher = haupt.view.editor.getSelection();
+        if (fokus === "leiste") { app.workspace.setActiveLeaf(app.workspace.getLeavesOfType(${JSON.stringify(VIEW_TYPE)})[0], { focus: true }); await warte(); }
+        const aktiv = app.workspace.activeLeaf?.view.getViewType() ?? "(keine)";
+        app.commands.executeCommandById("${PLUGIN_ID}:insert-status-codeblock"); await warte();
+        laeufe.push({ fokus, vorher, aktiv, inhalt: haupt.view.editor?.getValue() ?? "" });
+        haupt.detach(); await warte(); await app.vault.delete(f);
+      }
+      return laeufe;
+    `);
+    const soll = 'Hallo wichtige\n```kuro-status\nmode: full\nloot: show\nlore: show\n```\n Welt\n';
+    record(KANON_NAMEN[7], markiert.length === 2 && markiert.every((l) => l.vorher === 'wichtige' && l.aktiv === (l.fokus === 'leiste' ? VIEW_TYPE : 'markdown') && l.inhalt === soll),
+      markiert.map((l) => `Fokus ${l.fokus} (aktiv ${l.aktiv}), markiert „${l.vorher}“, Notiz danach ${JSON.stringify(l.inhalt)}`).join(' · '));
   } catch (e) {
     if (istAbgebrochen()) throw e;
     for (const n of KANON_NAMEN) if (!aufgezeichnet(n)) unmeasured(n, `Messung abgebrochen: ${(e as Error).message}`);

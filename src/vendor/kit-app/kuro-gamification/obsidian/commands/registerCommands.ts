@@ -15,7 +15,24 @@ import { LoreEngine } from '../../core/engine/LoreEngine';
 import { t } from '../../core/i18n';
 import { registerThinkingCommand } from '../../../../kit-obsidian/model-bar';
 import { mainMarkdownView } from '../../../../kit-obsidian/main-markdown-view';
+import { fenceRefusal, insertAtCursor, INSERT_STRINGS_DE, INSERT_STRINGS_EN } from '../../../../kit-obsidian/insert-at-cursor';
 import { KuroSidebarView } from '../views/KuroSidebarView';
+
+const STATUS_BLOCK = '```kuro-status\nmode: full\nloot: show\nlore: show\n```';
+
+/** Setzt den Statusblock an die Schreibmarke, ohne etwas zu ersetzen (Kit `insertAtCursor`, wie yijing-oracle „an der Schreibmarke“): eine Markierung bleibt stehen, auch eine, die bei fokussierter
+ *  Seitenleiste niemand sieht. Landet der Block woanders als an der Schreibmarke oder gar nicht (Zaun), sagt es eine Meldung. */
+function insertStatusBlock(plugin: KuroApp, editor: Editor): void {
+  const strings = plugin.data.settings.language === 'de' ? INSERT_STRINGS_DE : INSERT_STRINGS_EN;
+  try {
+    const where = insertAtCursor({ editor }, `\n${STATUS_BLOCK}\n`);
+    if (where !== 'at-cursor') new Notice(strings.appliedAsBlock(where));
+  } catch (error) {
+    const refusal = fenceRefusal(error, strings);
+    if (refusal === null) throw error;
+    new Notice(refusal);
+  }
+}
 
 /** Der Editor für den Notiz-Befehl: der aktive (wie bei `editorCallback`, im Lesemodus keiner); hat die Kuro-Ansicht selbst den Fokus (Obsidians `activeEditor` ist dort `null`),
  *  der Editor der Notiz im Hauptbereich. Bei jeder anderen Ansicht ohne Editor bleibt der Befehl weg. */
@@ -109,7 +126,7 @@ export function registerCommands(plugin: KuroApp): void {
     checkCallback: (checking) => {
       const editor = noteEditor(plugin);
       if (editor === null) return false;
-      if (!checking) editor.replaceSelection('```kuro-status\nmode: full\nloot: show\nlore: show\n```\n');
+      if (!checking) insertStatusBlock(plugin, editor);
       return true;
     },
   });

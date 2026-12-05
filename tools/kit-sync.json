@@ -1,7 +1,7 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.130.0"
+      "ref": "5796775a"
     },
     "code-kit": {
       "ref": "0.108.0"
@@ -50,7 +50,9 @@
         "regexp-escape",
         "is-record",
         "i18n",
-        "cli-contract"
+        "cli-contract",
+        "fences",
+        "text-window"
       ]
     },
     {
@@ -133,6 +135,7 @@
         "chat-leaf",
         "chat-input-settings",
         "main-markdown-view",
+        "insert-at-cursor",
         "sidebar-view",
         "model-bar",
         "model-bar-strings",

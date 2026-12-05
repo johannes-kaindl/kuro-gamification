@@ -10,7 +10,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ### Changed
 
-- Kit modules `cli-actions` and the test mock are pinned to obsidian-kit 0.121.0, `cli-contract` to code-kit 0.103.0.
+- The guard that cleans rendered companion answers is hardened: an element with more than 1,000 attributes is removed together with its content, and an answer whose cleanup fails is discarded instead of being left standing.
+- Kit pins move to obsidian-kit 0.126.0 and code-kit 0.105.0.
 
 ## [1.22.0] — 2026-12-02
 

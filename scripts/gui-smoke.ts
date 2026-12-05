@@ -2090,7 +2090,7 @@ async function sektionKanon(cdp: Cdp): Promise<void> {
       const warte = () => new Promise((r) => setTimeout(r, 600));
       const laeufe = [];
       for (const fokus of ["leiste", "notiz"]) {
-        // Je Lauf eine eigene Notiz: das beim Schließen nachgezogene Speichern legte eine eben gelöschte Datei gleichen Namens sonst wieder an.
+        // Je Durchgang eine eigene Notiz: mit festem Namen brach die Probe mit „File already exists“ ab (vermutlich legt das beim Schließen nachgezogene Speichern die gelöschte Datei wieder an).
         const pfad = "markierungsprobe-" + fokus + "-" + Date.now() + ".md";
         const f = await app.vault.create(pfad, "Hallo wichtige Welt\\n");
         const haupt = app.workspace.getLeaf("tab"); await haupt.openFile(f, { state: { mode: "source" } }); app.workspace.setActiveLeaf(haupt, { focus: true }); await warte();

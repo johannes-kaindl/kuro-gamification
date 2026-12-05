@@ -50,7 +50,7 @@ import { cwd } from 'node:process';
 import { Cdp, attachTo, beimAbbruch, bereiteInstanzVor, entferneFakeManager, installFakeManager as installZentralFakeManager, istAbgebrochen, pollUntil, requireVisible, schliesseEinstellungen as schliesseEinstellungenZentral } from '../../tools/obsidian-cdp/cdp.js';
 import { messeFolge, zeichneFolge } from '../../tools/obsidian-cdp/folge.js';
 import { istZerstoerendJs } from '../../tools/obsidian-cdp/knoepfe.js';
-import { gegenprobeErreichbarkeit, gegenprobeFokus, messeDenkblockKopierbar, messeErreichbarkeit, messeFokusErhalt, mitHoehe, optOutPflicht, zeichneDenkblock, zeichnePflicht, type PflichtTeilurteil } from '../../tools/obsidian-cdp/pflichtpunkte.js';
+import { gegenprobeErreichbarkeit, gegenprobeFokus, messeDenkblockKopierbar, messeErreichbarkeit, messeFokusErhalt, mitHoehe, zeichneDenkblock, zeichnePflicht, type PflichtTeilurteil } from '../../tools/obsidian-cdp/pflichtpunkte.js';
 import { echoText, startLlmStub } from '../../tools/obsidian-cdp/llm-stub.js';
 import { createBilanz, parseArgs, runDriver } from '../../tools/obsidian-cdp/bilanz.js';
 import { buildHerkunft, requireEigenerBuild } from '../../tools/obsidian-cdp/vault.js';
@@ -149,6 +149,15 @@ const PUNKTE = [
   'stream/gemma-denken-nicht-in-der-antwort',
   'stream/denkblock-kopierbar',
   'stream/denkblock-gegenprobe',
+  'denken/gedankenblock-offen-im-lauf-danach-zu',
+  'denken/folgeanfrage-ohne-gedanken',
+  'denken/modellzeile-traegt-die-stufe',
+  'denken/befehl-schaltet-die-stufe',
+  'denken/befehl-ohne-offenen-chat-meldet',
+  'eingabe/enter-sendet-aus',
+  'eingabe/position-oben',
+  'eingabe/zeilen-im-einstellungstab-schreiben',
+  'befehle/codeblock-befehl-bei-fokussierter-seitenleiste',
   'pflicht/fokus-erhalt',
   'pflicht/fokus-gegenprobe',
   'pflicht/erreichbar-natuerliche-hoehe',
@@ -1847,8 +1856,8 @@ async function sektionFolgeRegel(cdp: Cdp): Promise<void> {
 
 /** Gemma 4 auf LM Studio schreibt sein Denken OHNE Öffner in den Inhalt und beendet es mit `<channel|>`; die Antwort folgt. Der Stub streamt
  *  genau das (Modellname wie Gemma: der Kit-Client erkennt das Kanalformat am Namen). Gemessen wird die laufende Antwortzeile MITTEN im
- *  Strom (am Ende setzt das Ergebnis den Text neu) und die fertige Antwort. Kuro zeigt kein Denken an (kein `onReasoning`): der Denktext
- *  darf nirgends in der Antwort stehen. */
+ *  Strom (am Ende setzt das Ergebnis den Text neu) und die fertige Antwort. Der Denktext darf nirgends in der Antwort stehen; er gehört in den
+ *  Gedankenblock. */
 async function sektionGemma(cdp: Cdp): Promise<void> {
   const NAME = 'stream/gemma-denken-nicht-in-der-antwort';
   const P = `app.plugins.plugins[${JSON.stringify(PLUGIN_ID)}]`;
@@ -1878,10 +1887,11 @@ async function sektionGemma(cdp: Cdp): Promise<void> {
     }
     await chatWarteAufEnde(cdp, 20_000);
     const ende = await cdp.evaluate<string>(`return (${VIEW_EL}?.querySelector(".okit-chat-turn.is-assistant .okit-stream-body")?.textContent ?? "").trim();`);
+    const gedanken = await cdp.evaluate<string>(`return ${VIEW_EL}?.querySelector(".okit-chat-turn.is-assistant .okit-stream-reasoning pre")?.textContent ?? "";`);
     record(
       NAME,
-      mid !== null && !mid.includes('wäge') && !mid.includes('channel') && ende === 'Die fertige Antwort.',
-      `mitten im Strom „${(mid ?? '').slice(0, 50)}“ · fertige Antwort „${ende.slice(0, 60)}“ (Stub, Modellname google/gemma-4-e4b)`,
+      mid !== null && !mid.includes('wäge') && !mid.includes('channel') && ende === 'Die fertige Antwort.' && gedanken.includes('wäge'),
+      `mitten im Strom „${(mid ?? '').slice(0, 50)}“ · fertige Antwort „${ende.slice(0, 60)}“ · Gedankenblock „${gedanken.slice(0, 40)}“ (Stub, Modellname google/gemma-4-e4b)`,
     );
   } catch (e) {
     if (istAbgebrochen()) throw e;
@@ -1895,10 +1905,8 @@ async function sektionGemma(cdp: Cdp): Promise<void> {
   }
 }
 
-/** Punkt „Denkblock kopierbar“ (Brücke `messeDenkblockKopierbar`, Kopier-Knopf des Kit-Blocks seit obsidian-kit 0.63.0). Voraussetzung ist ein Denkblock im
- *  DOM: der Stub liefert Reasoning-Deltas und hält den Strom offen. Kuro zeigt heute kein Denken an (kein `onReasoning`); der Treiber MISST das, statt es
- *  anzunehmen. Erscheint ein Block, gelten die zwei Prüfpunkte der Brücke (Kopie, Gegenprobe); erscheint keiner, steht der Opt-out samt gemessenem Grund in der
- *  Bilanz (`optOutPflicht`: nicht anwendbar, nicht grün). Baut Kuro das Denken einmal ein, wird aus dem Opt-out von selbst eine Messung. */
+/** Gedankenblock (Welle 42): der Stub liefert Reasoning-Deltas vor dem Text und hält den Strom offen. Gemessen: der Block ist im Lauf offen und danach zu, die
+ *  zwei Prüfpunkte der Brücke (Kopie, Gegenprobe) gelten, und die Folgeanfrage trägt die Gedanken nicht. */
 async function sektionDenkblock(cdp: Cdp): Promise<void> {
   const NAMEN = { kopie: 'stream/denkblock-kopierbar', gegen: 'stream/denkblock-gegenprobe' };
   const P = `app.plugins.plugins[${JSON.stringify(PLUGIN_ID)}]`;
@@ -1919,21 +1927,173 @@ async function sektionDenkblock(cdp: Cdp): Promise<void> {
     await oeffneChatTab(cdp);
     await leereVerlauf(cdp);
     await chatSenden(cdp, 'Denk-Frage');
-    const block = (await pollUntil<boolean>(cdp, `return ${VIEW_EL}?.querySelector(".okit-stream-reasoning") ? true : null;`, 5000, 100)) === true;
-    if (block) {
-      zeichneDenkblock(bil, NAMEN, await messeDenkblockKopierbar(cdp, { block: `.workspace-leaf-content[data-type='${VIEW_TYPE}'] .okit-stream-reasoning`, knopf: `.workspace-leaf-content[data-type='${VIEW_TYPE}'] .okit-stream-reasoning-copy`, erwartetKnopf: true }));
-    } else {
-      const grund = 'Kuro zeigt kein Denken an (gemessen: der Stub lieferte Reasoning-Deltas im Strom, nach 5 s steht kein .okit-stream-reasoning im Chat-Tab; im Quelltext kein onReasoning), es gibt keinen Block, an dem ein Kopier-Knopf sitzen könnte';
-      optOutPflicht(bil, NAMEN.kopie, grund);
-      optOutPflicht(bil, NAMEN.gegen, grund);
-    }
+    const offenImLauf = await pollUntil<boolean>(cdp, `const d = ${VIEW_EL}?.querySelector(".okit-stream-reasoning"); return d ? d.open : null;`, 5000, 100).catch(() => null);
+    zeichneDenkblock(bil, NAMEN, await messeDenkblockKopierbar(cdp, { block: `.workspace-leaf-content[data-type='${VIEW_TYPE}'] .okit-stream-reasoning`, knopf: `.workspace-leaf-content[data-type='${VIEW_TYPE}'] .okit-stream-reasoning-copy`, erwartetKnopf: true }));
+    await schiessen(cdp, 'gedanken-im-lauf');
+    const fertig = await chatWarteAufEnde(cdp, 20_000);
+    await new Promise((r) => setTimeout(r, 400));
+    const danach = await cdp.evaluate<{ offen: boolean | null; text: string }>(`const d = ${VIEW_EL}?.querySelector(".okit-stream-reasoning"); return { offen: d ? d.open : null, text: d?.querySelector("pre")?.textContent ?? "" };`);
+    record('denken/gedankenblock-offen-im-lauf-danach-zu', offenImLauf === true && fertig && danach.offen === false && danach.text.includes('wäge'),
+      `im Lauf offen: ${String(offenImLauf)}, danach offen: ${String(danach.offen)}, Text „${danach.text.slice(0, 40)}“`);
+    stub.konfiguriere({ takt: 0, standard: { text: 'Zweite Antwort.' } });
+    await chatFrage(cdp, 'Folgefrage');
+    const koerper = JSON.stringify((stub.letzte('chat')?.json as { messages?: unknown } | null)?.messages ?? null);
+    record('denken/folgeanfrage-ohne-gedanken', koerper.includes('Folgefrage') && koerper.includes('Die fertige Antwort.') && !koerper.includes('wäge'),
+      `Folgeanfrage ${koerper.length} Zeichen, trägt die erste Antwort: ${String(koerper.includes('Die fertige Antwort.'))}, trägt den Gedanken: ${String(koerper.includes('wäge'))}`);
   } catch (e) {
     if (istAbgebrochen()) throw e;
-    for (const n of Object.values(NAMEN)) if (!aufgezeichnet(n)) unmeasured(n, `Messung abgebrochen: ${(e as Error).message}`);
+    for (const n of [...Object.values(NAMEN), 'denken/gedankenblock-offen-im-lauf-danach-zu', 'denken/folgeanfrage-ohne-gedanken']) if (!aufgezeichnet(n)) unmeasured(n, `Messung abgebrochen: ${(e as Error).message}`);
   } finally {
     if (!istAbgebrochen()) {
       await setSetting(cdp, 'chatEndpoints', []).catch(() => undefined);
       await cdp.evaluate(`${CHAT_LEEREN} return true;`).catch(() => undefined);
+    }
+    if (stub) await stub.stop().catch(() => undefined);
+  }
+}
+
+/* ------------------- 17c · Denken per Befehl, Eingabe-Einstellungen, Notiz-Befehl bei fokussierter Seitenleiste (Welle 42) */
+
+/** Mit `SMOKE_SHOT_DIR`: die Kuro-Ansicht hell und dunkel. */
+async function schiessen(cdp: Cdp, name: string): Promise<void> {
+  const dir = process.env.SMOKE_SHOT_DIR;
+  if (!dir) return;
+  const { boxOf, capture } = await import('../../tools/obsidian-cdp/shot.js');
+  mkdirSync(dir, { recursive: true });
+  const vorher = await cdp.evaluate<boolean>(`return document.body.classList.contains("theme-dark");`);
+  const thema = (dunkel: boolean): Promise<boolean> => cdp.evaluate<boolean>(`document.body.classList.toggle("theme-dark", ${String(dunkel)}); document.body.classList.toggle("theme-light", ${String(!dunkel)}); await new Promise((r) => setTimeout(r, 250)); return true;`);
+  for (const [wort, dunkel] of [['hell', false], ['dunkel', true]] as const) {
+    await thema(dunkel);
+    const box = await boxOf(cdp, `.workspace-leaf-content[data-type='${VIEW_TYPE}']`, 0);
+    if (box) writeFileSync(join(dir, `${name}-${wort}.png`), await capture(cdp, box, 2));
+  }
+  await thema(vorher);
+}
+
+const KANON_NAMEN = ['denken/modellzeile-traegt-die-stufe', 'denken/befehl-schaltet-die-stufe', 'denken/befehl-ohne-offenen-chat-meldet', 'eingabe/enter-sendet-aus', 'eingabe/position-oben', 'eingabe/zeilen-im-einstellungstab-schreiben', 'befehle/codeblock-befehl-bei-fokussierter-seitenleiste'] as const;
+
+async function sektionKanon(cdp: Cdp): Promise<void> {
+  let stub: Awaited<ReturnType<typeof startLlmStub>> | null = null;
+  let ui: SettingsUi | null = null;
+  const NOTIZ = 'w42v-kuro-befehlsprobe.md';
+  const STUFE = `${VIEW_EL}?.querySelector(".okit-model-bar .okit-thinking-control select")`;
+  const requestVorher = await cdp.evaluate<string>(`return JSON.stringify(${PLUGIN_EXPR}.data.settings.request);`);
+  const befehl = (): Promise<string[]> => cdp.evaluate<string[]>(`
+    activeDocument.querySelectorAll(".notice").forEach((n) => n.remove());
+    app.commands.executeCommandById("${PLUGIN_ID}:toggle-thinking");
+    await new Promise((r) => setTimeout(r, 700));
+    return [...activeDocument.querySelectorAll(".notice")].map((n) => n.textContent.trim());
+  `);
+  const stufe = (): Promise<{ gespeichert: string; gezeigt: string }> => cdp.evaluate<{ gespeichert: string; gezeigt: string }>(`return { gespeichert: ${PLUGIN_EXPR}.data.settings.request.thinking.companion ?? "(Vorgabe)", gezeigt: ${STUFE}?.value ?? "(keine)" };`);
+  try {
+    await removeFakeManager(cdp);
+    stub = await startLlmStub({ models: [ANFRAGE_MODELL], standard: { text: 'Antwort vom Stub' } });
+    await setSetting(cdp, 'chatEndpoints', [{ url: stub.url, model: ANFRAGE_MODELL }]);
+    await setSetting(cdp, 'chatChoice', {});
+    await setSetting(cdp, 'request', { overrides: {}, thinking: {}, lastOnLevel: {}, levelPickerInChat: false });
+    await cdp.evaluate(`${PLUGIN_EXPR}.llm.invalidate(); ${CHAT_LEEREN} return true;`);
+    await rebuildSidebar(cdp);
+    await oeffneChatTab(cdp);
+    const dd = await pollUntil<{ optionen: string[]; name: string; sichtbar: boolean }>(cdp, `const s = ${STUFE}; return s ? { optionen: [...s.options].map((o) => o.value), name: s.getAttribute("aria-label") ?? "", sichtbar: s.offsetHeight > 0 } : null;`, 6000, 150).catch(() => null);
+    record(KANON_NAMEN[0], dd !== null && dd.sichtbar && dd.optionen.includes('off') && dd.optionen.length > 1 && dd.name.startsWith('Thinking level'),
+      dd === null ? 'kein Denk-Dropdown in der Modellzeile' : `Stufen ${dd.optionen.join(' · ')}, Name „${dd.name}“, sichtbar ${String(dd.sichtbar)}`);
+
+    const n1 = await befehl();
+    const an = await stufe();
+    await schiessen(cdp, 'modellzeile-mit-stufe');
+    const n2 = await befehl();
+    const aus = await stufe();
+    record(KANON_NAMEN[1], an.gespeichert !== 'off' && an.gespeichert !== '(Vorgabe)' && an.gezeigt === an.gespeichert && aus.gespeichert === 'off' && aus.gezeigt === 'off' && n1.length > 0 && n2.length > 0,
+      `1. Befehl: gespeichert ${an.gespeichert}, gezeigt ${an.gezeigt}, Meldung „${n1.join(' | ')}“ · 2. Befehl: ${aus.gespeichert}/${aus.gezeigt}, „${n2.join(' | ')}“`);
+
+    await cdp.evaluate(`${VIEW_EL}.querySelectorAll(".okit-hub-tab")[0].click(); await new Promise((r) => setTimeout(r, 400)); return true;`);
+    const n3 = await befehl();
+    const unveraendert = await cdp.evaluate<string>(`return ${PLUGIN_EXPR}.data.settings.request.thinking.companion ?? "(Vorgabe)";`);
+    record(KANON_NAMEN[2], n3.some((t) => t.includes('No open view with a model row')) && unveraendert === 'off', `Status-Tab offen: Meldung „${n3.join(' | ')}“, Stufe ${unveraendert}`);
+    await oeffneChatTab(cdp);
+
+    // Enter sendet aus: Enter schickt nichts, Umschalt+Enter schickt.
+    await setSetting(cdp, 'chatEnterSends', false);
+    await chatNeu(cdp);
+    const vorher = stub.zaehler().chat;
+    const taste = (shift: boolean): Promise<boolean> => cdp.evaluate<boolean>(`const i = ${VIEW_EL}.querySelector(".okit-chat-input"); i.value = "Tastenprobe"; i.dispatchEvent(new Event("input", { bubbles: true })); const e = new KeyboardEvent("keydown", { key: "Enter", shiftKey: ${String(shift)}, bubbles: true, cancelable: true }); i.dispatchEvent(e); await new Promise((r) => setTimeout(r, 900)); return e.defaultPrevented;`);
+    const enterVerhindert = await taste(false);
+    const nachEnter = stub.zaehler().chat - vorher;
+    const shiftVerhindert = await taste(true);
+    await chatWarteAufEnde(cdp, 10_000);
+    const nachShift = stub.zaehler().chat - vorher;
+    await setSetting(cdp, 'chatEnterSends', true);
+    record(KANON_NAMEN[3], !enterVerhindert && nachEnter === 0 && shiftVerhindert && nachShift === 1, `Enter: verhindert ${String(enterVerhindert)}, Anfragen ${nachEnter} · Umschalt+Enter: verhindert ${String(shiftVerhindert)}, Anfragen ${nachShift}`);
+
+    // Eingabe oben, dann wieder unten (die Position greift beim nächsten Öffnen).
+    const lage = (): Promise<{ eingabe: number; verlauf: number }> => cdp.evaluate<{ eingabe: number; verlauf: number }>(`const v = ${VIEW_EL}; return { eingabe: Math.round(v.querySelector(".okit-chat-composer").getBoundingClientRect().top), verlauf: Math.round(v.querySelector(".okit-chat-log").getBoundingClientRect().top) };`);
+    const unten = await lage();
+    await setSetting(cdp, 'chatInputPosition', 'top');
+    await rebuildSidebar(cdp);
+    await oeffneChatTab(cdp);
+    const oben = await lage();
+    await schiessen(cdp, 'eingabe-oben');
+    await setSetting(cdp, 'chatInputPosition', 'bottom');
+    await rebuildSidebar(cdp);
+    await oeffneChatTab(cdp);
+    record(KANON_NAMEN[4], unten.eingabe > unten.verlauf && oben.eingabe < oben.verlauf, `unten: Eingabe ${unten.eingabe} / Verlauf ${unten.verlauf} · oben: Eingabe ${oben.eingabe} / Verlauf ${oben.verlauf}`);
+
+    // Die zwei Zeilen im Tab, wie ein Nutzer bedient.
+    ui = await oeffneEinstellungen(cdp);
+    if (ui === null) unmeasured(KANON_NAMEN[5], 'Einstellungs-Oberfläche nicht gefunden');
+    else {
+      const w = ui.wurzel;
+      const zeilen = await ui.cdp.evaluate<{ position: boolean; enter: boolean }>(`
+        const items = [...(${w}).querySelectorAll(".setting-item")];
+        const finde = (n) => items.find((i) => i.querySelector(".setting-item-name")?.textContent.trim() === n);
+        const p = finde("Input position"); const e = finde("Enter sends");
+        p?.scrollIntoView({ block: "center" });
+        const s = p?.querySelector("select"); if (s) { s.value = "top"; s.dispatchEvent(new Event("change", { bubbles: true })); }
+        await new Promise((r) => setTimeout(r, 400));
+        e?.querySelector(".checkbox-container")?.click();
+        await new Promise((r) => setTimeout(r, 600));
+        return { position: Boolean(s), enter: Boolean(e) };
+      `);
+      const gespeichert = await cdp.evaluate<{ p: string; e: boolean }>(`const s = ${PLUGIN_EXPR}.data.settings; return { p: s.chatInputPosition, e: s.chatEnterSends };`);
+      const dir = process.env.SMOKE_SHOT_DIR;
+      if (dir) { const { capture } = await import('../../tools/obsidian-cdp/shot.js'); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'einstellungen-eingabe.png'), await capture(ui.cdp, undefined, 1)); }
+      record(KANON_NAMEN[5], zeilen.position && zeilen.enter && gespeichert.p === 'top' && gespeichert.e === false, `Zeilen da: ${String(zeilen.position)}/${String(zeilen.enter)}, gespeichert Position ${gespeichert.p}, Enter sendet ${String(gespeichert.e)}`);
+      await schliesseEinstellungen(cdp, ui);
+      ui = null;
+    }
+    await setSetting(cdp, 'chatInputPosition', 'bottom');
+    await setSetting(cdp, 'chatEnterSends', true);
+
+    // Notiz-Befehl, während die eigene Seitenleiste den Fokus hat: steht er in der Palette, und schreibt er in die Notiz?
+    await rebuildSidebar(cdp);
+    const probe = await cdp.evaluate<{ gelistetMitNotiz: boolean; gelistetMitLeiste: boolean; aktiv: string; inhalt: string }>(`
+      const warte = () => new Promise((r) => setTimeout(r, 600));
+      const alt = app.vault.getAbstractFileByPath("${NOTIZ}"); if (alt) await app.vault.delete(alt);
+      const f = await app.vault.create("${NOTIZ}", "Probe\\n");
+      const haupt = app.workspace.getLeaf("tab"); await haupt.openFile(f, { state: { mode: "source" } }); app.workspace.setActiveLeaf(haupt, { focus: true }); await warte();
+      const da = () => app.commands.listCommands().some((c) => c.id === "${PLUGIN_ID}:insert-status-codeblock");
+      const gelistetMitNotiz = da();
+      const leiste = app.workspace.getLeavesOfType(${JSON.stringify(VIEW_TYPE)})[0]; app.workspace.setActiveLeaf(leiste, { focus: true }); await warte();
+      const aktiv = app.workspace.activeLeaf?.view.getViewType() ?? "(keine)";
+      const gelistetMitLeiste = da();
+      app.commands.executeCommandById("${PLUGIN_ID}:insert-status-codeblock"); await warte();
+      const inhalt = haupt.view.editor?.getValue() ?? "";
+      haupt.detach(); await app.vault.delete(f);
+      return { gelistetMitNotiz, gelistetMitLeiste, aktiv, inhalt };
+    `);
+    record(KANON_NAMEN[6], probe.gelistetMitNotiz && probe.aktiv === VIEW_TYPE && probe.gelistetMitLeiste && probe.inhalt.includes('```kuro-status'),
+      `bei Fokus in der Notiz gelistet ${String(probe.gelistetMitNotiz)} · aktive Ansicht ${probe.aktiv}: gelistet ${String(probe.gelistetMitLeiste)}, Codeblock in der Notiz ${String(probe.inhalt.includes('```kuro-status'))}`);
+  } catch (e) {
+    if (istAbgebrochen()) throw e;
+    for (const n of KANON_NAMEN) if (!aufgezeichnet(n)) unmeasured(n, `Messung abgebrochen: ${(e as Error).message}`);
+  } finally {
+    if (!istAbgebrochen()) {
+      if (ui) await schliesseEinstellungen(cdp, ui).catch(() => undefined);
+      await setSetting(cdp, 'chatEnterSends', true).catch(() => undefined);
+      await setSetting(cdp, 'chatInputPosition', 'bottom').catch(() => undefined);
+      await setSetting(cdp, 'request', JSON.parse(requestVorher)).catch(() => undefined);
+      await setSetting(cdp, 'chatEndpoints', []).catch(() => undefined);
+      await cdp.evaluate(`${CHAT_LEEREN} const f = app.vault.getAbstractFileByPath("${NOTIZ}"); if (f) await app.vault.delete(f); return true;`).catch(() => undefined);
     }
     if (stub) await stub.stop().catch(() => undefined);
   }
@@ -2654,6 +2814,9 @@ async function main(): Promise<void> {
     console.log('');
     console.log('── 17b · Denkblock kopierbar');
     await sektionDenkblock(cdp);
+    console.log('');
+    console.log('── 17c · Denken per Befehl, Eingabe-Einstellungen, Notiz-Befehl');
+    await sektionKanon(cdp);
     console.log('');
     console.log('── 18 · Pflichtpunkte § 3a (Fokus-Erhalt, Erreichbarkeit)');
     await sektionPflicht(cdp);

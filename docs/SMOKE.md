@@ -47,7 +47,7 @@ Der Treiber lädt das Plugin selbst neu (`disablePlugin`/`enablePlugin`) — ohn
 - **Schritt 11, der Ton.** Ob sich Kuros Antworten richtig anfühlen, ist keine mechanisch entscheidbare Frage. Das bleibt die Hand-Runde und ist der eigentliche Prüfstein.
 - **Streaming, Abbruch und Fehlertext gegen ein echtes Modell** (Schritte 4, 6, 7). Der Treiber fährt sie gegen einen LLM-Stub (Abschnitte 9b, 16, 17); ein echtes Modell rechnet nur mit `--echtes-modell`, sonst würde der Treiber ein LLM messen, nicht das Plugin.
 
-Der Sprach-Prüfpunkt vergleicht gegen die **echten** Tabellen (`src/i18n/{de,en}.ts` werden in den Treiber gebündelt), nicht gegen kopierte Zeichenketten — sonst prüft der Smoke einen eingefrorenen Stand.
+Der Sprach-Prüfpunkt vergleicht gegen die **echten** Tabellen (`core/strings-{de,en}.ts` der vendorten App werden in den Treiber gebündelt), nicht gegen kopierte Zeichenketten — sonst prüft der Smoke einen eingefrorenen Stand.
 
 ## Aufräumen
 

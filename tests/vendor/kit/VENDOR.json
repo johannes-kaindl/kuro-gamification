@@ -1,7 +1,7 @@
 {
   "source": "obsidian-kit",
-  "version": "0.126.0",
-  "sha": "49f7d20",
-  "vendored": "dom-guard-probe.ts, kit-css.ts, obsidian-mock.ts, window-timers.ts",
+  "version": "0.127.0",
+  "sha": "8a2abc2",
+  "vendored": "kit-css.ts, obsidian-mock.ts",
   "license": "AGPL-3.0-or-later"
 }

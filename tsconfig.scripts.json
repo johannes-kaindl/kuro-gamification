@@ -7,5 +7,5 @@
     "module": "ESNext",
     "noEmit": true
   },
-  "include": ["scripts/**/*.ts", "src/i18n/*.ts"]
+  "include": ["scripts/**/*.ts", "src/vendor/kit-app/kuro-gamification/core/strings-*.ts"]
 }

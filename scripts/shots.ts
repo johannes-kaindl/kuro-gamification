@@ -61,7 +61,7 @@ import {
 import { type Rect, boxOf, capture, setWindowSize, withMetrics, writeShot } from '../../tools/obsidian-cdp/shot.js';
 import { buildVault, requireEigenerBuild, stagingVaultDir } from '../../tools/obsidian-cdp/vault.js';
 import { startLlmStub } from '../../tools/obsidian-cdp/llm-stub.js';
-import { DEFAULT_HABITS_EN } from '../src/data/default-habits';
+import { DEFAULT_HABITS_EN } from '../src/vendor/kit-app/kuro-gamification/core/data/default-habits';
 
 const REPO_NAME = 'kuro-gamification';
 const PLUGIN_ID = 'kuro-gamification';

@@ -15,7 +15,6 @@ data.json
 .vscode/
 .idea/
 coverage/
-.jest-cache/
 *.log
 
 # OS

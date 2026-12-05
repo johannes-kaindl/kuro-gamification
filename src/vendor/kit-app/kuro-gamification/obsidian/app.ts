@@ -1,0 +1,586 @@
+// vendored from obsidian-kit@0.127.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+/* ==========================================================
+   Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
+   `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
+   ruft nur `mountKuroGamification` (`../index`). Was Obsidian am
+   Plugin-Objekt verlangt (Befehle, Ereignisse, Speicher), läuft
+   über `host`.
+   ========================================================== */
+import {
+  type App, type Command, type Plugin, type PluginManifest, type TAbstractFile, TFile, debounce, Notice, normalizePath, Platform,
+} from 'obsidian';
+
+import {
+  type KuroPluginData, type KuroSnapshot, DEFAULT_PLUGIN_DATA,
+} from '../core/types';
+import { DataStore } from './persistence/DataStore';
+import { VaultReader } from './persistence/VaultReader';
+import { Logger } from '../core/utils/logger';
+import { XpEngine } from '../core/engine/XpEngine';
+import { StreakEngine } from '../core/engine/StreakEngine';
+import { LootEngine } from '../core/engine/LootEngine';
+import { LoreEngine } from '../core/engine/LoreEngine';
+import { KuroSidebarView, VIEW_TYPE_KURO } from './views/KuroSidebarView';
+import { makeKuroCodeBlockProcessor } from './views/KuroStatusCodeBlockProcessor';
+import { LootRedeemModal } from './modals/LootRedeemModal';
+import { WelcomeModal } from './modals/WelcomeModal';
+import { KuroSettingsTab } from './settings/SettingsTab';
+import { registerCommands } from './commands/registerCommands';
+import { cliState, kuroCliActions } from './commands/cli';
+import { registerCliActions } from '../../../kit-obsidian/cli-actions';
+import { isInFolder } from '../../../kit/folder-scope';
+import { readDailyNotesConfig } from '../../../kit-obsidian/daily-notes';
+import {
+  readTaskNotesConfig, readPomodoroSessions, readCompletedTasks, taskRuleFromSettings,
+  subscribeTaskNotes, markedDates,
+} from './utils/taskNotesBridge';
+import {
+  pomodoroBonusSuppressed, shouldNotifyGain, type TaskNotesInput,
+} from '../core/engine/TaskNotesXp';
+import { todayIso, isIsoDate, isIsoWeek } from '../core/utils/dateUtils';
+import { fmtNum } from '../core/utils/progressBar';
+import { t, setLang } from '../core/i18n';
+import { detectLang } from './language';
+import { defaultHabits } from '../core/data/default-habits';
+import { splitChatMessages } from '../core/llm/chatRequest';
+import { EMPTY_CHAT, type ChatHistory, type ChatModelMessage } from '../../../kit/chat-history';
+import type { ChatSendHandlers, ChatSendResult } from '../../../kit-obsidian/chat-window';
+import { kuroConnectionOptions } from './llm/kuroConnection';
+import { createChatArchive, type ChatArchive } from '../../../kit/chat-archive-store';
+import { clampChatKeep } from '../../../kit-obsidian/chat-archive-settings';
+import { openChatLeaf } from '../../../kit-obsidian/chat-leaf';
+import { openPluginSettings } from '../../../kit-obsidian/plugin-settings';
+import { createLlmConnection, type LlmConnection } from '../../../kit-obsidian/llm-connection';
+import { buildContext } from '../core/llm/kuroContext';
+import { buildMessages, resolvePersona } from '../core/llm/kuroPrompt';
+import { addNote, extractNoteFromMessage, MAX_NOTES } from '../core/llm/kuroNotes';
+import { findEndpointManager, onEndpointManagerChanged } from '../../../kit-obsidian/endpoint-source';
+import { createStatusBarItem, statusBarEnabled, type StatusBarItemHandle } from '../../../kit-obsidian/status-bar-item';
+import { activePersona } from '../core/utils/packLibrary';
+import { errorMessage } from '../../../kit/error-message';
+
+export class KuroApp {
+  // public so views/modals/settings can read/mutate
+  public data: KuroPluginData = structuredClone(DEFAULT_PLUGIN_DATA);
+  public dataStore!: DataStore;
+  public vaultReader!: VaultReader;
+  public logger!: Logger;
+
+  /** Companion-Chat: Verlauf einer Obsidian-Sitzung, bewusst nicht persistiert (ein wachsender Verlauf in data.json gefährdet die Datei mit
+   *  den Schema-Migrationen und wäre trotz Token-Kosten kein verlässliches Gedächtnis; dafür gibt es den Merkzettel). Das Chat-Fenster
+   *  der Sidebar hält ihn und meldet jede Änderung hierher, damit er ein Neuaufbauen der Ansicht überlebt. */
+  public chatHistory: ChatHistory = EMPTY_CHAT;
+  /** Rohtext der heutigen Daily — nur gefüllt, wenn der Chat aktiv ist. */
+  public lastDailyText: string | null = null;
+  /** Die ganze LLM-Anbindung: Endpunkt-Quelle (Manager oder lokale Liste mit Schlüsselbund), Modellliste,
+   *  Anfrage-Parameter, Client, Prüfung der Antwort und die Settings-Abschnitte (obsidian-kit 0.51.2). */
+  public llm!: LlmConnection;
+  /** Der Verlauf vergangener Chats: eine `.json` je Gespräch im Vault-Ordner der Einstellung `chatFolder` (Getter, damit eine Änderung ohne
+   *  Neuaufbau wirkt). Alle Blätter schreiben in denselben Ordner, jedes Gespräch in seine eigene Datei. Aufbewahrung 0 (Vorgabe) = aus. */
+  public archive!: ChatArchive;
+
+  /** Der Statusleisten-Eintrag „Lvl X · N XP“ (Kit `status-bar-item`); entsteht in `onload`, sobald die Einstellungen geladen sind. */
+  private statusBar: StatusBarItemHandle | null = null;
+  private debouncedRefresh!: () => void;
+  private taskNotesUnsubscribe: (() => void) | null = null;
+  private managerUnsubscribe: (() => void) | null = null;
+  /** Ein TaskNotes-Ereignis lag an — von refreshStatus konsumiert und zurueckgesetzt. */
+  private xpEventPending = false;
+  private debouncedSave!: () => void;
+  private midnightTimeout: number | null = null;
+
+  constructor(public readonly host: Plugin) {}
+
+  /* ── Durchreichen an das Plugin-Objekt ────────────────── */
+  get app(): App { return this.host.app; }
+  get manifest(): PluginManifest { return this.host.manifest; }
+  addCommand(command: Command): Command { return this.host.addCommand(command); }
+  loadData(): Promise<unknown> { return this.host.loadData() as Promise<unknown>; }
+  saveData(data: unknown): Promise<void> { return this.host.saveData(data); }
+
+  /** Aufrufort: `onload` des Plugins. */
+  async load(): Promise<void> {
+    this.dataStore = new DataStore(this.host);
+    this.logger = new Logger(() => this.data.settings.logLevel);
+    this.vaultReader = new VaultReader(this.app, this.logger);
+
+    this.data = await this.dataStore.load();
+    if (this.dataStore.lastRequestDropped.length > 0) {
+      new Notice(t('request.dropped', { n: this.dataStore.lastRequestDropped.length }));
+      console.warn('[kuro-gamification] ungültige request-Einstellungen verworfen:', this.dataStore.lastRequestDropped);
+    }
+
+    if (this.dataStore.lastLegacyModelMigrated) await this.dataStore.save(this.data);
+
+    // `clampChatKeep` liegt im Kit-Modul mit `obsidian`-Import und kann deshalb nicht in den DataStore. Ein Wert, der keine Zahl ist, wird die
+    // Vorgabe dieses Plugins (0, Verlauf aus), nicht die des Kits (50): ein kaputter Eintrag schaltet den Verlauf nie ein.
+    const st = this.data.settings;
+    st.chatKeep = typeof st.chatKeep === 'number' && Number.isFinite(st.chatKeep) ? clampChatKeep(st.chatKeep) : 0;
+    if (typeof st.chatFolder !== 'string') st.chatFolder = '';
+    this.archive = createChatArchive({
+      adapter: this.app.vault.adapter,
+      folder: () => this.data.settings.chatFolder,
+      defaultFolder: `${this.manifest.name}/Chats`,
+      keep: () => this.data.settings.chatKeep,
+      plugin: this.manifest.id,
+      configDir: this.app.vault.configDir,
+      normalizePath,
+      onError: (message) => { new Notice(message); },
+    });
+
+    this.llm = createLlmConnection(kuroConnectionOptions({
+      app: this.app,
+      pluginId: this.manifest.id,
+      settings: () => this.data.settings,
+      // Jede Änderung an Endpunkten, Wahl, Modell oder Anfrage kommt hier vorbei: die Modellzeile des Chat-Fensters zieht nach.
+      persist: async () => { await this.persist(); this.syncChat({ models: true }); },
+    }));
+
+    // Must precede regenFreezeTokensIfNeeded(): on a fresh vault the regen
+    // branch fires (lastRegen '' → current month) and calls debouncedSave().
+    this.debouncedRefresh = debounce(() => this.refreshStatus(false), 800, true);
+    this.debouncedSave = debounce(() => { void this.persist(); }, 500, true);
+
+    // Nach den debounced Fns: der Handler ruft debouncedRefresh (onload-Reihenfolge
+    // ist load-bearing, s. AGENTS.md § Gotchas).
+    this.taskNotesUnsubscribe = subscribeTaskNotes(this.app, () => {
+      this.xpEventPending = true;
+      this.debouncedRefresh();
+    });
+
+    this.regenFreezeTokensIfNeeded();
+    await this.seedFreshInstallDefaults();
+
+    this.host.registerView(VIEW_TYPE_KURO, (leaf) => new KuroSidebarView(leaf, this));
+    this.host.registerMarkdownCodeBlockProcessor('kuro-status', makeKuroCodeBlockProcessor(this));
+    this.host.registerEvent(this.app.vault.on('modify', (f) => this.onVaultChange(f)));
+    this.host.registerEvent(this.app.vault.on('create', (f) => this.onVaultChange(f)));
+    this.host.registerEvent(this.app.vault.on('delete', (f) => this.onVaultChange(f)));
+    this.host.registerEvent(this.app.vault.on('rename', (f) => this.onVaultChange(f)));
+
+    this.host.addRibbonIcon('terminal', t('plugin.name'), () => {
+      void this.activateSidebar();
+    });
+
+    registerCommands(this);
+    // Die Befehle am Obsidian-CLI (`kuro-gamification:status` und die Aktionen aus `commands/cli.ts`); auf einer App ohne die API passiert nichts.
+    registerCliActions(this.host, kuroCliActions(this), { state: () => cliState(this.data, this.hasChatEndpointSource()) });
+    this.host.addSettingTab(new KuroSettingsTab(this.app, this));
+
+    this.app.workspace.onLayoutReady(() => {
+      // Auf dem Handy öffnet der Start keinen Tab im Hauptbereich (aufdringlich, Entscheidung Master Welle 30); Ribbon, Befehl und Statusleiste öffnen ihn ausdrücklich.
+      if (this.data.settings.openSidebarOnStartup && !Platform.isMobile) void this.activateSidebar();
+      void this.refreshStatus(true);
+      this.scheduleMidnightTick();
+      // Das Kit hängt das Abo nach, wenn der Manager erst später erscheint (seit 0.61.0); der Rückruf kommt dann einmal.
+      this.managerUnsubscribe = onEndpointManagerChanged(this.app, () => {
+        this.llm.invalidate();
+        this.syncChat({ models: true });
+      });
+      if (!this.data.onboardingShown) new WelcomeModal(this.app, this).open();
+    });
+
+    this.refreshStatusBar();
+    this.logger.info('plugin loaded');
+  }
+
+  /**
+   * First-run only: adapt defaults to the host vault so a new user
+   * doesn't inherit the author's setup. Adopts the Obsidian UI
+   * language, and the folder/format from the core "Daily notes"
+   * plugin (only while no daily folder is configured yet). Never
+   * touches settings an existing install already has.
+   */
+  private async seedFreshInstallDefaults(): Promise<void> {
+    if (this.data.onboardingShown) return; // existing installs keep their settings
+    const s = this.data.settings;
+    s.language = detectLang();
+    if (s.habits.length === 0) s.habits = defaultHabits(s.language);
+    if (s.dailyFolder === '') {
+      const core = readDailyNotesConfig(this.app);
+      if (core?.folder) s.dailyFolder = core.folder;
+      if (core?.format) s.dailyDateFormat = core.format;
+    }
+    await this.persist();
+  }
+
+  /** Aufrufort: das Abmelden des Plugins (`plugin.register`). */
+  unload(): void {
+    this.taskNotesUnsubscribe?.();
+    this.taskNotesUnsubscribe = null;
+    this.managerUnsubscribe?.();
+    this.managerUnsubscribe = null;
+    if (this.midnightTimeout !== null) window.clearTimeout(this.midnightTimeout);
+    this.statusBar?.destroy();
+    this.statusBar = null;
+    this.logger.info('plugin unloaded');
+  }
+
+  /* ── Vault reactivity ─────────────────────────────────── */
+  private onVaultChange(file: TAbstractFile): void {
+    if (!(file instanceof TFile)) return;
+    if (file.extension !== 'md') return;
+    const s = this.data.settings;
+    // Segmentregeln aus dem Kit (`folder-scope`): ein leerer Ordner haelt nichts, `Daily/` ist `Daily`, `Daily` haelt nicht `Daily-Archiv/x.md`.
+    // Die Einstellung wird vor dem Aufruf getrimmt (das Kit trimmt nie).
+    const inDaily = isInFolder(file.path, s.dailyFolder.trim());
+    const inWeekly = isInFolder(file.path, s.weeklyFolder.trim());
+    if (!inDaily && !inWeekly) return;
+    if (inDaily && !isIsoDate(file.basename)) return;
+    if (inWeekly && !isIsoWeek(file.basename)) return;
+    this.debouncedRefresh();
+  }
+
+  /* ── Status compute ───────────────────────────────────── */
+  async refreshStatus(force: boolean): Promise<void> {
+    try {
+      const today = new Date();
+      const todayStr = todayIso(today);
+      this.regenFreezeTokensIfNeeded();
+
+      const opts = {
+        dailyFolder: this.data.settings.dailyFolder,
+        weeklyFolder: this.data.settings.weeklyFolder,
+        dailyFormat: this.data.settings.dailyDateFormat,
+        weeklyFormat: this.data.settings.weeklyDateFormat,
+      };
+      const dailies = await this.vaultReader.readDailies(opts);
+      const weeklies = await this.vaultReader.readWeeklies(opts);
+
+      // qualifying-day set for streak
+      const qualifying = new Set<string>();
+      for (const d of dailies) {
+        if (d.stats.total > 0 && d.stats.pct >= this.data.settings.streakQualifyThreshold) {
+          qualifying.add(d.date);
+        }
+      }
+      const streakRes = StreakEngine.compute({
+        qualifyingDates: qualifying,
+        neutralDates: markedDates(
+          dailies, this.data.settings.streakSkipKey, this.data.settings.streakSkipValues,
+        ),
+        today,
+        settings: this.data.settings,
+      });
+
+      const taskNotes = await this.collectTaskNotesInput();
+
+      const agg = XpEngine.aggregate({
+        dailies,
+        weeklies,
+        manualXp: this.data.manualXpAdjustments,
+        streakBonus: streakRes.bonus,
+        settings: this.data.settings,
+        taskNotes,
+      });
+
+      const lvl = XpEngine.levelForXp(agg.totalXp, this.data.settings.levels);
+      const todayDaily = dailies.find((d) => d.date === todayStr) ?? null;
+
+      // Rohtext nur lesen, wenn der Chat ihn überhaupt brauchen kann —
+      // ein ausgeschalteter Chat kostet keinen zusätzlichen Lesevorgang.
+      this.lastDailyText = this.data.settings.enableChat
+        ? await this.vaultReader.readDailyRaw(opts, todayStr)
+        : null;
+
+      const todayCalc = todayDaily
+        ? XpEngine.computeDaily(todayDaily, this.data.settings, {
+          suppressPomodoroBonus: pomodoroBonusSuppressed(taskNotes),
+        })
+        : { date: todayStr, xp: 0, rows: [] };
+
+      const lootPick = LootEngine.pickOptions(
+        lvl.current.level,
+        this.data.redeemedDrops.length,
+        this.data.settings,
+      );
+      const fragment = LoreEngine.fragmentForLevel(lvl.current.level, this.data.settings);
+
+      const snap: KuroSnapshot = {
+        computedAt: new Date().toISOString(),
+        totalXp: agg.totalXp,
+        currentLevel: lvl.current,
+        nextLevel: lvl.next,
+        xpToNext: lvl.xpToNext,
+        pctToNext: lvl.pctToNext,
+        streak: streakRes.streak,
+        streakBonus: streakRes.bonus,
+        freezeTokens: streakRes.tokensLeft,
+        todayXp: todayCalc.xp,
+        todayDone: todayDaily?.stats.done ?? 0,
+        todayTotal: todayDaily?.stats.total ?? 0,
+        todayPct: todayDaily?.stats.pct ?? 0,
+        availableDrops: LootEngine.availableDrops(lvl.current.level, this.data.redeemedDrops.length),
+        redeemedDrops: this.data.redeemedDrops.length,
+        lootOptions: lootPick?.options ?? null,
+        lootTier: lootPick?.tier ?? null,
+        loreFragment: fragment,
+        breakdown: agg.rows,
+      };
+
+      // unlock lore tracking — saved synchronously to avoid debounce coalescing loss
+      if (fragment && !this.data.unlockedLore.includes(fragment.level)) {
+        this.data.unlockedLore.push(fragment.level);
+        await this.persist();
+      }
+
+      const previousXp = this.data.lastSnapshot?.totalXp ?? snap.totalXp;
+      const pending = this.xpEventPending;
+      this.xpEventPending = false;
+      const delta = snap.totalXp - previousXp;
+      if (shouldNotifyGain({
+        eventPending: pending, delta, enabled: this.data.settings.notifyXpGain,
+      })) {
+        new Notice(t('notice.xpGain', { amount: delta }));
+      }
+
+      this.data.lastSnapshot = snap;
+      this.debouncedSave();
+      this.syncSidebarSnapshot();
+      this.syncChatContext();
+      this.refreshStatusBar();
+
+      if (force) this.logger.info('status recomputed', {
+        totalXp: agg.totalXp, level: lvl.current.level, streak: streakRes.streak,
+      });
+    } catch (err) {
+      this.logger.error('refreshStatus failed', err);
+    }
+  }
+
+  /**
+   * Liest die TaskNotes-Quellen frisch. Bewusst KEIN Cache: das Nachbarplugin kann
+   * mitten in der Sitzung deaktiviert werden, und der Zugriff ist billig. Rechnung
+   * (refreshStatus) und Anzeige (Herkunfts-Panel) rufen dieselbe Methode — zwei
+   * Lesungen koennten auseinanderlaufen.
+   */
+  async collectTaskNotesInput(): Promise<TaskNotesInput> {
+    const config = readTaskNotesConfig(this.app);
+    const rule = taskRuleFromSettings(this.data.settings);
+    const sessions = await readPomodoroSessions(this.app);
+    const tasks = readCompletedTasks(this.app, rule);
+    return { config, rule, sessions, tasks, settings: this.data.settings };
+  }
+
+  private syncSidebarSnapshot(): void {
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_KURO)) {
+      if (leaf.view instanceof KuroSidebarView) leaf.view.renderSnapshot();
+    }
+  }
+
+  /* ── Companion-Chat ───────────────────────────────────── */
+
+  /** Baut die Tab-Leiste jeder offenen Sidebar-View neu auf — onOpen() liest
+   *  enableChat nur EINMAL beim ersten Aufbau; ohne diesen Aufruf bliebe eine
+   *  schon offene Seitenleiste stumm, bis sie geschlossen und neu geöffnet wird. */
+  syncChatUI(): void {
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_KURO)) {
+      if (leaf.view instanceof KuroSidebarView) void leaf.view.onOpen();
+    }
+  }
+
+  /** Einen Verlauf von außen setzen (Treiber, Aufnahmen): jedes offene Blatt übernimmt ihn beim nächsten Bau (`syncChatUI()`).
+   *  Ein Blatt führt sonst seinen eigenen Verlauf; `chatHistory` allein setzt nur den Startstand neuer Blätter. */
+  setChatHistory(history: ChatHistory): void {
+    this.chatHistory = history;
+    for (const view of this.chatViews()) view.adoptHistory(history);
+  }
+
+  /** Offene Sidebar-Views, deren Chat-Tab neu gezeichnet werden soll. */
+  private chatViews(): KuroSidebarView[] {
+    const out: KuroSidebarView[] = [];
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_KURO)) {
+      if (leaf.view instanceof KuroSidebarView) out.push(leaf.view);
+    }
+    return out;
+  }
+
+  /** Kontextzeile jedes offenen Chat-Tabs an den frisch gelesenen Tagesnotiz-Stand anpassen.
+   *  Bewusst nicht `syncChat()`: `refreshStatus` läuft bei jeder Änderung in irgendeiner Notiz. */
+  syncChatContext(): void {
+    for (const view of this.chatViews()) view.refreshChatContext();
+  }
+
+  /** Chat-Fenster jeder offenen Ansicht an den Stand von Endpunkt und Modell anpassen: wechselt der Endpunkt-Zustand, zeichnet das
+   *  Fenster neu (Einrichtungs-Hinweis ↔ Chat), sonst zieht die Modellzeile nach. `models`: auch die Modell-Liste neu laden. */
+  syncChat(opts: { models?: boolean } = {}): void {
+    for (const view of this.chatViews()) view.refreshChat(opts);
+  }
+
+  /** Die Aufbewahrung des Verlaufs hat sich geändert (Einstellung): der Verlauf-Knopf jedes offenen Chat-Fensters folgt. */
+  syncChatArchive(): void {
+    for (const view of this.chatViews()) view.refreshChatArchive();
+  }
+
+  /** Die Ansicht, auf die „Start new chat“ und „Open past chats…“ wirken: die erste mit offenem Chat-Tab, sonst `null` (dann gibt es die Befehle nicht). */
+  activeChatView(): KuroSidebarView | null {
+    return this.chatViews().find((v) => v.chatTabOpen()) ?? null;
+  }
+
+  /**
+   * Die Anfrage des Chat-Fensters an Kuro. Baut den Kontext aus Snapshot + heutiger Notiz, löst die Stimme auf
+   * (Settings → Pack → Default) und streamt die Antwort. Verlauf, Abbruch und Fehlerzeile trägt das Fenster.
+   */
+  async sendChat(messages: readonly ChatModelMessage[], h: ChatSendHandlers): Promise<ChatSendResult> {
+    const s = this.data.settings;
+    const lang = s.language;
+    const { history, question } = splitChatMessages(messages);
+    const request = buildMessages({
+      lang,
+      persona: resolvePersona({
+        override: s.chatPersonaOverride,
+        packPersona: activePersona(s),
+        lang,
+      }),
+      context: buildContext(this.data.lastSnapshot, this.lastDailyText, s),
+      notes: this.data.kuroNotes,
+      history,
+      question,
+    });
+    try {
+      const result = await this.llm.complete(
+        { messages: request },
+        {
+          // Reasoning wird bewusst nicht angezeigt: kein `onReasoning`.
+          onToken: (token) => { h.onToken(token); },
+          // Gemma 4 schreibt sein Denken ohne Öffner in den Inhalt (Kit meldet es am Kanalende): den bisherigen Text verwerfen.
+          onContentReset: () => { h.onContentReset(); },
+          signal: h.signal,
+        },
+      );
+      if (!result.ok) this.logger.error('chat failed', result.kind, result.detail);
+      return result;
+    } catch (err) {
+      // Die Verbindung wirft nur bei einem Fehler VOR dem Senden (Auflösung, Manager-API); das Fenster zeigt die Fehlerzeile.
+      this.logger.error('chat failed before sending', errorMessage(err));
+      throw err;
+    }
+  }
+
+  /** „merk dir: …“ ist ein Merkzettel-Eintrag, keine Frage ans Modell: `true`, wenn die Nachricht damit erledigt ist. */
+  handleChatCommand(text: string): boolean {
+    const note = extractNoteFromMessage(text.trim());
+    if (note === null) return false;
+    this.rememberNote(note);
+    return true;
+  }
+
+  /** Gibt es überhaupt eine Quelle für Chat-Endpunkte — den Manager oder mindestens eine
+   *  lokale Zeile? Ohne beides zeigt der Chat-Tab den Einrichtungs-Hinweis. */
+  hasChatEndpointSource(): boolean {
+    return findEndpointManager(this.app) !== null || this.data.settings.chatEndpoints.length > 0;
+  }
+
+  /** Merkzettel-Eintrag anlegen. Kappt hart, statt still zu vergessen. */
+  rememberNote(text: string): void {
+    const before = this.data.kuroNotes.length;
+    this.data.kuroNotes = addNote(this.data.kuroNotes, text);
+
+    if (this.data.kuroNotes.length === before) {
+      new Notice(t('chat.notesFull', { max: MAX_NOTES }));
+      return;
+    }
+    void this.persist();
+    new Notice(t('chat.remembered', {
+      note: this.data.kuroNotes[this.data.kuroNotes.length - 1] ?? '',
+    }));
+  }
+
+  /* ── Sidebar lifecycle ────────────────────────────────── */
+  async activateSidebar(): Promise<void> {
+    if (!this.data.settings.enableSidebar) return;
+    // Wo das Blatt öffnet, entscheidet das Kit (seit 0.77.0): Desktop rechte Seitenleiste, Handy und Tablet ein Tab im Hauptbereich; ein in der Schublade gespeichertes Blatt wandert dorthin.
+    await openChatLeaf(this.app.workspace, VIEW_TYPE_KURO);
+  }
+
+  syncSidebar(): void {
+    if (this.data.settings.enableSidebar) {
+      void this.activateSidebar();
+    } else {
+      for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_KURO)) leaf.detach();
+    }
+  }
+
+  /* ── Modals ───────────────────────────────────────────── */
+  openRedeemModal(): void {
+    new LootRedeemModal(this.app, this).open();
+  }
+
+  /** Open this plugin's own settings tab. */
+  openOwnSettings(): void {
+    // Kit `openPluginSettings`: `false`, wenn `app.setting` fehlt oder der Tab nicht aktiv wurde — dann den Weg nennen.
+    if (!openPluginSettings(this.app, this.manifest.id)) {
+      new Notice(t('notice.settingsUnavailable'));
+    }
+  }
+
+  /* ── Persistence ──────────────────────────────────────── */
+  async persist(): Promise<void> {
+    setLang(this.data.settings.language);
+    try {
+      await this.dataStore.save(this.data);
+    } catch (err) {
+      this.logger.error('persist failed', err);
+      if (this.data.settings.enableNotices) {
+        new Notice(t('notice.saveFailed'));
+      }
+    }
+  }
+
+  /* ── Status-bar element ───────────────────────────────── */
+  refreshStatusBar(): void {
+    if (!this.statusBar) {
+      // Ein gespeicherter Boolean gilt (auch `false`), alles andere fällt auf die Vorgabe „an“ (Kit `statusBarEnabled`).
+      this.data.settings.enableStatusBar = statusBarEnabled(this.data.settings.enableStatusBar);
+      this.statusBar = createStatusBarItem({
+        plugin: this.host,
+        visible: this.data.settings.enableStatusBar,
+        text: null,
+        cls: 'kuro-status-bar-item',
+        // Der Zuhörer hängt am Element und geht mit ihm; ein neu angelegtes Element bekommt einen neuen.
+        onCreate: (el) => {
+          el.setAttribute('role', 'button');
+          el.setAttribute('tabindex', '0');
+          el.addEventListener('click', () => { void this.activateSidebar(); });
+          el.addEventListener('keydown', (e: KeyboardEvent) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            void this.activateSidebar();
+          });
+        },
+      });
+    }
+    this.statusBar.setVisible(this.data.settings.enableStatusBar);
+    const snap = this.data.lastSnapshot;
+    this.statusBar.set(snap ? `Lvl ${snap.currentLevel.level} · ${fmtNum(snap.totalXp)} XP` : 'Kuro: …');
+  }
+
+  /* ── Mid-night refresh ────────────────────────────────── */
+  private scheduleMidnightTick(): void {
+    if (this.midnightTimeout !== null) window.clearTimeout(this.midnightTimeout);
+    const now = new Date();
+    const next = new Date(now);
+    next.setDate(next.getDate() + 1);
+    next.setHours(0, 0, 5, 0); // 5 sec past midnight, next day
+    const ms = next.getTime() - now.getTime();
+    this.midnightTimeout = window.setTimeout(() => {
+      this.regenFreezeTokensIfNeeded();
+      void this.refreshStatus(true);
+      this.scheduleMidnightTick();
+    }, ms);
+  }
+
+  private regenFreezeTokensIfNeeded(): void {
+    const r = StreakEngine.regenFreezeTokens(
+      this.data.freezeTokens,
+      this.data.freezeTokensLastRegen,
+      new Date(),
+      this.data.settings,
+    );
+    if (r.tokens !== this.data.freezeTokens || r.lastRegen !== this.data.freezeTokensLastRegen) {
+      this.data.freezeTokens = r.tokens;
+      this.data.freezeTokensLastRegen = r.lastRegen;
+      this.debouncedSave();
+    }
+  }
+}

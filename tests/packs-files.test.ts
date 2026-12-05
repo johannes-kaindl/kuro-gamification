@@ -1,11 +1,13 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { validatePack } from '../src/engine/PackValidator';
-import { DEFAULT_LEVELS } from '../src/data/default-levels';
-import { COZY_LORE, GOTHIC_LORE } from '../src/data/default-lore';
-import type { KuroLoreFragment } from '../src/types';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { validatePack } from '../src/vendor/kit-app/kuro-gamification/core/engine/PackValidator';
+import { DEFAULT_LEVELS } from '../src/vendor/kit-app/kuro-gamification/core/data/default-levels';
+import { COZY_LORE, GOTHIC_LORE } from '../src/vendor/kit-app/kuro-gamification/core/data/default-lore';
+import type { KuroLoreFragment } from '../src/vendor/kit-app/kuro-gamification/core/types';
 
-const packsDir = path.resolve(__dirname, '../packs');
+const packsDir = fileURLToPath(new URL('../packs', import.meta.url));
 const levels = DEFAULT_LEVELS.map((l) => l.level);
 
 describe('distributed pack files', () => {

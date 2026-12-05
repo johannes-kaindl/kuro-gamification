@@ -56,8 +56,8 @@ import { createBilanz, parseArgs, runDriver } from '../../tools/obsidian-cdp/bil
 import { buildHerkunft, requireEigenerBuild } from '../../tools/obsidian-cdp/vault.js';
 import { boxOf, capture } from '../../tools/obsidian-cdp/shot.js';
 import { lehneLaunchAb } from "../../tools/obsidian-cdp/zweitinstanz.js";
-import { de } from '../src/i18n/de';
-import { en } from '../src/i18n/en';
+import { de } from '../src/vendor/kit-app/kuro-gamification/core/strings-de';
+import { en } from '../src/vendor/kit-app/kuro-gamification/core/strings-en';
 
 const PLUGIN_ID = 'kuro-gamification';
 const VIEW_TYPE = 'kuro-status-view';

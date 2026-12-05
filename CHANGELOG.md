@@ -4,6 +4,11 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- The code of the plugin now lives in the shared library obsidian-kit (app `kuro-gamification`) and is vendored from there. Commands, view, code block, command-line actions, settings, texts and styles are unchanged.
+- Kit pins move to obsidian-kit 0.127.0 (plus the app) and code-kit 0.106.0; the guard for companion answers handles answers with many forms in one pass.
+
 ## [1.23.0] — 2026-12-05
 
 ### Added

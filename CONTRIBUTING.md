@@ -34,12 +34,12 @@ Run **`npm run gate`** locally before you commit and make sure it's green. It is
 - **Lint:** `npm run lint` — biome, fails on warnings.
 - **Store guidelines:** `npm run lint:obsidian` — `eslint-plugin-obsidianmd`, the same linter the Obsidian community review scanner uses. Fails on warnings, because that plugin reports most store-relevant rules as warnings.
 - **Typecheck:** `npm run typecheck`.
-- **Tests:** `npm test` — the suite is test-driven (Jest), currently 209 tests. This includes the submission gate (`tests/submission-gate.test.ts`), which validates `manifest.json` / `LICENSE` against the Obsidian store checks — a broken manifest fails the suite.
+- **Tests:** `npm test` (vitest) checks the wiring of the plugin shell, the generated `styles.css`, the bundled packs and the submission gate (`tests/submission-gate.test.ts`), which validates `manifest.json` / `LICENSE` against the Obsidian store checks — a broken manifest fails the suite.
 - **Build:** `npm run build` — the release also needs `main.js` to actually come out.
 
 Run the individual scripts while you work, by all means; just don't treat a green subset as a green gate.
 
-The project is test-driven, so new behavior should arrive with tests. Pure logic lives in Obsidian-free, Node-testable engines under `src/engine/` — keep the engine ↔ Obsidian-API boundary intact.
+The code of the plugin lives in obsidian-kit (`src/apps/kuro-gamification/`, tests in `tests/apps/kuro-gamification/`) and is vendored here (`src/vendor/`, never edited by hand). New behavior is developed there and arrives with tests. Pure logic lives in Obsidian-free, Node-testable engines under `core/engine/` — keep the engine ↔ Obsidian-API boundary intact.
 
 All user-facing strings (UI labels, commands, notices) go through the i18n module with English canonical + German translation; never hard-code UI text.
 

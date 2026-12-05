@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.126.0"
+      "ref": "8a2abc2c"
     },
     "code-kit": {
-      "ref": "0.105.0"
+      "ref": "0.106.0"
     }
   },
   "targets": [
@@ -162,14 +162,348 @@
       ]
     },
     {
+      "dir": "src/vendor/kit-app/kuro-gamification",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification",
+      "rewrite": [
+        [
+          "../../obsidian/",
+          "../../kit-obsidian/"
+        ],
+        [
+          "../../pure/",
+          "../../kit/"
+        ],
+        [
+          "../../vendor/code-kit/pure/",
+          "../../kit/"
+        ],
+        [
+          "../../vendor/code-kit/web/",
+          "../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/core",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/core",
+      "rewrite": [
+        [
+          "../../../obsidian/",
+          "../../../kit-obsidian/"
+        ],
+        [
+          "../../../pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/web/",
+          "../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/core/data",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/core/data",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/core/engine",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/core/engine",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/core/llm",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/core/llm",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/core/utils",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/core/utils",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/obsidian",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/obsidian",
+      "rewrite": [
+        [
+          "../../../obsidian/",
+          "../../../kit-obsidian/"
+        ],
+        [
+          "../../../pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/web/",
+          "../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/obsidian/commands",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/obsidian/commands",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/obsidian/llm",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/obsidian/llm",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/obsidian/modals",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/obsidian/modals",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/obsidian/persistence",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/obsidian/persistence",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/obsidian/settings",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/obsidian/settings",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/obsidian/utils",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/obsidian/utils",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
+      "dir": "src/vendor/kit-app/kuro-gamification/obsidian/views",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/kuro-gamification/obsidian/views",
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/kuro-gamification"
+    },
+    {
       "dir": "tests/vendor/kit",
       "source": "obsidian-kit",
       "from": "src/testing",
       "modules": [
-        "dom-guard-probe",
         "kit-css",
-        "obsidian-mock",
-        "window-timers"
+        "obsidian-mock"
       ]
     }
   ]

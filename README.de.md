@@ -222,7 +222,7 @@ Das Plugin beobachtet `vault.modify`-Events (800 ms debounced) auf deinen Daily-
 - **`LootEngine`** wählt pro Level-up über 1 eine deterministische Belohnung (geseedet aus Level + Save-Zähler, sodass sich ein Drop beim Neuladen nicht ändert) aus einem 5-Tier-Pool, der über **Packs** ersetzbar ist.
 - **`LoreEngine`** enthüllt das Narrativ-Fragment zum neuen Level, aus dem jeweils aktiven Lore-Pack.
 
-Die Engines tragen keine Obsidian-Imports und laufen deshalb in reinem Node unter jest — die UI-Schicht (Sidebar, Status-Codeblock, Modals, Settings-Tab) ist eine dünne Schicht über diesen puren Berechnungen und der Obsidian-API. Daten werden über Obsidians Plugin-Daten-API in `data.json` persistiert; Export/Import/Reset unter Einstellungen → Erweitert arbeiten auf demselben JSON. Modul-Layout und die architektonischen Regeln dahinter stehen in [`AGENTS.md`](AGENTS.md).
+Der Code liegt in der gemeinsamen Bibliothek [obsidian-kit](https://github.com/johannes-kaindl/obsidian-kit) (`src/apps/kuro-gamification/`) und wird in dieses Repo vendort. Die Engines tragen keine Obsidian-Imports und laufen deshalb dort in reinem Node unter vitest — die UI-Schicht (Sidebar, Status-Codeblock, Modals, Settings-Tab) ist eine dünne Schicht über diesen puren Berechnungen und der Obsidian-API. Daten werden über Obsidians Plugin-Daten-API in `data.json` persistiert; Export/Import/Reset unter Einstellungen → Erweitert arbeiten auf demselben JSON. Modul-Layout und die architektonischen Regeln dahinter stehen in [`AGENTS.md`](AGENTS.md).
 
 ## Dokumentation
 

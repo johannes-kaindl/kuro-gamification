@@ -1,12 +1,6 @@
-/* ==========================================================
-   Kuro Gamification — Plugin Structural Styles
-   ──────────────────────────────────────────────────────────
-   These are structural (layout, buttons, modals).
-   The aesthetic CRT/phosphor look lives in the optional CSS
-   snippet `kuro-gamification.css`. This file works without
-   that snippet — just less beautiful.
-   ========================================================== */
+/* Erzeugt von scripts/build-styles.mjs aus den vendorten CSS-Konstanten — nicht hier ändern, die Quelle liegt in obsidian-kit. Nur Theme-Variablen (UI-STANDARD §3). */
 
+/* ── KURO_GAMIFICATION_CSS (src/vendor/kit-app/kuro-gamification/styles.ts) ── */
 /* ── Utility ──────────────────────────────────────────── */
 .kuro-hidden { display: none; }
 
@@ -16,19 +10,19 @@
    below has no box to actually scroll WITHIN, so long content (a growing
    chat log) just pushes the input row off-screen instead of scrolling
    internally (reported 2026-08-12, GUI smoke Schritt 6). */
-/* Die Ansicht baut seit Welle 30 in `contentEl` (dem `.view-content`, Voraussetzung für den Kit-Host-Abstand am Handy). Obsidians eigener Innenabstand dort (12px, unten 32px am Desktop) war nie Teil
-   des Kuro-Layouts, die Wurzel trägt ihren eigenen. Höhere Spezifität als `.workspace-leaf-content .view-content`; den unteren Abstand am Handy setzt die Kit-Regel `okit-chat-host` weiter selbst (mehr Klassen). */
+/* Die Ansicht baut seit Welle 30 in „contentEl“ (dem „.view-content“, Voraussetzung für den Kit-Host-Abstand am Handy). Obsidians eigener Innenabstand dort (12px, unten 32px am Desktop) war nie Teil
+   des Kuro-Layouts, die Wurzel trägt ihren eigenen. Höhere Spezifität als „.workspace-leaf-content .view-content“; den unteren Abstand am Handy setzt die Kit-Regel „okit-chat-host“ weiter selbst (mehr Klassen). */
 .workspace-leaf-content[data-type='kuro-status-view'] > .view-content { padding: 0; }
 .kuro-view-root { padding: 6px 4px; display: flex; flex-direction: column; gap: 8px; height: 100%; box-sizing: border-box; overflow: hidden; }
 /* min-height:0 is the load-bearing part: a flex item's default min-height is
-   `auto` (= its content's natural height), which silently defeats flex:1 +
+   „auto“ (= its content's natural height), which silently defeats flex:1 +
    overflow-y:auto — the item grows to fit its content instead of clipping
    and scrolling it. Shared by the status body (scrolls as a whole) and the
    chat body (delegates scrolling to .kuro-chat-log inside it, see below). */
 .kuro-view-body { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .kuro-toolbar   { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: 0 0 auto; }
 .kuro-empty     { padding: 12px; opacity: 0.85; }
-/* Auf dem Handy gehört die Werkzeugleiste (Neu berechnen, Loot einlösen) zum Status: im Chat-Tab blendet sie sich aus und gibt dem Chat die Höhe (Welle 30; `is-chat-tab` setzt KuroSidebarView). Am Desktop bleibt sie. */
+/* Auf dem Handy gehört die Werkzeugleiste (Neu berechnen, Loot einlösen) zum Status: im Chat-Tab blendet sie sich aus und gibt dem Chat die Höhe (Welle 30; „is-chat-tab“ setzt KuroSidebarView). Am Desktop bleibt sie. */
 .is-mobile .kuro-view-root.is-chat-tab > .kuro-toolbar { display: none; }
 
 /* ── Buttons ──────────────────────────────────────────── */
@@ -133,7 +127,7 @@
   font-size: 0.85em;
 }
 
-/* ── Collapsible section (Kit) ────────────────────────── */
+/* ── COLLAPSIBLE_CSS (src/vendor/kit-obsidian/collapsible.ts) ── */
 .okit-collapsible-header {
   display: flex; align-items: center; gap: var(--size-4-2);
   cursor: pointer; padding: var(--size-4-2) 0;
@@ -150,7 +144,7 @@
 .okit-collapsible-body { padding-top: var(--size-4-2); }
 .okit-collapsible-body.is-collapsed { display: none; }
 
-/* ── Companion-Chat: Tab-Leiste (Kit-Hub, buildHubInto) ── */
+/* ── HUB_CSS (src/vendor/kit-obsidian/hub.ts) ── */
 /* Hub-Tab-Leiste (obsidian-kit: buildHubInto). Die vier nummerierten Zutaten gehören
    zusammen — jede einzeln ist wirkungslos, s. Modulkopf von src/obsidian/hub.ts. */
 .okit-hub-root { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
@@ -229,6 +223,8 @@ button.okit-hub-more.is-hidden { display: none; }
 .okit-hub-content { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 .okit-hub-panel { height: 100%; overflow: auto; }
 .okit-hub-panel.is-hidden { display: none; }
+
+/* ── KURO_GAMIFICATION_HUB_CSS (src/vendor/kit-app/kuro-gamification/styles.ts) ── */
 /* Plugin-eigene Anbindung: der Hub füllt den Rest der Seitenleiste unter der Werkzeugleiste.
    flex:1 1 auto + min-height:0 gehört zur Flex-Kette des Chat-Layouts (Regression 2026-08-12,
    Smoke layout/eingabezeile-sichtbar) — ohne sie rollt die Eingabezeile aus dem Bild.
@@ -261,11 +257,11 @@ button.okit-hub-more.is-hidden { display: none; }
 /* Wirt des Kit-Chat-Fensters (buildChatWindow): ohne begrenzte Höhe rollt der Verlauf nicht, die Eingabezeile mit ihm aus dem Bild
    (Regression 2026-08-12, Smoke layout/eingabezeile-sichtbar). Das Fenster füllt den Wirt, den Rest erledigt CHAT_WINDOW_CSS unten. */
 .kuro-chat-host { height: 100%; }
-/* Die Absätze einer Antwort sind im Kit-Fenster je ein eigener Block (`.okit-stream-block`), und das Kit nimmt dem ersten und letzten Kind den Rand: ohne
+/* Die Absätze einer Antwort sind im Kit-Fenster je ein eigener Block („.okit-stream-block“), und das Kit nimmt dem ersten und letzten Kind den Rand: ohne
    diese Regel klebten sie ohne Abstand aneinander (Befund an den Master, Welle 26). Entfällt, sobald das Kit den Abstand zwischen Blöcken selbst setzt. */
 .kuro-chat .okit-stream-block + .okit-stream-block { margin-top: var(--size-4-3); }
 
-/* uebernommen aus src/vendor/kit-obsidian/stream-area.ts (STREAM_AREA_CSS), obsidian-kit 0.92.0. Laut Kit-Vertrag kopiert, nicht importiert, wortgleich — der Test tests/kit-css.test.ts wacht darüber. */
+/* ── STREAM_AREA_CSS (src/vendor/kit-obsidian/stream-area.ts) ── */
 .okit-stream { display: flex; flex-direction: column; min-height: 0; gap: var(--size-4-2); }
 .okit-stream-body {
   flex: 1 1 auto; min-height: 0; overflow-y: auto;
@@ -302,13 +298,14 @@ button.okit-hub-more.is-hidden { display: none; }
    Statuszeile nicht nutzt (Befund aus der ersten Adoption, 2026-09-11). */
 .okit-stream-status:empty, .okit-stream-reasoning-slot:empty { display: none; }
 
-/* uebernommen aus src/vendor/kit-obsidian/copy-button.ts (COPY_BUTTON_CSS), obsidian-kit 0.92.0. Wortgleich, kopiert, nicht importiert (tests/kit-css.test.ts). */
+/* ── COPY_BUTTON_CSS (src/vendor/kit-obsidian/copy-button.ts) ── */
 .okit-copy-button { color: var(--text-faint); height: auto; padding: var(--size-2-1) var(--size-2-2); }
 .okit-copy-button.is-copied { color: var(--text-success); }
 .okit-copy-button .svg-icon { width: var(--icon-xs); height: var(--icon-xs); }
 .is-mobile .okit-copy-button { position: relative; }
 .is-mobile .okit-copy-button::after { content: ""; position: absolute; top: 50%; left: 50%; width: calc(var(--size-4-10) + var(--size-4-1)); height: calc(var(--size-4-10) + var(--size-4-1)); transform: translate(-50%, -50%); }
 
+/* ── KURO_GAMIFICATION_CONTEXT_CSS (src/vendor/kit-app/kuro-gamification/styles.ts) ── */
 /* ── Companion-Chat: Kontext-Vorschau in den Einstellungen ── */
 .kuro-settings-label {
   font-weight: var(--font-semibold);
@@ -327,8 +324,7 @@ button.okit-hub-more.is-hidden { display: none; }
   margin: 0;
 }
 
-/* ── Companion-Chat: Endpunkt-Zeilen-Editor (obsidian-kit@0.67.1, ENDPOINT_LIST_CSS) ──
-   Laut Kit-Vertrag kopiert, nicht importiert — wortgleich (tests/kit-css.test.ts). Klassen-Präfix `okit-`. */
+/* ── ENDPOINT_LIST_CSS (src/vendor/kit-obsidian/endpoint-list.ts) ── */
 /* Pro-Zeile-Status der Endpunkt-Fallback-Liste: Form trägt die Bedeutung, Farbe sekundär (WCAG 1.4.1). */
 .okit-ep-status { display: inline-flex; align-items: center; margin-right: 8px; vertical-align: middle; color: var(--text-muted); }
 .okit-ep-status svg { width: 14px; height: 14px; }
@@ -441,6 +437,7 @@ button.okit-hub-more.is-hidden { display: none; }
   text-overflow: ellipsis;
 }
 
+/* ── KURO_GAMIFICATION_SOURCES_CSS (src/vendor/kit-app/kuro-gamification/styles.ts) ── */
 /* ── Herkunfts-Panel: welche XP-Quelle zaehlt, und wenn nicht, warum ── */
 .kuro-src-panel { margin-top: var(--size-4-3); }
 .kuro-src-list { display: flex; flex-direction: column; gap: var(--size-4-1); }
@@ -456,8 +453,7 @@ button.okit-hub-more.is-hidden { display: none; }
 .kuro-src-status.is-warning { color: var(--text-warning); }
 .kuro-src-status.is-error { color: var(--text-error); }
 
-/* Abschnitt „Anfrage“ (Sampling-Profile) — REQUEST_SECTION_CSS aus obsidian-kit@0.67.1, wortgleich
-   (tests/kit-css.test.ts). Das Kit injiziert kein CSS selbst; der Consumer übernimmt es (Kit-Vertrag). */
+/* ── REQUEST_SECTION_CSS (src/vendor/kit-obsidian/request-section.ts) ── */
 .okit-request-warning { color: var(--text-warning); margin: var(--size-4-2) 0; }
 .okit-request-note { color: var(--text-muted); font-size: var(--font-ui-small); }
 .okit-request-own { border-color: var(--interactive-accent); }
@@ -469,7 +465,7 @@ button.okit-hub-more.is-hidden { display: none; }
 .okit-request-deviation-action { margin-inline-start: var(--size-4-2); }
 .okit-request-deviation { color: var(--text-muted); font-size: var(--font-ui-small); padding-left: var(--size-4-6); }
 
-/* uebernommen aus src/vendor/kit-obsidian/status-indicator.ts (STATUS_INDICATOR_CSS), obsidian-kit 0.77.0. Laut Kit-Vertrag kopiert, nicht importiert, wortgleich (tests/kit-css.test.ts). */
+/* ── STATUS_INDICATOR_CSS (src/vendor/kit-obsidian/status-indicator.ts) ── */
 .okit-status { display: flex; gap: var(--size-2-2); align-items: center; font-size: var(--font-ui-small); color: var(--text-muted); }
 .okit-status-icon { display: inline-flex; align-items: center; }
 .okit-status-icon svg { width: 14px; height: 14px; }
@@ -480,7 +476,7 @@ button.okit-hub-more.is-hidden { display: none; }
 @keyframes okit-status-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .okit-status.is-checking .okit-status-icon svg { animation: none; } }
 
-/* uebernommen aus src/vendor/kit-obsidian/model-bar.ts (MODEL_BAR_CSS), obsidian-kit 0.77.0. Laut Kit-Vertrag kopiert, nicht importiert, wortgleich (tests/kit-css.test.ts). */
+/* ── MODEL_BAR_CSS (src/vendor/kit-obsidian/model-bar.ts) ── */
 .okit-model-bar { position: relative; width: 100%; min-width: 0; container-type: inline-size; container-name: okit-model-bar; }
 .okit-model-bar-row { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--size-2-2) var(--size-4-1); min-width: 0; }
 .okit-model-bar-label { flex: 0 0 auto; color: var(--text-muted); font-size: var(--font-ui-small); white-space: nowrap; }
@@ -507,7 +503,7 @@ button.okit-hub-more.is-hidden { display: none; }
 @container okit-model-bar (width < 200px) { .okit-model-bar-row { flex-wrap: wrap; } }
 .okit-model-bar-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; white-space: nowrap; }
 
-/* uebernommen aus src/vendor/kit-obsidian/thinking-control.ts (THINKING_CONTROL_CSS), obsidian-kit 0.77.0 — Kuro übergibt kein `thinking`; der Baustein kommt mit der Modellzeile. Laut Kit-Vertrag kopiert, nicht importiert, wortgleich (tests/kit-css.test.ts). */
+/* ── THINKING_CONTROL_CSS (src/vendor/kit-obsidian/thinking-control.ts) ── */
 .okit-thinking-control { display: inline-flex; align-items: center; }
 .okit-thinking-toggle {
   display: inline-flex; align-items: center; gap: var(--size-2-1);
@@ -523,7 +519,7 @@ button.okit-hub-more.is-hidden { display: none; }
 .okit-thinking-icon { display: inline-flex; align-items: center; margin-inline-end: var(--size-2-1); color: var(--icon-color); }
 .okit-thinking-icon svg { width: var(--icon-xs); height: var(--icon-xs); }
 
-/* uebernommen aus src/vendor/kit-obsidian/chat-window.ts (CHAT_WINDOW_CSS), obsidian-kit 0.92.0. Laut Kit-Vertrag kopiert, nicht importiert, wortgleich (tests/kit-css.test.ts). */
+/* ── CHAT_WINDOW_CSS (src/vendor/kit-obsidian/chat-window.ts) ── */
 .okit-chat { display: flex; flex-direction: column; min-height: 0; height: 100%; gap: var(--size-4-2); }
 .okit-chat-header:empty { display: none; }
 .okit-chat-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--size-4-3); }
@@ -617,7 +613,7 @@ button.okit-hub-more.is-hidden { display: none; }
    unsichtbar, im echten Renderer blieb der Verlauf unter dem Leerzustand stehen (Pilot, 2026-10-23). */
 .okit-chat .okit-chat-hidden { display: none; }
 
-/* uebernommen aus src/vendor/kit-obsidian/chat-archive-css.ts (CHAT_ARCHIVE_CSS), obsidian-kit 0.77.0. Laut Kit-Vertrag kopiert, nicht importiert, wortgleich (tests/kit-css.test.ts). */
+/* ── CHAT_ARCHIVE_CSS (src/vendor/kit-obsidian/chat-archive-css.ts) ── */
 .okit-chat-archive-invalid {
   display: flex;
   align-items: center;
@@ -640,7 +636,7 @@ button.okit-hub-more.is-hidden { display: none; }
 /* Auf Mobil sind die Symbole mindestens 44 px hoch und breit (Zielgröße): 4 × 12 = 48 px. Die Stufe --size-4-11 gibt es in Obsidian nicht (Pilot 2026-10-27: Zielgröße blieb bei 30 × 26 px); die Zeile wächst mit. */
 .is-mobile .okit-chat-archive-actions .clickable-icon { min-width: var(--size-4-12); min-height: var(--size-4-12); display: flex; align-items: center; justify-content: center; }
 
-/* SETTING_BODY_HOST_CSS (obsidian-kit, setting-body-host.ts) */
+/* ── SETTING_BODY_HOST_CSS (src/vendor/kit-obsidian/setting-body-host.ts) ── */
 /* Der Wirt steht in der Kartengruppe wie eine Zeile: seitlicher Abstand und Trennlinie wie bei den Nachbarn. flow-root hält die Abstände der Kinder im Wirt. */
 .setting-group .okit-setting-body:not(.setting-item) { display: flow-root; position: relative; padding-inline: var(--setting-items-padding-x); }
 .setting-group .okit-setting-body:not(.setting-item):not(:first-child)::before {

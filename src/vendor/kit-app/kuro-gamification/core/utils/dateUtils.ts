@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/core/utils/dateUtils.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/core/utils/dateUtils.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Date utilities — ISO YYYY-MM-DD parsing, ISO-week, date math.
    No external moment dependency: all operations on native Date.

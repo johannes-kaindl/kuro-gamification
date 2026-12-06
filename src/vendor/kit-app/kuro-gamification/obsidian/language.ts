@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/language.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/language.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { Lang } from '../core/types';
 import { pickLang } from '../../../kit/i18n';
 import { readObsidianLanguage } from '../../../kit-obsidian/plugin-language';

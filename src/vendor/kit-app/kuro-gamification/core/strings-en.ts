@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/core/strings-en.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/core/strings-en.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* English strings — fallback + community-publication ready. */
 
 export const en: Record<string, string> = {
@@ -87,20 +87,22 @@ export const en: Record<string, string> = {
   'cmd.importData': 'Import plugin data (JSON)',
   'cmd.resetData': 'Reset all data…',
 
-  'settings.section.general': '🎮 General',
-  'settings.section.paths': '📁 Paths',
-  'settings.section.xp': '⚡ XP sources',
   'settings.section.habits': '🎯 Habits',
   'settings.section.weekly': '📅 Weekly',
-  'settings.section.streak': '🔥 Streaks',
   'settings.section.loot': '📊 Levels & loot',
   'settings.section.lore': '📜 Lore',
   'settings.section.packs': '📚 Packs',
-  'settings.section.advanced': '🛠 Advanced',
-  'settings.section.about': 'ℹ️ About',
 
-  'set.lang.name': 'Language',
-  'set.lang.desc': 'Display language for the plugin UI.',
+  /* Settings tab — areas (Kit overview): Fachbereiche; Ablage/Darstellung/Verbindung/Erweitert kommen aus dem Kit */
+  'area.xp.name': 'XP sources',
+  'area.xp.desc': 'What earns points',
+  'area.streak.name': 'Streaks',
+  'area.streak.desc': 'Qualifying days, freeze tokens and working days',
+  'area.rewards.name': 'Lore & loot',
+  'area.rewards.desc': 'Fragments, loot and packs',
+  'area.chat.name': 'Kuro chat',
+  'area.chat.desc': 'Conversation with Kuro, context and notes',
+  'set.connection.notSet': 'Not set up',
   'set.reduceAnim.name': 'Reduce animations',
   'set.reduceAnim.desc': 'Adds a CSS class that dampens the CRT flicker animation from the snippet.',
   'set.statusBar.name': 'Status-bar indicator',
@@ -167,8 +169,6 @@ export const en: Record<string, string> = {
 
   'set.sidebarEnabled.name': 'Sidebar view enabled',
   'set.sidebarEnabled.desc': 'Enables the Kuro status sidebar. When disabled, you can still embed the status via a ```kuro-status``` code block.',
-  'set.sidebarOnStartup.name': 'Open sidebar on startup',
-  'set.sidebarOnStartup.desc': 'Open the Kuro status sidebar automatically when Obsidian starts. Off by default — open it anytime via the ribbon icon or the "Open status" command.',
 
   'set.advanced.showWelcome': 'Show welcome / getting started',
   'set.advanced.showWelcomeBtn': 'Show',
@@ -300,7 +300,6 @@ export const en: Record<string, string> = {
   'chat.setup.openSettings': 'Open settings',
 
   /* Chat settings */
-  'settings.section.chat': '💬 Kuro chat',
   'set.enableChat.name': 'Enable chat',
   'set.enableChat.desc': 'Shows a chat tab in the sidebar. Off means no network connection at all.',
   /* Endpunkt-Quelle und Anfrage-Abschnitt zeichnet die Kit-Verbindung (renderSettings) mit ihren Default-Texten; hier nur Plugin-eigene Zeilen */

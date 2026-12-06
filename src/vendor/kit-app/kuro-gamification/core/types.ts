@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — Type Definitions + Defaults
    ========================================================== */
@@ -182,6 +182,7 @@ export interface KuroSettings {
   lootOptionsCount: number;
 
   /* UI */
+  /** Sprache der Plugin-Texte und der Vorgaben (Lore, Loot, Habits): folgt Obsidian, wird beim Laden aus der Oberfläche gelesen und nie gespeichert (D1, Einstellungs-Angleichung Runde 2). */
   language: Lang;
   statusVerbose: boolean;
   reduceAnimations: boolean;
@@ -203,14 +204,14 @@ export interface KuroSettings {
   dailyNumberFields: string;
   chatPersonaOverride: string;
   /** Antworten dürfen `obsidian://`-Links tragen (Kit-Wächter kappt sie sonst). Off-by-default: ein Link kann Obsidian-Aktionen auslösen. */
-  chatAllowObsidianLinks: boolean;
+  allowObsidianLinks: boolean;
   /** Ordner des Verlaufs vergangener Chats (Vault-relativ). Leer = Vorgabe `<Plugin-Name>/Chats`. */
   chatFolder: string;
   /** Wie viele vergangene Chats der Verlauf behält. 0 = aus (Vorgabe dieses Plugins; die 50 des Kits gelten hier nicht). */
   chatKeep: number;
   /** Eingabe des Chat-Fensters (Kit-Zeilen `chat-input-settings`): Position und „Enter sendet“. */
   chatInputPosition: 'bottom' | 'top';
-  chatEnterSends: boolean;
+  enterSends: boolean;
 }
 
 export interface KuroPluginData {
@@ -336,7 +337,7 @@ export const DEFAULT_SETTINGS: KuroSettings = {
   activeLootPackId: null,
   lootOptionsCount: 3,
 
-  language: 'en',   // neutral default; seeded from Obsidian's UI language on first load
+  language: 'en',   // neutral default; beim Laden aus Obsidians Oberflächensprache gesetzt (DataStore.mergeSettings), nie gespeichert
   statusVerbose: false,
   reduceAnimations: false,
   logLevel: 'error',
@@ -348,11 +349,11 @@ export const DEFAULT_SETTINGS: KuroSettings = {
   chatDailyContext: 'tasks',
   dailyNumberFields: '',
   chatPersonaOverride: '',
-  chatAllowObsidianLinks: false,
+  allowObsidianLinks: false,
   chatFolder: '',
   chatKeep: 0,
   chatInputPosition: 'bottom',
-  chatEnterSends: true,
+  enterSends: true,
 };
 
 export const DEFAULT_PLUGIN_DATA: KuroPluginData = {

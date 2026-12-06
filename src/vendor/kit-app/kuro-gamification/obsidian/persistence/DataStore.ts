@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/persistence/DataStore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/persistence/DataStore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    DataStore — load/save with deep-merge against defaults.
    Forward-compatible: missing keys get default values.
@@ -10,6 +10,8 @@ import {
 } from '../../core/types';
 import { migrateToLibrary } from '../../core/utils/packLibrary';
 import { setLang } from '../../core/i18n';
+import { detectLang } from '../language';
+import { adoptRenamedKey } from '../../../../kit/settings';
 import { GOTHIC_LORE, COZY_LORE } from '../../core/data/default-lore';
 import { migrateChatEndpoints } from '../../core/llm/migrateChatEndpoints';
 import { fillMissingRowModels } from '../../../../kit/endpoint_config';
@@ -22,6 +24,9 @@ export class DataStore {
   lastRequestDropped: string[] = [];
   /** Das letzte `merge` hat ein altes globales `chatModel` auf die Zeilen verteilt — der Aufrufer speichert einmal. */
   lastLegacyModelMigrated = false;
+  /** Das letzte `merge` hat gespeicherte Altlasten der Einstellungs-Angleichung (Runde 2) umgeschrieben (`chatEnterSends` → `enterSends`,
+   *  `chatAllowObsidianLinks` → `allowObsidianLinks`, die gespeicherte Sprache verworfen) — der Aufrufer speichert einmal. */
+  lastKeysAdopted = false;
 
   constructor(private readonly plugin: Plugin) {}
 
@@ -31,7 +36,9 @@ export class DataStore {
   }
 
   async save(data: KuroPluginData): Promise<void> {
-    await this.plugin.saveData(data);
+    // `settings.language` gehört der Laufzeit (folgt Obsidian, D1): nie in die data.json schreiben.
+    const { language: _language, ...settings } = data.settings;
+    await this.plugin.saveData({ ...data, settings });
   }
 
   /** Deep-merge user-stored data against defaults so new fields always exist. */
@@ -53,6 +60,15 @@ export class DataStore {
     // Sampling-Profile: `request` säubern und das alte `chatSuppressThinking` einmalig nach
     // `request.thinking.companion` migrieren — aus dem ROHEN Bestand; das Altfeld wird danach
     // nicht mehr durchgereicht (sonst schriebe saveData es als Leiche weiter).
+    // Umbenennungen der Einstellungs-Angleichung (D4): `chatEnterSends` → `enterSends`, `chatAllowObsidianLinks` → `allowObsidianLinks`, jeweils am ROHEN
+    // Bestand und vor dem Mischen; ein schon unter dem neuen Namen gespeicherter Wert gewinnt. Die gespeicherte Sprache (D1) wird verworfen, die
+    // Sprache folgt Obsidian (unten, `language: detectLang()`).
+    const hadLanguage = Object.prototype.hasOwnProperty.call(raw, 'language');
+    const renamed = [
+      adoptRenamedKey(raw, 'chatEnterSends', 'enterSends'),
+      adoptRenamedKey(raw, 'chatAllowObsidianLinks', 'allowObsidianLinks'),
+    ];
+    this.lastKeysAdopted = hadLanguage || renamed.some(Boolean);
     const { request, dropped } = loadRequestSettings(raw, REQUEST_MIGRATIONS);
     this.lastRequestDropped = dropped;
     // `chatModel` (globales Modell, bis 1.9.0) wandert einmal auf jede Zeile ohne eigenes Modell und
@@ -60,13 +76,14 @@ export class DataStore {
     // und die Migration füllte eine bewusst geleerte Zeile bei jedem Start wieder auf.
     // `chatAllowLocalImages` (Schalter „Lokale Bilder anzeigen“, bis 1.17.0) wirkte im Chat nie (Kit-Fenster zeigt Bilder als Text) und ist
     // gestrichen: der gespeicherte Wert wird still verworfen, damit saveData ihn nicht als Leiche weiterschreibt.
-    const { chatSuppressThinking: _legacy, chatModel: legacyModel, chatAllowLocalImages: _images, ...rest } = raw as Partial<KuroSettings> & {
+    const { chatSuppressThinking: _legacy, chatModel: legacyModel, chatAllowLocalImages: _images, language: _storedLanguage, ...rest } = raw as Partial<KuroSettings> & {
       chatSuppressThinking?: unknown; chatModel?: unknown; chatAllowLocalImages?: unknown;
     };
     this.lastLegacyModelMigrated = legacyModel !== undefined;
     return {
       ...DEFAULT_SETTINGS,
       ...rest,
+      language: detectLang(),
       request,
       // chatEndpoint/chatApiKey sind Alt-Felder (vor dem Kit-endpoint_config-Umstieg) — im Typ
       // längst weg, aber in gespeicherten data.json-Dateien noch vorhanden. Ohne diese Migration

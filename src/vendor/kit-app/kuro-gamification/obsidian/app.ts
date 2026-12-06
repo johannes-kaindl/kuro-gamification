@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -40,7 +40,6 @@ import {
 import { todayIso, isIsoDate, isIsoWeek } from '../core/utils/dateUtils';
 import { fmtNum } from '../core/utils/progressBar';
 import { t, setLang } from '../core/i18n';
-import { detectLang } from './language';
 import { defaultHabits } from '../core/data/default-habits';
 import { splitChatMessages } from '../core/llm/chatRequest';
 import { EMPTY_CHAT, type ChatHistory, type ChatModelMessage } from '../../../kit/chat-history';
@@ -58,6 +57,7 @@ import { buildContext } from '../core/llm/kuroContext';
 import { buildMessages, resolvePersona } from '../core/llm/kuroPrompt';
 import { addNote, extractNoteFromMessage, MAX_NOTES } from '../core/llm/kuroNotes';
 import { findEndpointManager, onEndpointManagerChanged } from '../../../kit-obsidian/endpoint-source';
+import { refreshSettingsTab } from '../../../kit-obsidian/settings_walker';
 import { createStatusBarItem, statusBarEnabled, type StatusBarItemHandle } from '../../../kit-obsidian/status-bar-item';
 import { activePersona } from '../core/utils/packLibrary';
 import { errorMessage } from '../../../kit/error-message';
@@ -87,6 +87,7 @@ export class KuroApp {
   private debouncedRefresh!: () => void;
   private taskNotesUnsubscribe: (() => void) | null = null;
   private managerUnsubscribe: (() => void) | null = null;
+  private settingTab: KuroSettingsTab | null = null;
   /** Ein TaskNotes-Ereignis lag an — von refreshStatus konsumiert und zurueckgesetzt. */
   private xpEventPending = false;
   private debouncedSave!: () => void;
@@ -113,7 +114,7 @@ export class KuroApp {
       console.warn('[kuro-gamification] ungültige request-Einstellungen verworfen:', this.dataStore.lastRequestDropped);
     }
 
-    if (this.dataStore.lastLegacyModelMigrated) await this.dataStore.save(this.data);
+    if (this.dataStore.lastLegacyModelMigrated || this.dataStore.lastKeysAdopted) await this.dataStore.save(this.data);
 
     // `clampChatKeep` liegt im Kit-Modul mit `obsidian`-Import und kann deshalb nicht in den DataStore. Ein Wert, der keine Zahl ist, wird die
     // Vorgabe dieses Plugins (0, Verlauf aus), nicht die des Kits (50): ein kaputter Eintrag schaltet den Verlauf nie ein.
@@ -136,7 +137,7 @@ export class KuroApp {
       pluginId: this.manifest.id,
       settings: () => this.data.settings,
       // Jede Änderung an Endpunkten, Wahl, Modell oder Anfrage kommt hier vorbei: die Modellzeile des Chat-Fensters zieht nach.
-      persist: async () => { await this.persist(); this.syncChat({ models: true }); },
+      persist: async () => { await this.persist(); this.syncChat({ models: true }); this.refreshSettingsOverview(); },
     }));
 
     // Must precede regenFreezeTokensIfNeeded(): on a fresh vault the regen
@@ -168,7 +169,8 @@ export class KuroApp {
     registerCommands(this);
     // Die Befehle am Obsidian-CLI (`kuro-gamification:status` und die Aktionen aus `commands/cli.ts`); auf einer App ohne die API passiert nichts.
     registerCliActions(this.host, kuroCliActions(this), { state: () => cliState(this.data, this.hasChatEndpointSource()) });
-    this.host.addSettingTab(new KuroSettingsTab(this.app, this));
+    this.settingTab = new KuroSettingsTab(this.app, this);
+    this.host.addSettingTab(this.settingTab);
 
     this.app.workspace.onLayoutReady(() => {
       // Auf dem Handy öffnet der Start keinen Tab im Hauptbereich (aufdringlich, Entscheidung Master Welle 30); Ribbon, Befehl und Statusleiste öffnen ihn ausdrücklich.
@@ -179,6 +181,7 @@ export class KuroApp {
       this.managerUnsubscribe = onEndpointManagerChanged(this.app, () => {
         this.llm.invalidate();
         this.syncChat({ models: true });
+        this.refreshSettingsOverview();
       });
       if (!this.data.onboardingShown) new WelcomeModal(this.app, this).open();
     });
@@ -189,15 +192,13 @@ export class KuroApp {
 
   /**
    * First-run only: adapt defaults to the host vault so a new user
-   * doesn't inherit the author's setup. Adopts the Obsidian UI
-   * language, and the folder/format from the core "Daily notes"
-   * plugin (only while no daily folder is configured yet). Never
+   * doesn't inherit the author's setup. Adopts the folder/format from
+   * the core "Daily notes" plugin (only while no daily folder is configured yet). Never
    * touches settings an existing install already has.
    */
   private async seedFreshInstallDefaults(): Promise<void> {
     if (this.data.onboardingShown) return; // existing installs keep their settings
     const s = this.data.settings;
-    s.language = detectLang();
     if (s.habits.length === 0) s.habits = defaultHabits(s.language);
     if (s.dailyFolder === '') {
       const core = readDailyNotesConfig(this.app);
@@ -235,6 +236,11 @@ export class KuroApp {
   }
 
   /* ── Status compute ───────────────────────────────────── */
+  /** Die Einstellungsseite zieht nach, wenn Endpunkte hinzukommen oder wegfallen (Warnzeichen „Verbindung“): Änderungen aus der Endpunkt-Liste laufen über Render-Hatches, die der Kit-Wrapper nicht sieht; Zurücksetzen und Import ersetzen `data` als Ganzes, die Zeilen der Seite (Gewohnheiten, Pakete) halten sonst die alte Einstellungs-Referenz und schrieben ins Leere. */
+  refreshSettingsOverview(): void {
+    if (this.settingTab) refreshSettingsTab(this.settingTab);
+  }
+
   async refreshStatus(force: boolean): Promise<void> {
     try {
       const today = new Date();

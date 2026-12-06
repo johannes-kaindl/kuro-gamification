@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/views/KuroSidebarView.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/views/KuroSidebarView.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSidebarView — ItemView mit Toolbar, Loot-Knopf und
    Status-Snapshot; optional mit Chat-Tab. Sitzt am Desktop in der
@@ -139,11 +139,11 @@ export class KuroSidebarView extends ItemView {
           handleCommand: (text) => plugin.handleChatCommand(text),
           contextInfo: () => buildDailyExtract(plugin.lastDailyText, plugin.data.settings),
           hasEndpoint: () => plugin.hasChatEndpointSource(),
-          linkOptions: () => ({ allowObsidianLinks: plugin.data.settings.chatAllowObsidianLinks }),
+          linkOptions: () => ({ allowObsidianLinks: plugin.data.settings.allowObsidianLinks }),
           openSettings: () => plugin.openOwnSettings(),
           thinking: plugin.chatThinking(),
           inputPosition: () => plugin.data.settings.chatInputPosition,
-          enterSends: () => plugin.data.settings.chatEnterSends,
+          enterSends: () => plugin.data.settings.enterSends,
           // Die View ist die Component, an der die gerenderten Blöcke hängen: schließt sie, räumt
           // Obsidian deren Listener und eingebettete Kinder mit ab. Neutralisiert wird im Kit-Fenster.
           renderMarkdown: (el2, md) => MarkdownRenderer.render(this.app, md, el2, '', this),

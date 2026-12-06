@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/core/utils/checkboxes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/core/utils/checkboxes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Checkbox counting — pure markdown, callout-aware.
    Counts both top-level "- [ ]" and callout-nested "> - [ ]".

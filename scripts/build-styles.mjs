@@ -21,6 +21,7 @@ const SOURCES = [
   [APP, "KURO_GAMIFICATION_SOURCES_CSS"],
   [`${KIT}/request-section.ts`, "REQUEST_SECTION_CSS"],
   [`${KIT}/status-indicator.ts`, "STATUS_INDICATOR_CSS"],
+  [`${KIT}/settings-overview.ts`, "SETTINGS_OVERVIEW_CSS"],
   [`${KIT}/model-bar.ts`, "MODEL_BAR_CSS"],
   [`${KIT}/thinking-control.ts`, "THINKING_CONTROL_CSS"],
   [`${KIT}/chat-window.ts`, "CHAT_WINDOW_CSS"],

@@ -1,10 +1,15 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSettingsTab — Settings UI organized by section.
    Every escalating feature is individually toggleable.
 
    Declarative-only (minAppVersion 1.13.0): getSettingDefinitions() is the
-   single source of truth — one array of groups that Obsidian renders itself.
+   single source of truth — the Kit overview (`settingsOverviewDefinitions`)
+   builds the whole page from the named areas of `areas()` and Obsidian renders it.
+   Einstellungs-Angleichung Runde 2: 77 Zeilen, also eine Unterseite je Bereich
+   (Fachbereiche XP-Quellen, Streaks, Lore & Loot, Kuro-Chat, dann fest Ablage,
+   Darstellung, Verbindung, Erweitert). Die Sprachzeile ist weg (D1), die Zeile
+   „Seitenleiste beim Start öffnen“ kommt aus dem Kit (D2).
    The imperative display() fallback was dropped with the floor bump; with it
    went the collapsible/collapsed-by-default sections, because the declarative
    group type has no equivalent (it knows heading, cls, search, visible — not
@@ -17,11 +22,15 @@ import {
   type App, PluginSettingTab, Setting, Notice, setIcon,
   type SettingDefinitionItem, type SettingDefinitionGroup,
 } from 'obsidian';
+import {
+  installSettingsOverviewRefresh, settingsOverviewDefinitions, type SettingsArea,
+} from '../../../../kit-obsidian/settings-overview';
+import { openSidebarOnStartupSettingDefinition } from '../../../../kit-obsidian/sidebar-view';
 import type { KuroApp } from '../app';
 import { DEFAULT_SETTINGS } from '../../core/types';
 import { clampInt } from '../../../../kit/num';
 import { copyToClipboard } from '../../../../kit-obsidian/clipboard';
-import { githubHelpUrls, helpSettingDefinition } from '../../../../kit-obsidian/help-setting';
+import { githubHelpUrls } from '../../../../kit-obsidian/help-setting';
 import { linkSettingDefinitions } from '../../../../kit-obsidian/link-settings';
 import { chatInputSettingDefinitions } from '../../../../kit-obsidian/chat-input-settings';
 import { chatArchiveSettingDefinitions } from '../../../../kit-obsidian/chat-archive-settings';
@@ -52,15 +61,16 @@ type KuroGroup = SettingDefinitionGroup;
 export class KuroSettingsTab extends PluginSettingTab {
   constructor(app: App, private readonly kuro: KuroApp) {
     super(app, kuro.host);
+    // Kurzwert und Warnzeichen der Unterseiten ziehen nach, wenn ein gespeicherter Wert sie ändert (Verbindung: nach dem Verbindungstest ruft der Aufrufer selbst).
+    installSettingsOverviewRefresh(this, () => this.areas());
   }
 
   /* ── Declarative settings API (Obsidian ≥ 1.13) ────────── */
 
   getSettingDefinitions(): SettingDefinitionItem[] {
-    const lang = this.kuro.data.settings.language;
-    return [
-      // UI-STANDARD §8 „Hilfe-Zeile“: erstes Element, vor jeder Gruppe.
-      helpSettingDefinition({
+    return settingsOverviewDefinitions({
+      // UI-STANDARD §8 „Hilfe-Zeile“: erstes Element, vor jedem Bereich (die Übersicht setzt sie vor die Unterseiten).
+      help: {
         ...githubHelpUrls('kuro-gamification'),
         texts: {
           name: t('help.name'),
@@ -68,9 +78,10 @@ export class KuroSettingsTab extends PluginSettingTab {
           openDocs: t('help.openDocs'),
           reportIssue: t('help.reportIssue'),
         },
-      }),
-      ...this._groups(lang),
-    ];
+      },
+      areas: this.areas(),
+      lang: this.kuro.data.settings.language,
+    });
   }
 
   getControlValue(key: string): unknown {
@@ -81,11 +92,6 @@ export class KuroSettingsTab extends PluginSettingTab {
   async setControlValue(key: string, value: unknown): Promise<void> {
     const s = this.kuro.data.settings;
     switch (key) {
-      case 'language':
-        s.language = value as Lang;
-        await this._save();
-        this._refreshUi();
-        return;
       case 'reduceAnimations': s.reduceAnimations = Boolean(value); break;
       case 'enableStatusBar':
         s.enableStatusBar = Boolean(value);
@@ -101,7 +107,7 @@ export class KuroSettingsTab extends PluginSettingTab {
         return;
       case 'openSidebarOnStartup': s.openSidebarOnStartup = Boolean(value); break;
       case 'chatInputPosition': s.chatInputPosition = value === 'top' ? 'top' : 'bottom'; break;
-      case 'chatEnterSends': s.chatEnterSends = Boolean(value); break;
+      case 'enterSends': s.enterSends = Boolean(value); break;
       case 'enableChat':
         s.enableChat = Boolean(value);
         await this._save();
@@ -196,37 +202,47 @@ export class KuroSettingsTab extends PluginSettingTab {
     await this.kuro.refreshStatus(true);
   }
 
-  /* ── Group definitions — one per section, the single source of
-     truth Obsidian renders the settings tab from. */
-  private _groups(lang: Lang): KuroGroup[] {
+  /* ── Bereiche — die Übersicht (Kit `settings-overview`) baut daraus die Seite: ab 20 Zeilen je Bereich eine Unterseite. Fachbereiche zuerst
+     (eigene Namen), dann fest Ablage · Darstellung · Verbindung · Erweitert (Namen aus dem Kit). */
+  private areas(): SettingsArea[] {
+    const lang = this.kuro.data.settings.language;
     return [
-      this._generalGroup(),
-      this._pathsGroup(),
-      this._xpGroup(),
-      this._taskNotesGroup(),
-      this._weeklyGroup(),
-      this._streakGroup(),
-      this._loreGroup(),
-      this._lootGroup(),
-      this._habitsGroup(),
-      this._packsGroup(),
-      this._chatGroup(lang),
-      this._chatArchiveGroup(lang),
-      this._notesGroup(),
-      this._advancedGroup(),
-      this._aboutGroup(),
+      {
+        kind: 'fach', name: t('area.xp.name'), desc: t('area.xp.desc'),
+        items: [this._xpGroup(), this._taskNotesGroup(), this._weeklyGroup(), this._habitsGroup()],
+      },
+      { kind: 'fach', name: t('area.streak.name'), desc: t('area.streak.desc'), items: [this._streakGroup()] },
+      {
+        kind: 'fach', name: t('area.rewards.name'), desc: t('area.rewards.desc'),
+        items: [this._loreGroup(), this._lootGroup(), this._packsGroup()],
+      },
+      {
+        kind: 'fach', name: t('area.chat.name'), desc: t('area.chat.desc'),
+        items: [this._chatGroup(lang), this._notesGroup()],
+      },
+      { kind: 'storage', items: [this._pathsGroup(), this._chatArchiveGroup(lang)] },
+      { kind: 'appearance', items: [this._appearanceGroup()] },
+      {
+        kind: 'connection', items: [this._connectionGroup(lang)],
+        // „Nicht eingerichtet“ nur, wenn der Chat an ist und es keine Quelle für Endpunkte gibt (Manager oder eine lokale Zeile).
+        status: () => (this._connectionMissing() ? 'warning' : null),
+        displayValue: () => (this._connectionMissing() ? t('set.connection.notSet') : ''),
+      },
+      { kind: 'advanced', items: [this._advancedGroup()] },
     ];
+  }
+
+  private _connectionMissing(): boolean {
+    return this.kuro.data.settings.enableChat && !this.kuro.hasChatEndpointSource();
   }
 
   private _heading(key: string): string { return t(`settings.section.${key}`); }
 
-  /* ── §1 General ───────────────────────────────────────── */
-  private _generalGroup(): KuroGroup {
+  /* ── Darstellung: Animation, Statusleiste, Hinweise, Seitenleiste (ohne Überschrift, der Bereich heißt so) ── */
+  private _appearanceGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('general'),
+      type: 'group',
       items: [
-        { name: t('set.lang.name'), desc: t('set.lang.desc'),
-          control: { type: 'dropdown', key: 'language', options: { de: 'Deutsch', en: 'English' } } },
         { name: t('set.reduceAnim.name'), desc: t('set.reduceAnim.desc'),
           control: { type: 'toggle', key: 'reduceAnimations' } },
         { name: t('set.statusBar.name'), desc: t('set.statusBar.desc'),
@@ -237,8 +253,8 @@ export class KuroSettingsTab extends PluginSettingTab {
           control: { type: 'toggle', key: 'statusVerbose' } },
         { name: t('set.sidebarEnabled.name'), desc: t('set.sidebarEnabled.desc'),
           control: { type: 'toggle', key: 'enableSidebar' } },
-        { name: t('set.sidebarOnStartup.name'), desc: t('set.sidebarOnStartup.desc'),
-          control: { type: 'toggle', key: 'openSidebarOnStartup' } },
+        // D2: die eine Zeile aus dem Kit, Schlüssel `openSidebarOnStartup` wie bisher.
+        openSidebarOnStartupSettingDefinition({ lang: this.kuro.data.settings.language }),
       ],
     };
   }
@@ -246,7 +262,7 @@ export class KuroSettingsTab extends PluginSettingTab {
   /* ── §2 Paths ─────────────────────────────────────────── */
   private _pathsGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('paths'),
+      type: 'group',
       items: [
         { name: t('set.dailyFolder.name'), desc: t('set.dailyFolder.desc'),
           control: { type: 'folder', key: 'dailyFolder' } },
@@ -263,7 +279,7 @@ export class KuroSettingsTab extends PluginSettingTab {
   /* ── §3 XP sources ────────────────────────────────────── */
   private _xpGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('xp'),
+      type: 'group',
       items: [
         { name: t('set.xpFromCheckboxes.name'), desc: t('set.xpFromCheckboxes.desc'),
           control: { type: 'toggle', key: 'enableXpFromCheckboxes' } },
@@ -400,7 +416,7 @@ export class KuroSettingsTab extends PluginSettingTab {
   /* ── §5 Streak ────────────────────────────────────────── */
   private _streakGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('streak'),
+      type: 'group',
       items: [
         { name: t('set.streakEnabled.name'), control: { type: 'toggle', key: 'enableStreaks' } },
         { name: t('set.streakThreshold.name'), desc: t('set.streakThreshold.desc'),
@@ -605,8 +621,11 @@ export class KuroSettingsTab extends PluginSettingTab {
   /* ── §9 Advanced ──────────────────────────────────────── */
   private _advancedGroup(): KuroGroup {
     return {
-      type: 'group', heading: this._heading('advanced'),
+      type: 'group',
       items: [
+        { name: t('set.about.version', { v: this.kuro.manifest.version }),
+          render: (setting) => { setting.addButton((b) => b.setButtonText(t('set.about.docs'))
+            .onClick(() => new HelpModal(this.app, this.kuro).open())); } },
         { name: t('set.advanced.showWelcome'),
           render: (setting) => { setting.addButton((b) => b.setButtonText(t('set.advanced.showWelcomeBtn'))
             .onClick(() => new WelcomeModal(this.app, this.kuro).open())); } },
@@ -628,32 +647,13 @@ export class KuroSettingsTab extends PluginSettingTab {
     };
   }
 
-  /* ── §10 About ────────────────────────────────────────── */
-  private _aboutGroup(): KuroGroup {
-    const v = this.kuro.manifest.version;
-    return {
-      type: 'group', heading: this._heading('about'),
-      items: [
-        { name: t('set.about.version', { v }),
-          render: (setting) => { setting.addButton((b) => b.setButtonText(t('set.about.docs'))
-            .onClick(() => new HelpModal(this.app, this.kuro).open())); } },
-      ],
-    };
-  }
-
   /* ── §12 Companion-Chat ───────────────────────────────── */
   private _chatGroup(lang: Lang): KuroGroup {
     return {
-      type: 'group', heading: this._heading('chat'),
+      type: 'group',
       items: [
         { name: t('set.enableChat.name'), desc: t('set.enableChat.desc'),
           control: { type: 'toggle', key: 'enableChat' } },
-        // Quelle, Liste und Abschnitt „Anfrage“ (Denkstufe, Temperatur & Co.) zeichnet die Verbindung in
-        // einem Zug — der Tab ist rein deklarativ, deshalb hängt das Ganze als `render`-Zeile in der Gruppe.
-        // `aliases`: ohne lesbaren Wert wäre der Abschnitt in der Suche unauffindbar.
-        { name: t('set.chatEndpoints.name'),
-          aliases: ['endpoint', 'request', 'temperature', 'thinking', 'sampling'],
-          render: (setting) => this.kuro.llm.renderSettings(this._hostFor(setting).createDiv(), { lang }) },
         { name: t('set.chatDailyContext.name'), desc: t('set.chatDailyContext.desc'),
           control: { type: 'dropdown', key: 'chatDailyContext', options: {
             none: t('set.chatDailyContext.none'),
@@ -667,20 +667,34 @@ export class KuroSettingsTab extends PluginSettingTab {
         { name: t('set.chatPersona.name'), desc: t('set.chatPersona.desc'),
           control: { type: 'text', key: 'chatPersonaOverride' } },
         // Die zwei Eingabe-Zeilen aus dem Kit (E2). „Enter sendet“ wirkt sofort, die Position beim nächsten Öffnen (so sagt es die Zeile).
-        ...chatInputSettingDefinitions({ keys: { inputPosition: 'chatInputPosition', enterSends: 'chatEnterSends' }, strings: { lang } }),
+        ...chatInputSettingDefinitions({ keys: { inputPosition: 'chatInputPosition', enterSends: 'enterSends' }, strings: { lang } }),
         // UI-STANDARD §8 „Links und Bilder in Antworten“: der Schalter für `obsidian://`-Links aus dem Kit, aus; das Chat-Fenster liest ihn je Antwort
         // (Getter). Der zweite Kit-Schalter („Lokale Bilder anzeigen“) fehlt mit Absicht: im Kit-Chat-Fenster waren Bilder aus dem Vault schon vorher
         // Text (Kit-MIGRATION 0.70.0), er wirkte nie (gemessen Welle 28) und ist gestrichen.
         ...linkSettingDefinitions({
-          allowObsidianLinks: this.kuro.data.settings.chatAllowObsidianLinks,
+          allowObsidianLinks: this.kuro.data.settings.allowObsidianLinks,
           allowLocalImages: false,
           strings: { lang },
           onChange: async (key, value) => {
             if (key !== 'allowObsidianLinks') return;
-            this.kuro.data.settings.chatAllowObsidianLinks = value;
+            this.kuro.data.settings.allowObsidianLinks = value;
             await this._save();
           },
         }).slice(0, 1),
+      ],
+    };
+  }
+
+  /* ── Verbindung: Quelle, Liste und Abschnitt „Anfrage“ (Denkstufe, Temperatur & Co.) zeichnet die Verbindung in
+     einem Zug — der Tab ist rein deklarativ, deshalb hängt das Ganze als `render`-Zeile in der Gruppe.
+     `aliases`: ohne lesbaren Wert wäre der Abschnitt in der Suche unauffindbar. ─────────────────── */
+  private _connectionGroup(lang: Lang): KuroGroup {
+    return {
+      type: 'group',
+      items: [
+        { name: t('set.chatEndpoints.name'),
+          aliases: ['endpoint', 'request', 'temperature', 'thinking', 'sampling'],
+          render: (setting) => this.kuro.llm.renderSettings(this._hostFor(setting).createDiv(), { lang }) },
       ],
     };
   }

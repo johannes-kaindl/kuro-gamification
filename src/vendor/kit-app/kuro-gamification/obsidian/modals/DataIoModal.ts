@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/modals/DataIoModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/modals/DataIoModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    DataIoModal — export/import plugin data via clipboard JSON.
    No filesystem access required.
@@ -65,6 +65,7 @@ export class ImportDataModal extends Modal {
         const parsed = JSON.parse(ta.value) as Partial<KuroPluginData>;
         this.plugin.data = this.plugin.dataStore.merge(parsed);
         await this.plugin.persist();
+        this.plugin.refreshSettingsOverview();
         await this.plugin.refreshStatus(true);
         if (this.plugin.data.settings.enableNotices) {
           new Notice(t('modal.import.success'));

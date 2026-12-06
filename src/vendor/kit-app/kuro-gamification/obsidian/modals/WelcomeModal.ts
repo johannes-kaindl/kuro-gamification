@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/modals/WelcomeModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/modals/WelcomeModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    WelcomeModal — one-time first-run onboarding. Informational
    only; never enables any escalating feature (off-by-default).

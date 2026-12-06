@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/utils/taskNotesPomodoro.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/utils/taskNotesPomodoro.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Adapter for the TaskNotes community plugin's pomodoro config.
    Detects when Kuro's pomodoroFrontmatterKey silently mismatches

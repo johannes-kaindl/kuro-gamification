@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- The settings page is now an overview with sections (XP sources, Streaks, Lore & loot, Kuro chat, Storage, Appearance, Connection, Advanced) and a help line on top. The language setting is gone (the plugin follows Obsidian's language), there is a new row “Open sidebar on startup”, and the chat options for Enter-to-send and Obsidian links are carried over when the plugin loads. Resetting or importing settings now redraws the settings page.
+
 ## [1.24.0] — 2026-12-05
 
 ### Added

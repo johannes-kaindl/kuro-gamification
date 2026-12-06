@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.131.0, src/apps/kuro-gamification/obsidian/modals/ResetDataModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/modals/ResetDataModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    ResetDataModal — destructive operation, double-confirm.
    ========================================================== */
@@ -6,6 +6,7 @@ import { Modal, type App, Notice } from 'obsidian';
 import type { KuroApp } from '../app';
 import { DEFAULT_PLUGIN_DATA } from '../../core/types';
 import { t } from '../../core/i18n';
+import { detectLang } from '../language';
 
 export class ResetDataModal extends Modal {
   private firstConfirmed = false;
@@ -43,8 +44,10 @@ export class ResetDataModal extends Modal {
       okBtn.addEventListener('click', () => { void (async () => {
         // eigene Kopie von DEFAULT_PLUGIN_DATA, damit keine geteilten Arrays mutiert werden
         const fresh = structuredClone(DEFAULT_PLUGIN_DATA);
+        fresh.settings.language = detectLang(); // D1: die Sprache folgt Obsidian, auch nach dem Zurücksetzen
         this.plugin.data = fresh;
         await this.plugin.persist();
+        this.plugin.refreshSettingsOverview();
         await this.plugin.refreshStatus(true);
         if (this.plugin.data.settings.enableNotices) {
           new Notice(t('modal.reset.success'));

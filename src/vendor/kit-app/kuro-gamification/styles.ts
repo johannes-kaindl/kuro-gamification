@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* Die eigenen Regeln der App. Das Kit injiziert kein CSS: die Hülle baut ihre „styles.css“ aus diesen vier Konstanten und denen der Kit-Bausteine, in dieser
  * Reihenfolge: KURO_GAMIFICATION_CSS, COLLAPSIBLE, HUB, KURO_GAMIFICATION_HUB_CSS, STREAM_AREA, COPY_BUTTON, KURO_GAMIFICATION_CONTEXT_CSS, ENDPOINT_LIST,
  * KURO_GAMIFICATION_SOURCES_CSS, dann die übrigen Bausteine. Die Plätze sind die der früheren „styles.css“ des Plugins: bei gleicher Spezifität entscheidet die
@@ -17,6 +17,8 @@ export const KURO_GAMIFICATION_CSS = `
 /* Die Ansicht baut seit Welle 30 in „contentEl“ (dem „.view-content“, Voraussetzung für den Kit-Host-Abstand am Handy). Obsidians eigener Innenabstand dort (12px, unten 32px am Desktop) war nie Teil
    des Kuro-Layouts, die Wurzel trägt ihren eigenen. Höhere Spezifität als „.workspace-leaf-content .view-content“; den unteren Abstand am Handy setzt die Kit-Regel „okit-chat-host“ weiter selbst (mehr Klassen). */
 .workspace-leaf-content[data-type='kuro-status-view'] > .view-content { padding: 0; }
+/* Am Desktop liegt Obsidians Statusleiste unten rechts über der Seitenleiste; ihr Platz ist der untere Innenabstand, den die Regel darüber sonst mitnimmt (er verdeckte die untere Hälfte des Senden-Knopfs). */
+body:not(.is-mobile) .workspace-leaf-content[data-type='kuro-status-view'] > .view-content { padding-bottom: var(--size-4-8); }
 .kuro-view-root { padding: 6px 4px; display: flex; flex-direction: column; gap: 8px; height: 100%; box-sizing: border-box; overflow: hidden; }
 /* min-height:0 is the load-bearing part: a flex item's default min-height is
    „auto“ (= its content's natural height), which silently defeats flex:1 +
@@ -113,7 +115,7 @@ export const KURO_GAMIFICATION_CSS = `
 .kuro-habit-row input { min-width: 80px; }
 
 /* ── Packs section ─────────────────────────────────────── */
-.kuro-packs-desc   { color: var(--text-muted); margin: 0 0 var(--size-4-2); }
+.kuro-packs-desc   { color: var(--text-muted); font-size: var(--font-ui-smaller); margin: 0 0 var(--size-4-2); }
 .kuro-packs-active { font-size: var(--font-ui-small); color: var(--text-muted); margin: 0 0 var(--size-4-2); }
 .kuro-packs-empty  { color: var(--text-muted); font-style: italic; }
 

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/llm/kuroConnection.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/obsidian/llm/kuroConnection.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuros LLM-Anbindung als Optionen für `createLlmConnection` (obsidian-kit 0.51.2): was DIESES
    Plugin der Verbindung sagt — Modus companion, Budget, Settings-Namen, Fehlerart am Limit.

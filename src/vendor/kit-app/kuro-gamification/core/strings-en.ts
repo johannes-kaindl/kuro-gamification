@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/core/strings-en.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/core/strings-en.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* English strings — fallback + community-publication ready. */
 
 export const en: Record<string, string> = {
@@ -55,6 +55,7 @@ export const en: Record<string, string> = {
   'modal.adjust.amount': 'XP delta (can be negative):',
   'modal.adjust.reason': 'Reason:',
   'modal.adjust.apply': 'Apply',
+  'modal.adjust.noReason': '(not specified)',
   'modal.adjust.success': 'XP adjustment saved: {amount} XP',
 
   'modal.reset.title': 'Reset all data?',
@@ -70,6 +71,8 @@ export const en: Record<string, string> = {
   'modal.import.title': 'Import plugin data',
   'modal.import.paste': 'Paste JSON here:',
   'modal.import.apply': 'Import',
+  'modal.import.confirm': 'Replace everything with the pasted data? Your current settings, endpoints, redeemed drops ({drops}), manual XP adjustments ({adj}) and unlocked lore ({lore}) are overwritten. This cannot be undone.',
+  'modal.import.confirmApply': 'Replace data',
   'modal.import.success': 'Data imported.',
   'modal.import.error': 'Import failed: {err}',
 

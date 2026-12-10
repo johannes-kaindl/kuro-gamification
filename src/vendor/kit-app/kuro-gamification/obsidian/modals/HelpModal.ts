@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/modals/HelpModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/obsidian/modals/HelpModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    HelpModal — bundled in-plugin getting-started. Self-contained
    (no vault files, no network) so it works in any vault. Opened

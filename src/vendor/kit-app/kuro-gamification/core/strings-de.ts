@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* German strings — default for v1.0 (DE-first audience). */
 
 export const de: Record<string, string> = {
@@ -61,6 +61,7 @@ export const de: Record<string, string> = {
   'modal.adjust.amount': 'XP-Differenz (kann negativ sein):',
   'modal.adjust.reason': 'Begründung:',
   'modal.adjust.apply': 'Anwenden',
+  'modal.adjust.noReason': '(keine Angabe)',
   'modal.adjust.success': 'XP-Anpassung gespeichert: {amount} XP',
 
   'modal.reset.title': 'Alle Daten zurücksetzen?',
@@ -76,6 +77,8 @@ export const de: Record<string, string> = {
   'modal.import.title': 'Plugin-Daten importieren',
   'modal.import.paste': 'JSON hier einfügen:',
   'modal.import.apply': 'Importieren',
+  'modal.import.confirm': 'Alles durch die eingefügten Daten ersetzen? Deine Einstellungen, Endpunkte, eingelösten Drops ({drops}), manuellen XP-Anpassungen ({adj}) und freigeschalteten Lore-Fragmente ({lore}) werden überschrieben. Das lässt sich nicht rückgängig machen.',
+  'modal.import.confirmApply': 'Daten ersetzen',
   'modal.import.success': 'Daten importiert.',
   'modal.import.error': 'Import fehlgeschlagen: {err}',
 

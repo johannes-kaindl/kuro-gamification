@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSettingsTab — Settings UI organized by section.
    Every escalating feature is individually toggleable.
@@ -32,6 +32,7 @@ import { clampInt } from '../../../../kit/num';
 import { copyToClipboard } from '../../../../kit-obsidian/clipboard';
 import { githubHelpUrls } from '../../../../kit-obsidian/help-setting';
 import { linkSettingDefinitions } from '../../../../kit-obsidian/link-settings';
+import { settingBodyHost } from '../../../../kit-obsidian/setting-body-host';
 import { chatInputSettingDefinitions } from '../../../../kit-obsidian/chat-input-settings';
 import { chatArchiveSettingDefinitions } from '../../../../kit-obsidian/chat-archive-settings';
 import { resolveChatArchiveStrings } from '../../../../kit/chat-archive-strings';
@@ -202,6 +203,12 @@ export class KuroSettingsTab extends PluginSettingTab {
     await this.kuro.refreshStatus(true);
   }
 
+  /** Für Textfelder mit Wirkung auf den Snapshot: sofort speichern, erst nach der Tipp-Pause neu rechnen. */
+  private async _saveTyped(): Promise<void> {
+    await this.kuro.persist();
+    this.kuro.refreshStatusSoon();
+  }
+
   /* ── Bereiche — die Übersicht (Kit `settings-overview`) baut daraus die Seite: ab 20 Zeilen je Bereich eine Unterseite. Fachbereiche zuerst
      (eigene Namen), dann fest Ablage · Darstellung · Verbindung · Erweitert (Namen aus dem Kit). */
   private areas(): SettingsArea[] {
@@ -289,7 +296,7 @@ export class KuroSettingsTab extends PluginSettingTab {
         { name: t('set.bonus90.name'), control: { type: 'number', key: 'bonusFor90pct', min: 0, max: 999 } },
         { name: t('set.pomoKey.name'), desc: t('set.pomoKey.desc'),
           control: { type: 'text', key: 'pomodoroFrontmatterKey' } },
-        { name: '', render: (setting) => this._renderPomodoroFieldHint(this._hostFor(setting)) },
+        { name: '', render: (setting) => this._renderPomodoroFieldHint(settingBodyHost(setting)) },
         { name: t('set.pomoThreshold.name'), control: { type: 'number', key: 'pomodoroThreshold', min: 1, max: 99 } },
         { name: t('set.pomoBonus.name'), control: { type: 'number', key: 'pomodoroBonus', min: 0, max: 999 } },
       ],
@@ -330,7 +337,7 @@ export class KuroSettingsTab extends PluginSettingTab {
           control: { type: 'text', key: 'taskStatusField' } },
         { name: t('set.tn.doneValues.name'), desc: t('set.tn.doneValues.desc'),
           control: { type: 'text', key: 'taskDoneValues' } },
-        { name: '', render: (setting) => this._renderTaskRuleSuggestion(this._hostFor(setting)) },
+        { name: '', render: (setting) => this._renderTaskRuleSuggestion(settingBodyHost(setting)) },
         { name: t('set.tn.task.name'), desc: t('set.tn.task.desc'),
           control: { type: 'number', key: 'xpPerCompletedTask', min: 0, max: 999 } },
         { name: t('set.tn.work.name'), desc: t('set.tn.work.desc'),
@@ -339,7 +346,7 @@ export class KuroSettingsTab extends PluginSettingTab {
           control: { type: 'number', key: 'xpPerBreakSession', min: 0, max: 999 } },
         { name: t('set.tn.notify.name'), desc: t('set.tn.notify.desc'),
           control: { type: 'toggle', key: 'notifyXpGain' } },
-        { name: '', render: (setting) => this._renderSourcePanel(this._hostFor(setting)) },
+        { name: '', render: (setting) => this._renderSourcePanel(settingBodyHost(setting)) },
       ],
     };
   }
@@ -467,7 +474,7 @@ export class KuroSettingsTab extends PluginSettingTab {
         { name: t('set.xpFromHabits.name'), desc: t('set.xpFromHabits.desc'),
           control: { type: 'toggle', key: 'enableXpFromHabits' } },
         { name: t('settings.section.habits'),
-          render: (setting) => this._renderHabitList(this._hostFor(setting)) },
+          render: (setting) => this._renderHabitList(settingBodyHost(setting)) },
       ],
     };
   }
@@ -478,9 +485,9 @@ export class KuroSettingsTab extends PluginSettingTab {
       const setting = new Setting(containerEl);
       setting.controlEl.addClass('kuro-habit-row');
       setting
-        .addText((tx) => tx.setPlaceholder(t('habit.key')).setValue(habit.key).onChange(async (v) => { habit.key = v.trim(); await this._save(); }))
-        .addText((tx) => tx.setPlaceholder(t('habit.label')).setValue(habit.label).onChange(async (v) => { habit.label = v; await this._save(); }))
-        .addText((tx) => tx.setPlaceholder(t('habit.xp')).setValue(String(habit.xp)).onChange(async (v) => { habit.xp = clampInt(v, 0, 999, 0); await this._save(); }))
+        .addText((tx) => tx.setPlaceholder(t('habit.key')).setValue(habit.key).onChange(async (v) => { habit.key = v.trim(); await this._saveTyped(); }))
+        .addText((tx) => tx.setPlaceholder(t('habit.label')).setValue(habit.label).onChange(async (v) => { habit.label = v; await this._saveTyped(); }))
+        .addText((tx) => tx.setPlaceholder(t('habit.xp')).setValue(String(habit.xp)).onChange(async (v) => { habit.xp = clampInt(v, 0, 999, 0); await this._saveTyped(); }))
         .addExtraButton((b) => b.setIcon('trash').setTooltip(t('habit.delete')).onClick(async () => { s.habits.splice(idx, 1); await this._save(); this._refreshUi(); }));
     });
     new Setting(containerEl)
@@ -555,7 +562,7 @@ export class KuroSettingsTab extends PluginSettingTab {
       type: 'group', heading: this._heading('packs'),
       items: [
         { name: this._heading('packs'),
-          render: (setting) => this._renderPacksBody(this._hostFor(setting)) },
+          render: (setting) => this._renderPacksBody(settingBodyHost(setting)) },
       ],
     };
   }
@@ -633,7 +640,7 @@ export class KuroSettingsTab extends PluginSettingTab {
           control: { type: 'dropdown', key: 'logLevel', options: { off: 'off', error: 'error', info: 'info', debug: 'debug' } } },
         // Spells out that export/import/reset below are the whole-state backup, so they
         // don't read as yet another pack import/export (the confusion the Packs hub resolves).
-        { name: '', render: (setting) => { this._hostFor(setting).createEl('p', { cls: 'kuro-packs-desc', text: t('set.advanced.dataScope') }); } },
+        { name: '', render: (setting) => { settingBodyHost(setting).createEl('p', { cls: 'kuro-packs-desc', text: t('set.advanced.dataScope') }); } },
         { name: t('set.advanced.export'),
           render: (setting) => { setting.addButton((b) => b.setButtonText(t('btn.export'))
             .onClick(() => new ExportDataModal(this.app, this.kuro).open())); } },
@@ -663,7 +670,7 @@ export class KuroSettingsTab extends PluginSettingTab {
         { name: t('set.dailyNumberFields.name'), desc: t('set.dailyNumberFields.desc'),
           control: { type: 'text', key: 'dailyNumberFields' } },
         { name: t('set.chatDailyContext.preview'),
-          render: (setting) => this._renderContextPreview(this._hostFor(setting)) },
+          render: (setting) => this._renderContextPreview(settingBodyHost(setting)) },
         { name: t('set.chatPersona.name'), desc: t('set.chatPersona.desc'),
           control: { type: 'text', key: 'chatPersonaOverride' } },
         // Die zwei Eingabe-Zeilen aus dem Kit (E2). „Enter sendet“ wirkt sofort, die Position beim nächsten Öffnen (so sagt es die Zeile).
@@ -694,7 +701,7 @@ export class KuroSettingsTab extends PluginSettingTab {
       items: [
         { name: t('set.chatEndpoints.name'),
           aliases: ['endpoint', 'request', 'temperature', 'thinking', 'sampling'],
-          render: (setting) => this.kuro.llm.renderSettings(this._hostFor(setting).createDiv(), { lang }) },
+          render: (setting) => this.kuro.llm.renderSettings(settingBodyHost(setting).createDiv(), { lang }) },
       ],
     };
   }
@@ -748,7 +755,7 @@ export class KuroSettingsTab extends PluginSettingTab {
       type: 'group', heading: this._heading('notes'),
       items: [
         { name: t('settings.section.notes'), desc: t('notes.desc', { max: MAX_NOTES }),
-          render: (setting) => this._renderNotesList(this._hostFor(setting)) },
+          render: (setting) => this._renderNotesList(settingBodyHost(setting)) },
       ],
     };
   }
@@ -783,18 +790,5 @@ export class KuroSettingsTab extends PluginSettingTab {
         this._refreshUi();
       });
     });
-  }
-
-  /** Makes the row Obsidian hands a `render` callback into a neutral block
-   *  container: a render block that draws several rows (habit list, packs
-   *  hub) must not end up nested inside the two-column `.setting-item` flex
-   *  row. Empties settingEl — the item's own name/desc (already applied by
-   *  Obsidian's renderer before it calls `render`) is discarded along with
-   *  it, which is fine here since these bodies draw their own headings. */
-  private _hostFor(setting: Setting): HTMLElement {
-    setting.settingEl.empty();
-    setting.settingEl.removeClass('setting-item');
-    setting.settingEl.addClass('kuro-settings-host');
-    return setting.settingEl;
   }
 }

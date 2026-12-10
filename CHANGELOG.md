@@ -4,6 +4,19 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.25.1] — 2026-12-10
+
+### Changed
+
+- Importing data now asks for confirmation before it replaces your existing data.
+
+### Fixed
+
+- On desktop, the status bar no longer covers the chat's Send button.
+- The data backup note in settings is aligned with its neighbours.
+- Typing in habit fields no longer rescans the vault on every keystroke.
+- The placeholder for an empty reason in a manual XP adjustment follows the UI language.
+
 ## [1.25.0] — 2026-12-06
 
 ### Changed

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/core/engine/StreakEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/core/engine/StreakEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    StreakEngine — qualifying-day detection + freeze-token
    absorption. Pure: takes a Set of qualifying ISO dates.
@@ -105,22 +105,5 @@ export class StreakEngine {
     if (streak >= 7)  return 'streak.label.7';
     if (streak >= 3)  return 'streak.label.3';
     return 'streak.label.0';
-  }
-
-  /**
-   * Regenerate freeze tokens at the start of each month.
-   * Returns the new (current, lastRegenYearMonth) tuple.
-   */
-  static regenFreezeTokens(
-    current: number,
-    lastRegen: string,
-    today: Date,
-    settings: KuroSettings,
-  ): { tokens: number; lastRegen: string } {
-    const ym = formatYearMonth(today);
-    if (ym !== lastRegen) {
-      return { tokens: settings.streakFreezeTokensPerMonth, lastRegen: ym };
-    }
-    return { tokens: current, lastRegen };
   }
 }

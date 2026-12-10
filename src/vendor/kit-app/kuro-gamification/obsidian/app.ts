@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -140,8 +140,7 @@ export class KuroApp {
       persist: async () => { await this.persist(); this.syncChat({ models: true }); this.refreshSettingsOverview(); },
     }));
 
-    // Must precede regenFreezeTokensIfNeeded(): on a fresh vault the regen
-    // branch fires (lastRegen '' → current month) and calls debouncedSave().
+    // Vor allem, was speichern oder neu rechnen kann, anlegen.
     this.debouncedRefresh = debounce(() => this.refreshStatus(false), 800, true);
     this.debouncedSave = debounce(() => { void this.persist(); }, 500, true);
 
@@ -152,7 +151,6 @@ export class KuroApp {
       this.debouncedRefresh();
     });
 
-    this.regenFreezeTokensIfNeeded();
     await this.seedFreshInstallDefaults();
 
     this.host.registerView(VIEW_TYPE_KURO, (leaf) => new KuroSidebarView(leaf, this));
@@ -241,11 +239,15 @@ export class KuroApp {
     if (this.settingTab) refreshSettingsTab(this.settingTab);
   }
 
+  /** Neuberechnung gebündelt (800 ms nach dem letzten Aufruf) — für Textfelder, sonst liefe je Tastendruck ein Vault-Scan. */
+  refreshStatusSoon(): void {
+    this.debouncedRefresh();
+  }
+
   async refreshStatus(force: boolean): Promise<void> {
     try {
       const today = new Date();
       const todayStr = todayIso(today);
-      this.regenFreezeTokensIfNeeded();
 
       const opts = {
         dailyFolder: this.data.settings.dailyFolder,
@@ -595,23 +597,8 @@ export class KuroApp {
     next.setHours(0, 0, 5, 0); // 5 sec past midnight, next day
     const ms = next.getTime() - now.getTime();
     this.midnightTimeout = window.setTimeout(() => {
-      this.regenFreezeTokensIfNeeded();
       void this.refreshStatus(true);
       this.scheduleMidnightTick();
     }, ms);
-  }
-
-  private regenFreezeTokensIfNeeded(): void {
-    const r = StreakEngine.regenFreezeTokens(
-      this.data.freezeTokens,
-      this.data.freezeTokensLastRegen,
-      new Date(),
-      this.data.settings,
-    );
-    if (r.tokens !== this.data.freezeTokens || r.lastRegen !== this.data.freezeTokensLastRegen) {
-      this.data.freezeTokens = r.tokens;
-      this.data.freezeTokensLastRegen = r.lastRegen;
-      this.debouncedSave();
-    }
   }
 }

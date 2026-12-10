@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — Type Definitions + Defaults
    ========================================================== */
@@ -219,6 +219,7 @@ export interface KuroPluginData {
   /** True once the first-run welcome modal has been shown (or for pre-v2 upgraders). */
   onboardingShown: boolean;
   redeemedDrops: KuroDropEntry[];
+  /** Altbestand: wird nicht mehr fortgeschrieben (die Anzeige rechnet `tokensLeft`), bleibt für vorhandene `data.json`. */
   freezeTokens: number;
   /** YYYY-MM the freeze tokens were last regenerated. */
   freezeTokensLastRegen: string;

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/core/llm/requestSettings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/core/llm/requestSettings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Sampling-Profile (Modus companion): Laden und Migrieren des `request`-Blocks — pure,
    kein Obsidian-Import. Form nach lingotuner/src/core/settings.ts (Rezept 3).

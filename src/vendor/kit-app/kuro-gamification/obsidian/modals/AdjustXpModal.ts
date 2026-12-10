@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/modals/AdjustXpModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/obsidian/modals/AdjustXpModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    AdjustXpModal — manual XP override (positive or negative).
    Supports the autism-friendly "I see why this XP is here"
@@ -50,7 +50,7 @@ export class AdjustXpModal extends Modal {
       this.plugin.data.manualXpAdjustments.push({
         date: todayIso(),
         amount: this.amount,
-        reason: this.reason || '(keine Angabe)',
+        reason: this.reason.trim() || t('modal.adjust.noReason'),
       });
       await this.plugin.persist();
       await this.plugin.refreshStatus(true);

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/kuro-gamification/obsidian/modals/DataIoModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/obsidian/modals/DataIoModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    DataIoModal — export/import plugin data via clipboard JSON.
    No filesystem access required.
@@ -8,6 +8,7 @@ import type { KuroApp } from '../app';
 import type { KuroPluginData } from '../../core/types';
 import { t } from '../../core/i18n';
 import { copyToClipboard } from '../../../../kit-obsidian/clipboard';
+import { confirmAction } from '../../../../kit-obsidian/confirm';
 import { errorMessage } from '../../../../kit/error-message';
 
 export class ExportDataModal extends Modal {
@@ -63,7 +64,20 @@ export class ImportDataModal extends Modal {
     okBtn.addEventListener('click', () => { void (async () => {
       try {
         const parsed = JSON.parse(ta.value) as Partial<KuroPluginData>;
-        this.plugin.data = this.plugin.dataStore.merge(parsed);
+        const next = this.plugin.dataStore.merge(parsed);
+        // Der Import ersetzt den ganzen Bestand, also fragt er wie das Zurücksetzen nach. Ungültiges JSON scheitert schon davor.
+        const ok = await confirmAction(this.app, {
+          title: t('modal.import.title'),
+          message: t('modal.import.confirm', {
+            drops: this.plugin.data.redeemedDrops.length,
+            adj: this.plugin.data.manualXpAdjustments.length,
+            lore: this.plugin.data.unlockedLore.length,
+          }),
+          confirmLabel: t('modal.import.confirmApply'),
+          cancelLabel: t('modal.redeem.cancel'),
+        });
+        if (!ok) return;
+        this.plugin.data = next;
         await this.plugin.persist();
         this.plugin.refreshSettingsOverview();
         await this.plugin.refreshStatus(true);

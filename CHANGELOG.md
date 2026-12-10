@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.25.1] — 2026-12-10
+
 ### Changed
 
 - Importing data now asks for confirmation before it replaces your existing data.

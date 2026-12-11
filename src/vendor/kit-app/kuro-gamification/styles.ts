@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/kuro-gamification/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* Die eigenen Regeln der App. Das Kit injiziert kein CSS: die Hülle baut ihre „styles.css“ aus diesen vier Konstanten und denen der Kit-Bausteine, in dieser
  * Reihenfolge: KURO_GAMIFICATION_CSS, COLLAPSIBLE, HUB, KURO_GAMIFICATION_HUB_CSS, STREAM_AREA, COPY_BUTTON, KURO_GAMIFICATION_CONTEXT_CSS, ENDPOINT_LIST,
  * KURO_GAMIFICATION_SOURCES_CSS, dann die übrigen Bausteine. Die Plätze sind die der früheren „styles.css“ des Plugins: bei gleicher Spezifität entscheidet die
@@ -116,8 +116,8 @@ body:not(.is-mobile) .workspace-leaf-content[data-type='kuro-status-view'] > .vi
 
 /* ── Packs section ─────────────────────────────────────── */
 .kuro-packs-desc   { color: var(--text-muted); font-size: var(--font-ui-smaller); margin: 0 0 var(--size-4-2); }
-.kuro-packs-active { font-size: var(--font-ui-small); color: var(--text-muted); margin: 0 0 var(--size-4-2); }
-.kuro-packs-empty  { color: var(--text-muted); font-style: italic; }
+.kuro-packs-active { font-size: var(--font-ui-smaller); color: var(--text-muted); margin: 0 0 var(--size-4-2); }
+.kuro-packs-empty  { color: var(--text-muted); font-size: var(--font-ui-smaller); font-style: italic; }
 
 /* ── Data IO ─────────────────────────────────────────── */
 .kuro-data-io {
@@ -167,9 +167,6 @@ export const KURO_GAMIFICATION_HUB_CSS = `
 /* Wirt des Kit-Chat-Fensters (buildChatWindow): ohne begrenzte Höhe rollt der Verlauf nicht, die Eingabezeile mit ihm aus dem Bild
    (Regression 2026-08-12, Smoke layout/eingabezeile-sichtbar). Das Fenster füllt den Wirt, den Rest erledigt CHAT_WINDOW_CSS unten. */
 .kuro-chat-host { height: 100%; }
-/* Die Absätze einer Antwort sind im Kit-Fenster je ein eigener Block („.okit-stream-block“), und das Kit nimmt dem ersten und letzten Kind den Rand: ohne
-   diese Regel klebten sie ohne Abstand aneinander (Befund an den Master, Welle 26). Entfällt, sobald das Kit den Abstand zwischen Blöcken selbst setzt. */
-.kuro-chat .okit-stream-block + .okit-stream-block { margin-top: var(--size-4-3); }
 `;
 
 export const KURO_GAMIFICATION_CONTEXT_CSS = `

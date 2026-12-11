@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/core/engine/StreakEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/kuro-gamification/core/engine/StreakEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    StreakEngine — qualifying-day detection + freeze-token
    absorption. Pure: takes a Set of qualifying ISO dates.

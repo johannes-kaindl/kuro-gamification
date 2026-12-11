@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/core/utils/packSections.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/kuro-gamification/core/utils/packSections.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Pure helpers for the per-unit pack export/import UI.
    Builds a KuroPack carrying exactly one section (custom value

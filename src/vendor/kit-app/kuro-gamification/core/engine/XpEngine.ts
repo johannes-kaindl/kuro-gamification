@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/core/engine/XpEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/kuro-gamification/core/engine/XpEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    XpEngine — pure XP arithmetic per daily, per weekly,
    plus aggregation. No I/O — operates on plain data.

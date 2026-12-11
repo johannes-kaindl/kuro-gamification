@@ -4,6 +4,14 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- The help row in settings has a new "Request a feature" button.
+
+### Changed
+
+- The pack status and empty-state text in settings now use the same size as other setting descriptions.
+
 ## [1.25.1] — 2026-12-10
 
 ### Changed

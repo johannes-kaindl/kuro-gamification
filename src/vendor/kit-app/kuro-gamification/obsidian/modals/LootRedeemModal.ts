@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/kuro-gamification/obsidian/modals/LootRedeemModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/kuro-gamification/obsidian/modals/LootRedeemModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    LootRedeemModal — picks one of the deterministic 3 options
    and writes a KuroDropEntry to plugin data.

@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.26.0] — 2026-12-11
+
 ### Added
 
 - The help row in settings has a new "Request a feature" button.

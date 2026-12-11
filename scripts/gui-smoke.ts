@@ -47,7 +47,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 
-import { Cdp, attachTo, beimAbbruch, bereiteInstanzVor, entferneFakeManager, installFakeManager as installZentralFakeManager, istAbgebrochen, pollUntil, requireVisible, schliesseEinstellungen as schliesseEinstellungenZentral } from '../../tools/obsidian-cdp/cdp.js';
+import { Cdp, attachTo, beimAbbruch, bereiteInstanzVor, entferneFakeManager, installFakeManager as installZentralFakeManager, istAbgebrochen, oeffneBereich, oeffnePluginEinstellungen, pollUntil, requireVisible, schliesseEinstellungen as schliesseEinstellungenZentral, zurUebersicht } from '../../tools/obsidian-cdp/cdp.js';
 import { messeFolge, zeichneFolge } from '../../tools/obsidian-cdp/folge.js';
 import { istZerstoerendJs } from '../../tools/obsidian-cdp/knoepfe.js';
 import { gegenprobeErreichbarkeit, gegenprobeFokus, messeDenkblockKopierbar, messeErreichbarkeit, messeFokusErhalt, mitHoehe, zeichneDenkblock, zeichnePflicht, type PflichtTeilurteil } from '../../tools/obsidian-cdp/pflichtpunkte.js';
@@ -654,41 +654,15 @@ async function sektionKontext(cdp: Cdp): Promise<void> {
   }
   record('kontext/ausklapper-vorhanden', true, `${ausklapper.trim().length} Zeichen`);
 
-  // Die Settings sind ab Obsidian 1.13 ein eigenes Fenster: `openTabById` gelingt, das
-  // Modal-DOM im Workspace-Fenster bleibt aber leer. Beide Fälle offen halten und aus der
-  // Sache ableiten, welcher vorliegt — nie über den (lokalisierten) Fenstertitel.
-  await cdp.evaluate(`
-    await app.setting.open();
-    await app.setting.openTabById(${JSON.stringify(PLUGIN_ID)});
-    await new Promise((r) => setTimeout(r, 700));
-    return true;
-  `);
-
-  const imHauptfenster = await cdp.evaluate<string | null>(`
-    const box = document.querySelector(".modal.mod-settings .kuro-context-preview");
-    return box ? box.textContent : null;
-  `);
-
-  let vorschau = imHauptfenster;
-  let quelle = 'Modal im Hauptfenster';
-  if (vorschau === null) {
-    const fenster = await attachTo('settings', PORT);
-    if (fenster) {
-      vorschau = await fenster.evaluate<string | null>(`
-        const box = document.querySelector(".kuro-context-preview");
-        return box ? box.textContent : null;
-      `);
-      quelle = 'eigenes Einstellungen-Fenster (Obsidian ≥ 1.13)';
-      fenster.close();
-    }
-  }
-
-  await schliesseEinstellungenZentral(cdp);
+  const ui = await oeffneEinstellungen(cdp, 'w.querySelector(".kuro-context-preview")');
+  const vorschau = ui === null ? null : await ui.cdp.evaluate<string | null>(`return (${ui.wurzel}).querySelector(".kuro-context-preview")?.textContent ?? null;`);
+  const quelle = ui?.eigenes ? 'eigenes Einstellungen-Fenster' : 'Modal im Hauptfenster';
+  await schliesseEinstellungen(cdp, ui);
 
   if (vorschau === null) {
     unmeasured(
       'kontext/vorschau-gleich-ausklapper',
-      'Vorschau-Box in den Einstellungen nicht gefunden (weder Modal noch eigenes Fenster)',
+      'Vorschau-Box in keinem Bereich der Einstellungen gefunden',
     );
     return;
   }
@@ -1051,7 +1025,7 @@ async function sektionFenster(cdp: Cdp): Promise<void> {
     );
 
     // Schalter „obsidian://-Links erlauben“: wirkt auf die nächste Antwort, ohne das Fenster neu zu bauen; die Skript-Schemata bleiben gekappt.
-    await setSetting(cdp, 'chatAllowObsidianLinks', true);
+    await setSetting(cdp, 'allowObsidianLinks', true);
     await chatNeu(cdp);
     await chatFrage(cdp, 'Links bitte, mit Schalter');
     const mitSchalter = await cdp.evaluate<Array<{ t: string; h: string | null }>>(`
@@ -1070,7 +1044,7 @@ async function sektionFenster(cdp: Cdp): Promise<void> {
     if (!istAbgebrochen()) {
       await cdp.evaluate(`${PLUGIN_EXPR}.data.kuroNotes = ${JSON.stringify(notizenVorher)}; await ${PLUGIN_EXPR}.persist(); ${CHAT_LEEREN} return true;`).catch(() => undefined);
       await setSetting(cdp, 'chatEndpoints', [{ url: SMOKE_ENDPOINT_URL }]).catch(() => undefined);
-      await setSetting(cdp, 'chatAllowObsidianLinks', false).catch(() => undefined);
+      await setSetting(cdp, 'allowObsidianLinks', false).catch(() => undefined);
     }
     if (stub) await stub.stop().catch(() => undefined);
   }
@@ -1485,33 +1459,15 @@ async function sektionManager(cdp: Cdp): Promise<void> {
     await rebuildSidebar(cdp);
     await oeffneChatTab(cdp);
 
-    // Einstellungen: mit Manager statt des lokalen Listen-Editors der Manager-Abschnitt.
-    // Modal (< 1.13) oder eigenes Fenster (≥ 1.13) — wie in sektionKontext.
-    await cdp.evaluate(`
-      await app.setting.open();
-      await app.setting.openTabById(${JSON.stringify(PLUGIN_ID)});
-      await new Promise((r) => setTimeout(r, 900));
-      return true;
-    `);
-    const settingsText = async (): Promise<string | null> => {
-      const imModal = await cdp.evaluate<string | null>(`
-        const m = document.querySelector(".modal.mod-settings");
-        return m ? m.textContent : null;
-      `);
-      if (imModal !== null && imModal.includes('Kuro')) return imModal;
-      const fenster = await attachTo('settings', PORT);
-      if (!fenster) return null;
-      const text = await fenster.evaluate<string | null>(`return document.body ? document.body.textContent : null;`);
-      fenster.close();
-      return text;
-    };
-    const text = await settingsText();
-    await schliesseEinstellungenZentral(cdp);
+    // Einstellungen: mit Manager statt des lokalen Listen-Editors der Manager-Abschnitt (Unterseite der Verbindung).
+    const ui = await oeffneEinstellungen(cdp, '/Endpoints come from the LLM Endpoint Manager|Endpunkte kommen vom LLM Endpoint Manager/.test(w.textContent)');
+    const text = ui === null ? null : await ui.cdp.evaluate<string>(`return (${ui.wurzel}).textContent;`);
+    await schliesseEinstellungen(cdp, ui);
     const zeigtManager = text !== null && (text.includes('Endpoints come from the LLM Endpoint Manager') || text.includes('Endpunkte kommen vom LLM Endpoint Manager'));
     record(
       'manager/einstellungen-zeigen-den-manager-abschnitt',
       zeigtManager,
-      text === null ? 'Einstellungen nicht lesbar' : zeigtManager ? '„Endpunkte kommen vom LLM Endpoint Manager“ sichtbar' : 'Abschnitt fehlt',
+      text === null ? 'Abschnitt auf keinem Bereich der Einstellungen' : zeigtManager ? '„Endpunkte kommen vom LLM Endpoint Manager“ sichtbar' : 'Abschnitt fehlt',
     );
 
     await chatNeu(cdp);
@@ -1634,20 +1590,21 @@ async function sektionVerbindung(cdp: Cdp): Promise<void> {
 
 /* ------------------------------------- 13 · Sampling-Profile (Abschnitt „Anfrage“) */
 
-/** Einstellungen öffnen und die Wurzel liefern, in der der Tab gezeichnet ist: Modal (< 1.13)
- *  oder eigenes Fenster (≥ 1.13). */
+/** Einstellungen öffnen und die Wurzel liefern, in der der Tab gezeichnet ist: Modal (< 1.13) oder eigenes Fenster (≥ 1.13). Der Tab ist eine Übersicht mit
+ *  Unterseiten (Kit `settings-overview`): mit `marke` (Ausdruck über die Wurzel `w`) geht der Helfer die Bereiche durch und bleibt auf dem ersten stehen, auf dem sie
+ *  wahr ist; ohne `marke` bleibt die Übersicht offen. `null` = kein Einstellungs-Dokument oder die Marke steht auf keinem Bereich. */
 interface SettingsUi { cdp: Cdp; wurzel: string; eigenes: boolean }
-async function oeffneEinstellungen(cdp: Cdp): Promise<SettingsUi | null> {
-  await cdp.evaluate(`
-    await app.setting.open();
-    await app.setting.openTabById(${JSON.stringify(PLUGIN_ID)});
-    await new Promise((r) => setTimeout(r, 900));
-    return true;
-  `);
-  const imModal = await cdp.evaluate<boolean>(`const m = document.querySelector(".modal.mod-settings"); return Boolean(m) && m.textContent.includes("Kuro");`);
-  if (imModal) return { cdp, wurzel: 'document.querySelector(".modal.mod-settings")', eigenes: false };
-  const fenster = await attachTo('settings', PORT);
-  return fenster ? { cdp: fenster, wurzel: 'document', eigenes: true } : null;
+async function oeffneEinstellungen(cdp: Cdp, marke?: string): Promise<SettingsUi | null> {
+  const e = await oeffnePluginEinstellungen(cdp, PLUGIN_ID).catch(() => null);
+  if (!e) return null;
+  const ui: SettingsUi = { cdp: e.sicht, wurzel: e.eigenesFenster ? 'document.body' : 'document.querySelector(".modal.mod-settings")', eigenes: e.eigenesFenster };
+  if (marke === undefined) return ui;
+  for (const bereich of e.lage.bereiche) {
+    await oeffneBereich(ui.cdp, bereich.name);
+    if (await pollUntil<boolean>(ui.cdp, `const w = ${ui.wurzel}; return (${marke}) ? true : null;`, 1500, 150).catch(() => null)) return ui;
+  }
+  await schliesseEinstellungen(cdp, ui);
+  return null;
 }
 async function schliesseEinstellungen(cdp: Cdp, ui: SettingsUi | null): Promise<void> {
   if (ui?.eigenes) ui.cdp.close();
@@ -1695,7 +1652,7 @@ async function sektionAnfrage(cdp: Cdp): Promise<void> {
       `Body: temperature=${JSON.stringify(body1?.temperature)}, reasoning_effort=${JSON.stringify(body1?.reasoning_effort)}, max_tokens=${JSON.stringify(body1?.max_tokens)}, Modell ${JSON.stringify(body1?.model)}`);
 
     // Aufklappen.
-    ui = await oeffneEinstellungen(cdp);
+    ui = await oeffneEinstellungen(cdp, 'w.querySelector(".okit-collapsible-header")');
     if (!ui) { for (const n of NAMEN.filter((_, i) => i !== 2)) unmeasured(n, 'Einstellungs-Oberfläche nicht gefunden'); return; }
     const w = ui.wurzel;
     const vorKlick = await ui.cdp.evaluate<string | null>(`return (${w}).querySelector(".okit-collapsible-header")?.getAttribute("aria-expanded") ?? null;`);
@@ -1743,7 +1700,7 @@ async function sektionAnfrage(cdp: Cdp): Promise<void> {
       `Body: temperature=${JSON.stringify(body2?.temperature)}, reasoning_effort=${JSON.stringify(body2?.reasoning_effort)}`);
 
     // Zurücksetzen der Temperatur über den Knopf der Zeile.
-    ui = await oeffneEinstellungen(cdp);
+    ui = await oeffneEinstellungen(cdp, 'w.querySelector(".okit-collapsible-header")');
     if (!ui) { unmeasured(NAMEN[4]!, 'Einstellungs-Oberfläche nicht gefunden'); return; }
     const w2 = ui.wurzel;
     await ui.cdp.evaluate(`
@@ -2014,7 +1971,7 @@ async function sektionKanon(cdp: Cdp): Promise<void> {
     await oeffneChatTab(cdp);
 
     // Enter sendet aus: Enter schickt nichts, Umschalt+Enter schickt.
-    await setSetting(cdp, 'chatEnterSends', false);
+    await setSetting(cdp, 'enterSends', false);
     await chatNeu(cdp);
     const vorher = stub.zaehler().chat;
     const taste = (shift: boolean): Promise<boolean> => cdp.evaluate<boolean>(`const i = ${VIEW_EL}.querySelector(".okit-chat-input"); i.value = "Tastenprobe"; i.dispatchEvent(new Event("input", { bubbles: true })); const e = new KeyboardEvent("keydown", { key: "Enter", shiftKey: ${String(shift)}, bubbles: true, cancelable: true }); i.dispatchEvent(e); await new Promise((r) => setTimeout(r, 900)); return e.defaultPrevented;`);
@@ -2023,7 +1980,7 @@ async function sektionKanon(cdp: Cdp): Promise<void> {
     const shiftVerhindert = await taste(true);
     await chatWarteAufEnde(cdp, 10_000);
     const nachShift = stub.zaehler().chat - vorher;
-    await setSetting(cdp, 'chatEnterSends', true);
+    await setSetting(cdp, 'enterSends', true);
     record(KANON_NAMEN[3], !enterVerhindert && nachEnter === 0 && shiftVerhindert && nachShift === 1, `Enter: verhindert ${String(enterVerhindert)}, Anfragen ${nachEnter} · Umschalt+Enter: verhindert ${String(shiftVerhindert)}, Anfragen ${nachShift}`);
 
     // Eingabe oben, dann wieder unten (die Position greift beim nächsten Öffnen).
@@ -2040,7 +1997,7 @@ async function sektionKanon(cdp: Cdp): Promise<void> {
     record(KANON_NAMEN[4], unten.eingabe > unten.verlauf && oben.eingabe < oben.verlauf, `unten: Eingabe ${unten.eingabe} / Verlauf ${unten.verlauf} · oben: Eingabe ${oben.eingabe} / Verlauf ${oben.verlauf}`);
 
     // Die zwei Zeilen im Tab, wie ein Nutzer bedient.
-    ui = await oeffneEinstellungen(cdp);
+    ui = await oeffneEinstellungen(cdp, '[...w.querySelectorAll(".setting-item-name")].some((n) => n.textContent.trim() === "Input position")');
     if (ui === null) unmeasured(KANON_NAMEN[5], 'Einstellungs-Oberfläche nicht gefunden');
     else {
       const w = ui.wurzel;
@@ -2055,7 +2012,7 @@ async function sektionKanon(cdp: Cdp): Promise<void> {
         await new Promise((r) => setTimeout(r, 600));
         return { position: Boolean(s), enter: Boolean(e) };
       `);
-      const gespeichert = await cdp.evaluate<{ p: string; e: boolean }>(`const s = ${PLUGIN_EXPR}.data.settings; return { p: s.chatInputPosition, e: s.chatEnterSends };`);
+      const gespeichert = await cdp.evaluate<{ p: string; e: boolean }>(`const s = ${PLUGIN_EXPR}.data.settings; return { p: s.chatInputPosition, e: s.enterSends };`);
       const dir = process.env.SMOKE_SHOT_DIR;
       if (dir) { const { capture } = await import('../../tools/obsidian-cdp/shot.js'); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'einstellungen-eingabe.png'), await capture(ui.cdp, undefined, 1)); }
       record(KANON_NAMEN[5], zeilen.position && zeilen.enter && gespeichert.p === 'top' && gespeichert.e === false, `Zeilen da: ${String(zeilen.position)}/${String(zeilen.enter)}, gespeichert Position ${gespeichert.p}, Enter sendet ${String(gespeichert.e)}`);
@@ -2063,7 +2020,7 @@ async function sektionKanon(cdp: Cdp): Promise<void> {
       ui = null;
     }
     await setSetting(cdp, 'chatInputPosition', 'bottom');
-    await setSetting(cdp, 'chatEnterSends', true);
+    await setSetting(cdp, 'enterSends', true);
 
     // Notiz-Befehl, während die eigene Seitenleiste den Fokus hat: steht er in der Palette, und schreibt er in die Notiz?
     await rebuildSidebar(cdp);
@@ -2113,7 +2070,7 @@ async function sektionKanon(cdp: Cdp): Promise<void> {
   } finally {
     if (!istAbgebrochen()) {
       if (ui) await schliesseEinstellungen(cdp, ui).catch(() => undefined);
-      await setSetting(cdp, 'chatEnterSends', true).catch(() => undefined);
+      await setSetting(cdp, 'enterSends', true).catch(() => undefined);
       await setSetting(cdp, 'chatInputPosition', 'bottom').catch(() => undefined);
       await setSetting(cdp, 'request', JSON.parse(requestVorher)).catch(() => undefined);
       await setSetting(cdp, 'chatEndpoints', []).catch(() => undefined);
@@ -2288,26 +2245,13 @@ async function sektionSprache(cdp: Cdp): Promise<void> {
 /* ------------------------------ 7 · Destruktive Knöpfe (Schritt 13) */
 
 async function sektionDestruktiv(cdp: Cdp): Promise<void> {
-  await cdp.evaluate(`
-    await app.setting.open();
-    await app.setting.openTabById(${JSON.stringify(PLUGIN_ID)});
-    await new Promise((r) => setTimeout(r, 900));
-    return true;
+  // Hilfe-Zeile (UI-STANDARD §8): die ERSTE Zeile der Übersicht, mit Doku-Knopf.
+  const uebersicht = await oeffneEinstellungen(cdp);
+  const ersteZeile = uebersicht === null ? null : await uebersicht.cdp.evaluate<string | null>(`
+    const zeile = (${uebersicht.wurzel}).querySelector(".vertical-tab-content .setting-item");
+    return zeile ? zeile.textContent : null;
   `);
-
-  // Hilfe-Zeile (UI-STANDARD §8): die ERSTE Zeile des Tabs, mit Doku-Knopf. Das Settings-Fenster
-  // (Obsidian >= 1.13) ist ein eigenes Ziel ohne Workspace.
-  const ersteZeile = await (async (): Promise<string | null> => {
-    const fenster = await attachTo('settings', PORT);
-    if (!fenster) return null;
-    const text = await fenster.evaluate<string | null>(`
-      const zeile = document.querySelector(".vertical-tab-content .setting-item");
-      return zeile ? zeile.textContent : null;
-    `);
-    fenster.close();
-    return text;
-  })();
-  if (ersteZeile === null) unmeasured('einstellungen/hilfe-zeile-steht-zuerst', 'Settings-Fenster nicht lesbar');
+  if (ersteZeile === null) unmeasured('einstellungen/hilfe-zeile-steht-zuerst', 'Einstellungen nicht lesbar');
   else {
     const passt = (l: Record<string, string>): boolean =>
       ersteZeile.includes(l['help.name'] ?? '\0') && ersteZeile.includes(l['help.openDocs'] ?? '\0');
@@ -2318,11 +2262,8 @@ async function sektionDestruktiv(cdp: Cdp): Promise<void> {
     );
   }
 
-  // Zwei Wurzeln, ein Grund: bis Obsidian 1.12 stehen die Einstellungen als Modal IM
-  // Workspace-Fenster, ab 1.13 sind sie ein eigenes Fenster ohne Workspace. Ein Fallback
-  // auf `document.body` im Hauptfenster wäre bequem und falsch — er findet dort die
-  // Knöpfe der Oberfläche, meldet „0 destruktive" und sieht aus wie ein Plugin-Defekt.
-  // Gemessen am 2026-08-17: genau so lief dieser Punkt beim ersten Lauf rot.
+  // Die destruktiven Knöpfe liegen in verschiedenen Unterseiten: je Bereich messen und zusammenlegen. Gesucht wird nur in der Wurzel der Einstellungen, nie
+  // in `document.body` des Hauptfensters (dort fände der Ausdruck die Knöpfe der Oberfläche).
   const messen = (wurzelAusdruck: string): string => `
     const wurzel = ${wurzelAusdruck};
     if (!wurzel) return null;
@@ -2353,15 +2294,16 @@ async function sektionDestruktiv(cdp: Cdp): Promise<void> {
     normal: { text: string; farbe: string } | null;
   }
 
-  let mess = await pollUntil<Messung>(cdp, messen('document.querySelector(".modal.mod-settings")'), 3000);
-  let quelle = 'Modal im Hauptfenster';
-  let fenster: Cdp | null = null;
-
-  if (!mess) {
-    fenster = await attachTo('settings', PORT);
-    if (fenster) {
-      mess = await pollUntil<Messung>(fenster, messen('document.body'), 6000);
-      quelle = 'eigenes Einstellungen-Fenster (Obsidian ≥ 1.13)';
+  let mess: Messung | null = null;
+  const quelle = `${uebersicht?.eigenes ? 'eigenes Einstellungen-Fenster' : 'Modal im Hauptfenster'}, alle Bereiche`;
+  if (uebersicht !== null) {
+    const bereiche = (await zurUebersicht(uebersicht.cdp)).bereiche;
+    for (const bereich of bereiche) {
+      await oeffneBereich(uebersicht.cdp, bereich.name);
+      const m: Messung | null = await pollUntil<Messung>(uebersicht.cdp, messen(uebersicht.wurzel), 1500).catch(() => null);
+      if (!m) continue;
+      const bisher = mess as Messung | null;
+      mess = { gesamt: (bisher?.gesamt ?? 0) + m.gesamt, auffaellig: [...(bisher?.auffaellig ?? []), ...m.auffaellig], normal: bisher?.normal ?? m.normal };
     }
   }
 
@@ -2388,20 +2330,13 @@ async function sektionDestruktiv(cdp: Cdp): Promise<void> {
     }
   }
 
-  fenster?.close();
-  await schliesseEinstellungenZentral(cdp);
+  await schliesseEinstellungen(cdp, uebersicht);
 
   // Satz 0 und Quelle nicht lesbar (Sessions/Pausen ohne TaskNotes): ein Hinweis (is-warning), keine Fehlerzeile (is-error).
   // Gegenprobe im selben Punkt: mit Satz > 0 ist dieselbe Lage ein Fehler (die obigen Punkte laufen mit dem Default-Satz).
   const satz0 = async (satz: number): Promise<{ klassen: string[]; texte: string[] } | null> => {
     await setSetting(cdp, 'xpPerWorkSession', satz);
     await setSetting(cdp, 'xpPerBreakSession', satz);
-    await cdp.evaluate(`
-      app.setting.open();
-      app.setting.openTabById(${JSON.stringify(PLUGIN_ID)});
-      await new Promise((r) => setTimeout(r, 900));
-      return true;
-    `);
     const messenSatz = (wurzel: string) => `
       const root = ${wurzel};
       const rows = root ? Array.from(root.querySelectorAll('.kuro-src-row')) : [];
@@ -2412,15 +2347,11 @@ async function sektionDestruktiv(cdp: Cdp): Promise<void> {
         texte: arbeit.map((r) => r.querySelector('.kuro-src-detail')?.textContent ?? ''),
       };
     `;
-    let m = await pollUntil<{ klassen: string[]; texte: string[] }>(cdp, messenSatz('document.querySelector(".modal.mod-settings")'), 3000);
-    let f: Cdp | null = null;
-    if (!m) {
-      f = await attachTo('settings', PORT);
-      if (f) m = await pollUntil<{ klassen: string[]; texte: string[] }>(f, messenSatz('document.body'), 6000);
-    }
+    const ui = await oeffneEinstellungen(cdp, 'w.querySelectorAll(".kuro-src-row").length >= 3');
+    const m = ui === null ? null : await pollUntil<{ klassen: string[]; texte: string[] }>(ui.cdp, messenSatz(ui.wurzel), 3000);
     if (m && satz === 0) {
       // Regel 12: die sichtbare Zeile am Bild ansehen (Ablage /tmp/w22-shots/kuro-gamification/).
-      const ziel = f ?? cdp;
+      const ziel = ui?.cdp ?? cdp;
       await ziel.evaluate(`document.querySelector('.kuro-src-panel')?.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 400)); return true;`);
       const box = await boxOf(ziel, '.kuro-src-panel', 8);
       if (box) {
@@ -2428,8 +2359,7 @@ async function sektionDestruktiv(cdp: Cdp): Promise<void> {
         writeFileSync('/tmp/w22-shots/kuro-gamification/herkunft-satz0.png', await capture(ziel, box, 1));
       }
     }
-    f?.close();
-    await schliesseEinstellungenZentral(cdp);
+    await schliesseEinstellungen(cdp, ui);
     return m;
   };
   const ohneSatz = await satz0(0);
@@ -2455,13 +2385,6 @@ async function sektionDestruktiv(cdp: Cdp): Promise<void> {
  * ihren Gegenstand je berührt zu haben (_docs/LESSONS.md 2026-08-30).
  */
 async function sektionHerkunft(cdp: Cdp): Promise<void> {
-  await cdp.evaluate(`
-    app.setting.open();
-    app.setting.openTabById(${JSON.stringify(PLUGIN_ID)});
-    await new Promise((r) => setTimeout(r, 900));
-    return true;
-  `);
-
   const messen = (wurzel: string) => `
     const root = ${wurzel};
     if (!root) return null;
@@ -2490,17 +2413,9 @@ async function sektionHerkunft(cdp: Cdp): Promise<void> {
     namen: string[];
   }
 
-  let mess = await pollUntil<Panel>(cdp, messen('document.querySelector(".modal.mod-settings")'), 3000);
-  let quelle = 'Modal im Hauptfenster';
-  let fenster: Cdp | null = null;
-
-  if (!mess) {
-    fenster = await attachTo('settings', PORT);
-    if (fenster) {
-      mess = await pollUntil<Panel>(fenster, messen('document.body'), 6000);
-      quelle = 'eigenes Einstellungen-Fenster (Obsidian ≥ 1.13)';
-    }
-  }
+  const ui = await oeffneEinstellungen(cdp, 'w.querySelector(".kuro-src-row")');
+  const mess = ui === null ? null : await pollUntil<Panel>(ui.cdp, messen(ui.wurzel), 3000);
+  const quelle = ui?.eigenes ? 'eigenes Einstellungen-Fenster' : 'Modal im Hauptfenster';
 
   if (!mess) {
     for (const n of ['herkunft/panel-vorhanden', 'herkunft/genau-eine-zustandsklasse', 'herkunft/aria-label', 'herkunft/kein-roher-code', 'herkunft/satz-0-ist-hinweis'] as const) unmeasured(n, 'Einstellungen-DOM nicht erreichbar');
@@ -2528,8 +2443,7 @@ async function sektionHerkunft(cdp: Cdp): Promise<void> {
     );
   }
 
-  fenster?.close();
-  await schliesseEinstellungenZentral(cdp);
+  await schliesseEinstellungen(cdp, ui);
 }
 
 /* -------------------------------------------------------------------- main */

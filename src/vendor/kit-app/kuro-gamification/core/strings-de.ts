@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.149.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* German strings — default for v1.0 (DE-first audience). */
 
 export const de: Record<string, string> = {
@@ -107,13 +107,9 @@ export const de: Record<string, string> = {
   /* Settings — keys + descriptions */
   /* Einstellungs-Tab — Bereiche (Kit-Übersicht): Fachbereiche; Ablage/Darstellung/Verbindung/Erweitert kommen aus dem Kit */
   'area.xp.name': 'XP-Quellen',
-  'area.xp.desc': 'Wofür es Punkte gibt',
   'area.streak.name': 'Streaks',
-  'area.streak.desc': 'Zählende Tage, Freeze-Marken und Arbeitstage',
   'area.rewards.name': 'Lore und Loot',
-  'area.rewards.desc': 'Fragmente, Beute und Packs',
   'area.chat.name': 'Kuro-Chat',
-  'area.chat.desc': 'Gespräch mit Kuro, Kontext und Merkzettel',
   'set.connection.notSet': 'Nicht eingerichtet',
   'set.reduceAnim.name': 'Animationen reduzieren',
   'set.reduceAnim.desc': 'Setzt eine CSS-Klasse, die die CRT-Flicker-Animation des CSS-Snippets dämpft.',

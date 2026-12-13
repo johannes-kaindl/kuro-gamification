@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.149.0"
+      "ref": "0.153.0"
     },
     "code-kit": {
-      "ref": "0.123.0"
+      "ref": "0.124.0"
     }
   },
   "targets": [
@@ -57,7 +57,8 @@
         "text-clip",
         "embed-prefix",
         "run-slot",
-        "llm-answer"
+        "llm-answer",
+        "decode-entities"
       ]
     },
     {
@@ -86,7 +87,10 @@
         "endpoint-source",
         "override-guard",
         "unknown-overrides",
-        "frontmatter"
+        "frontmatter",
+        "output-target",
+        "shared-settings",
+        "vault-path"
       ],
       "rewrite": [
         [
@@ -157,7 +161,11 @@
         "plugin-language",
         "cli-actions",
         "settings-overview",
-        "settings_walker"
+        "settings_walker",
+        "chat-error-text",
+        "number-setting",
+        "setting-status",
+        "shared-settings"
       ],
       "rewrite": [
         [

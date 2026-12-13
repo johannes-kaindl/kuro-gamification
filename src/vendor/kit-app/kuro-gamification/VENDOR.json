@@ -1,7 +1,7 @@
 {
   "source": "obsidian-kit",
-  "version": "0.149.0",
-  "sha": "8848174",
+  "version": "0.153.0",
+  "sha": "135c6d4",
   "vendored": "kuro-gamification/*.ts, core/*.ts, data/*.ts, engine/*.ts, llm/*.ts, utils/*.ts, obsidian/*.ts, commands/*.ts, modals/*.ts, persistence/*.ts, settings/*.ts, views/*.ts",
   "license": "AGPL-3.0-or-later"
 }

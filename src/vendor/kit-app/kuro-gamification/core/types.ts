@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.149.0, src/apps/kuro-gamification/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — Type Definitions + Defaults
    ========================================================== */
@@ -110,6 +110,8 @@ export interface KuroSettings {
   /** Auto-open the sidebar when Obsidian starts. Off by default — availability (enableSidebar) is separate from auto-open. */
   openSidebarOnStartup: boolean;
   enableStatusBar: boolean;
+  /** Aufbau der Einstellungsseite (Kit `settings-overview`): `jump`, `pages` oder `single`; ein Wert des Settings Assistant geht vor. */
+  settingsLayout: string;
   enableNotices: boolean;
 
   /* XP economy */
@@ -289,6 +291,7 @@ export const DEFAULT_SETTINGS: KuroSettings = {
   enableSidebar: true,
   openSidebarOnStartup: false,   // off-by-default: don't impose auto-open
   enableStatusBar: true,   // an (Welle 34, Entscheidung Johannes 2026-11-12): ein Update schaltet keine genutzte Anzeige ab, der Eintrag ist passiv
+  settingsLayout: 'jump',
   enableNotices: true,
 
   xpPerCheckbox: 2,

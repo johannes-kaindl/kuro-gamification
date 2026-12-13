@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.149.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSettingsTab — Settings UI organized by section.
    Every escalating feature is individually toggleable.
@@ -6,7 +6,7 @@
    Declarative-only (minAppVersion 1.13.0): getSettingDefinitions() is the
    single source of truth — the Kit overview (`settingsOverviewDefinitions`)
    builds the whole page from the named areas of `areas()` and Obsidian renders it.
-   Einstellungs-Angleichung Runde 2: 77 Zeilen, also eine Unterseite je Bereich
+   Einstellungs-Übersicht Runde 3: 77 Zeilen, also ab 20 ein Menü mit Sprungmarken (wählbar: Unterseiten, eine Seite)
    (Fachbereiche XP-Quellen, Streaks, Lore & Loot, Kuro-Chat, dann fest Ablage,
    Darstellung, Verbindung, Erweitert). Die Sprachzeile ist weg (D1), die Zeile
    „Seitenleiste beim Start öffnen“ kommt aus dem Kit (D2).
@@ -63,7 +63,7 @@ export class KuroSettingsTab extends PluginSettingTab {
   constructor(app: App, private readonly kuro: KuroApp) {
     super(app, kuro.host);
     // Kurzwert und Warnzeichen der Unterseiten ziehen nach, wenn ein gespeicherter Wert sie ändert (Verbindung: nach dem Verbindungstest ruft der Aufrufer selbst).
-    installSettingsOverviewRefresh(this, () => this.areas());
+    installSettingsOverviewRefresh(this, () => this.areas(), kuro.host);
   }
 
   /* ── Declarative settings API (Obsidian ≥ 1.13) ────────── */
@@ -82,6 +82,17 @@ export class KuroSettingsTab extends PluginSettingTab {
       },
       areas: this.areas(),
       lang: this.kuro.data.settings.language,
+      // Zeile „Aufbau der Einstellungen“ in der Darstellung (Runde 3); ein Wert des Settings Assistant geht vor.
+      layout: {
+        tab: this,
+        value: () => this.kuro.data.settings.settingsLayout,
+        onChange: async (value) => {
+          const before = this.kuro.data.settings.settingsLayout;
+          this.kuro.data.settings.settingsLayout = value;
+          // Scheitert das Speichern, gilt weiter der gespeicherte Stand (der Baustein meldet den Fehler und zeichnet neu).
+          try { await this._persistOnly(); } catch (e) { this.kuro.data.settings.settingsLayout = before; throw e; }
+        },
+      },
     });
   }
 
@@ -209,22 +220,22 @@ export class KuroSettingsTab extends PluginSettingTab {
     this.kuro.refreshStatusSoon();
   }
 
-  /* ── Bereiche — die Übersicht (Kit `settings-overview`) baut daraus die Seite: ab 20 Zeilen je Bereich eine Unterseite. Fachbereiche zuerst
+  /* ── Bereiche — die Übersicht (Kit `settings-overview`) baut daraus die Seite: ab 20 Zeilen Menü, Unterseiten oder eine Seite. Fachbereiche zuerst
      (eigene Namen), dann fest Ablage · Darstellung · Verbindung · Erweitert (Namen aus dem Kit). */
   private areas(): SettingsArea[] {
     const lang = this.kuro.data.settings.language;
     return [
       {
-        kind: 'fach', name: t('area.xp.name'), desc: t('area.xp.desc'),
+        kind: 'fach', name: t('area.xp.name'),
         items: [this._xpGroup(), this._taskNotesGroup(), this._weeklyGroup(), this._habitsGroup()],
       },
-      { kind: 'fach', name: t('area.streak.name'), desc: t('area.streak.desc'), items: [this._streakGroup()] },
+      { kind: 'fach', name: t('area.streak.name'), items: [this._streakGroup()] },
       {
-        kind: 'fach', name: t('area.rewards.name'), desc: t('area.rewards.desc'),
+        kind: 'fach', name: t('area.rewards.name'),
         items: [this._loreGroup(), this._lootGroup(), this._packsGroup()],
       },
       {
-        kind: 'fach', name: t('area.chat.name'), desc: t('area.chat.desc'),
+        kind: 'fach', name: t('area.chat.name'),
         items: [this._chatGroup(lang), this._notesGroup()],
       },
       { kind: 'storage', items: [this._pathsGroup(), this._chatArchiveGroup(lang)] },

@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.27.0] — 2026-12-13
+
 ### Changed
 
 - Settings show one page with a jump menu; choose jump menu, subpages or a single page in the new row “Settings layout”.

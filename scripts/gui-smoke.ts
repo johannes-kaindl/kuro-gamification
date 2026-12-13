@@ -2297,9 +2297,10 @@ async function sektionDestruktiv(cdp: Cdp): Promise<void> {
   let mess: Messung | null = null;
   const quelle = `${uebersicht?.eigenes ? 'eigenes Einstellungen-Fenster' : 'Modal im Hauptfenster'}, alle Bereiche`;
   if (uebersicht !== null) {
-    const bereiche = (await zurUebersicht(uebersicht.cdp)).bereiche;
-    for (const bereich of bereiche) {
-      await oeffneBereich(uebersicht.cdp, bereich.name);
+    const oben = await zurUebersicht(uebersicht.cdp);
+    // Sprungmenü oder eine Seite (`abschnitte`): alle Bereiche stehen auf derselben Seite, je Bereich gemessen zählte jeden Knopf mehrfach.
+    for (const bereich of oben.art === 'abschnitte' ? [null] : oben.bereiche) {
+      if (bereich) await oeffneBereich(uebersicht.cdp, bereich.name);
       const m: Messung | null = await pollUntil<Messung>(uebersicht.cdp, messen(uebersicht.wurzel), 1500).catch(() => null);
       if (!m) continue;
       const bisher = mess as Messung | null;

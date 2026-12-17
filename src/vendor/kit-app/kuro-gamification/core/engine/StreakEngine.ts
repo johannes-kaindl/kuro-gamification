@@ -1,10 +1,11 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/core/engine/StreakEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/core/engine/StreakEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    StreakEngine — qualifying-day detection + freeze-token
    absorption. Pure: takes a Set of qualifying ISO dates.
    ========================================================== */
 import type { KuroSettings, KuroStreakBonusTier } from '../types';
-import { formatIso, formatYearMonth, parseIso } from '../utils/dateUtils';
+import { formatIso } from '../utils/dateUtils';
+import { addDays, isCalendarDay, parseIsoDay } from '../../../../kit/iso-date';
 
 export interface StreakInput {
   qualifyingDates: ReadonlySet<string>;
@@ -32,6 +33,12 @@ const WEEKDAY_KEYS = [
   'streakDayThu', 'streakDayFri', 'streakDaySat',
 ] as const;
 
+/** `Date.getDay()` of a valid day text (0 = Sunday). */
+function weekdayOf(day: string): number {
+  const p = parseIsoDay(day);
+  return p ? new Date(p.year, p.month - 1, p.day).getDay() : 0;
+}
+
 export class StreakEngine {
   /**
    * Forward replay from the first qualifying day to today — no stored state, so a
@@ -48,8 +55,7 @@ export class StreakEngine {
     if (!inp.settings.enableStreaks || inp.qualifyingDates.size === 0) return none;
 
     const [first = ''] = [...inp.qualifyingDates].sort();
-    const start = parseIso(first);
-    if (!start) return none;
+    if (!isCalendarDay(first)) return none;
 
     const todayIso = formatIso(inp.today);
     const tiers = inp.settings.streakBonus;
@@ -57,26 +63,21 @@ export class StreakEngine {
     let bonus = 0;
     let freezeUsed = 0;
     let tokens = perMonth;
-    let month = formatYearMonth(start);
+    let month = first.slice(0, 7);
 
-    // Calendar steps via setDate, not +86 400 000 ms: DST days are 23/25 h long.
-    for (
-      let cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-      formatIso(cursor) <= todayIso;
-      cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1)
-    ) {
-      const ym = formatYearMonth(cursor);
+    // Calendar steps on day texts (kit `iso-date`), not on Dates: no clock-change day of 23/25 h.
+    for (let ds = first; ds <= todayIso; ds = addDays(ds, 1)) {
+      const ym = ds.slice(0, 7);
       if (ym !== month) {
         month = ym;
         tokens = perMonth;
       }
-      const ds = formatIso(cursor);
       if (inp.qualifyingDates.has(ds)) {
         streak++;
         bonus += StreakEngine.bonusFor(streak, tiers) - StreakEngine.bonusFor(streak - 1, tiers);
       } else if (ds === todayIso) {
         // the running day is neutral until midnight
-      } else if (inp.neutralDates?.has(ds) || !inp.settings[WEEKDAY_KEYS[cursor.getDay()] ?? 'streakDaySun']) {
+      } else if (inp.neutralDates?.has(ds) || !inp.settings[WEEKDAY_KEYS[weekdayOf(ds)] ?? 'streakDaySun']) {
         // marked "no work" or an inactive weekday: neither counts nor breaks nor costs a token
       } else if (streak >= 1 && tokens > 0) {
         tokens--;

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/core/i18n.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/core/i18n.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    i18n — Kuros Texte im code-kit-i18n (benannte {var}-Platzhalter,
    Fallback currentLang → en → key). Die Sprache folgt der Einstellung

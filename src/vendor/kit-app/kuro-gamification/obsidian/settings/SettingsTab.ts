@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSettingsTab — Settings UI organized by section.
    Every escalating feature is individually toggleable.
@@ -28,7 +28,7 @@ import {
 import { openSidebarOnStartupSettingDefinition } from '../../../../kit-obsidian/sidebar-view';
 import type { KuroApp } from '../app';
 import { DEFAULT_SETTINGS } from '../../core/types';
-import { clampInt } from '../../../../kit/num';
+import { clampInt, parseNumberControl } from '../../../../kit/num';
 import { copyToClipboard } from '../../../../kit-obsidian/clipboard';
 import { githubHelpUrls } from '../../../../kit-obsidian/help-setting';
 import { linkSettingDefinitions } from '../../../../kit-obsidian/link-settings';
@@ -38,9 +38,9 @@ import { chatArchiveSettingDefinitions } from '../../../../kit-obsidian/chat-arc
 import { resolveChatArchiveStrings } from '../../../../kit/chat-archive-strings';
 import type { Lang, LogLevel } from '../../core/types';
 import { t } from '../../core/i18n';
-import { ExportDataModal, ImportDataModal } from '../modals/DataIoModal';
+import { exportData, importData } from '../modals/DataIoModal';
 import { ImportPackModal } from '../modals/PackIoModal';
-import { ResetDataModal } from '../modals/ResetDataModal';
+import { resetData } from '../modals/ResetDataModal';
 import { WelcomeModal } from '../modals/WelcomeModal';
 import { HelpModal } from '../modals/HelpModal';
 import { applyDestructive, confirmAction } from '../../../../kit-obsidian/confirm';
@@ -135,35 +135,35 @@ export class KuroSettingsTab extends PluginSettingTab {
       case 'weeklyDateFormat': s.weeklyDateFormat = String(value).trim(); break;
 
       case 'enableXpFromCheckboxes': s.enableXpFromCheckboxes = Boolean(value); break;
-      case 'xpPerCheckbox': s.xpPerCheckbox = clampInt(String(value), 0, 100, DEFAULT_SETTINGS.xpPerCheckbox); break;
-      case 'bonusFor50pct': s.bonusFor50pct = clampInt(String(value), 0, 999, DEFAULT_SETTINGS.bonusFor50pct); break;
-      case 'bonusFor75pct': s.bonusFor75pct = clampInt(String(value), 0, 999, DEFAULT_SETTINGS.bonusFor75pct); break;
-      case 'bonusFor90pct': s.bonusFor90pct = clampInt(String(value), 0, 999, DEFAULT_SETTINGS.bonusFor90pct); break;
+      case 'xpPerCheckbox': { const n = parseNumberControl(String(value), { min: 0, max: 100, integer: true }); if (n !== null) s.xpPerCheckbox = n; break; }
+      case 'bonusFor50pct': { const n = parseNumberControl(String(value), { min: 0, max: 999, integer: true }); if (n !== null) s.bonusFor50pct = n; break; }
+      case 'bonusFor75pct': { const n = parseNumberControl(String(value), { min: 0, max: 999, integer: true }); if (n !== null) s.bonusFor75pct = n; break; }
+      case 'bonusFor90pct': { const n = parseNumberControl(String(value), { min: 0, max: 999, integer: true }); if (n !== null) s.bonusFor90pct = n; break; }
       case 'pomodoroFrontmatterKey': s.pomodoroFrontmatterKey = String(value).trim() || DEFAULT_SETTINGS.pomodoroFrontmatterKey; break;
       case 'taskMatchField': s.taskMatchField = String(value).trim(); break;
       case 'taskMatchValue': s.taskMatchValue = String(value).trim(); break;
       case 'taskStatusField': s.taskStatusField = String(value).trim() || DEFAULT_SETTINGS.taskStatusField; break;
       case 'taskDoneValues': s.taskDoneValues = String(value).trim(); break;
-      case 'xpPerCompletedTask': s.xpPerCompletedTask = clampInt(String(value), 0, 999, DEFAULT_SETTINGS.xpPerCompletedTask); break;
-      case 'xpPerWorkSession': s.xpPerWorkSession = clampInt(String(value), 0, 999, DEFAULT_SETTINGS.xpPerWorkSession); break;
-      case 'xpPerBreakSession': s.xpPerBreakSession = clampInt(String(value), 0, 999, DEFAULT_SETTINGS.xpPerBreakSession); break;
+      case 'xpPerCompletedTask': { const n = parseNumberControl(String(value), { min: 0, max: 999, integer: true }); if (n !== null) s.xpPerCompletedTask = n; break; }
+      case 'xpPerWorkSession': { const n = parseNumberControl(String(value), { min: 0, max: 999, integer: true }); if (n !== null) s.xpPerWorkSession = n; break; }
+      case 'xpPerBreakSession': { const n = parseNumberControl(String(value), { min: 0, max: 999, integer: true }); if (n !== null) s.xpPerBreakSession = n; break; }
       case 'notifyXpGain': s.notifyXpGain = Boolean(value); break;
-      case 'pomodoroThreshold': s.pomodoroThreshold = clampInt(String(value), 1, 99, DEFAULT_SETTINGS.pomodoroThreshold); break;
-      case 'pomodoroBonus': s.pomodoroBonus = clampInt(String(value), 0, 999, DEFAULT_SETTINGS.pomodoroBonus); break;
+      case 'pomodoroThreshold': { const n = parseNumberControl(String(value), { min: 1, max: 99, integer: true }); if (n !== null) s.pomodoroThreshold = n; break; }
+      case 'pomodoroBonus': { const n = parseNumberControl(String(value), { min: 0, max: 999, integer: true }); if (n !== null) s.pomodoroBonus = n; break; }
 
       case 'enableXpFromWeekly': s.enableXpFromWeekly = Boolean(value); break;
       case 'weeklyReviewKey': s.weeklyReviewKey = String(value).trim() || DEFAULT_SETTINGS.weeklyReviewKey; break;
-      case 'weeklyReviewXp': s.weeklyReviewXp = clampInt(String(value), 0, 999, DEFAULT_SETTINGS.weeklyReviewXp); break;
+      case 'weeklyReviewXp': { const n = parseNumberControl(String(value), { min: 0, max: 999, integer: true }); if (n !== null) s.weeklyReviewXp = n; break; }
       case 'weeklyPlanningKey': s.weeklyPlanningKey = String(value).trim() || DEFAULT_SETTINGS.weeklyPlanningKey; break;
-      case 'weeklyPlanningXp': s.weeklyPlanningXp = clampInt(String(value), 0, 999, DEFAULT_SETTINGS.weeklyPlanningXp); break;
+      case 'weeklyPlanningXp': { const n = parseNumberControl(String(value), { min: 0, max: 999, integer: true }); if (n !== null) s.weeklyPlanningXp = n; break; }
 
       case 'enableStreaks': s.enableStreaks = Boolean(value); break;
       case 'streakQualifyThreshold': {
-        const n = Number.parseFloat(String(value));
-        s.streakQualifyThreshold = Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : DEFAULT_SETTINGS.streakQualifyThreshold;
+        const n = parseNumberControl(String(value), { min: 0, max: 1 });
+        if (n !== null) s.streakQualifyThreshold = n;
         break;
       }
-      case 'streakFreezeTokensPerMonth': s.streakFreezeTokensPerMonth = clampInt(String(value), 0, 31, DEFAULT_SETTINGS.streakFreezeTokensPerMonth); break;
+      case 'streakFreezeTokensPerMonth': { const n = parseNumberControl(String(value), { min: 0, max: 31, integer: true }); if (n !== null) s.streakFreezeTokensPerMonth = n; break; }
       case 'streakDayMon': s.streakDayMon = Boolean(value); break;
       case 'streakDayTue': s.streakDayTue = Boolean(value); break;
       case 'streakDayWed': s.streakDayWed = Boolean(value); break;
@@ -177,7 +177,7 @@ export class KuroSettingsTab extends PluginSettingTab {
       case 'enableLore': s.enableLore = Boolean(value); break;
 
       case 'enableLoot': s.enableLoot = Boolean(value); break;
-      case 'lootOptionsCount': s.lootOptionsCount = clampInt(String(value), 1, 9, DEFAULT_SETTINGS.lootOptionsCount); break;
+      case 'lootOptionsCount': { const n = parseNumberControl(String(value), { min: 1, max: 9, integer: true }); if (n !== null) s.lootOptionsCount = n; break; }
 
       case 'enableXpFromHabits': s.enableXpFromHabits = Boolean(value); break;
 
@@ -654,13 +654,13 @@ export class KuroSettingsTab extends PluginSettingTab {
         { name: '', render: (setting) => { settingBodyHost(setting).createEl('p', { cls: 'kuro-packs-desc', text: t('set.advanced.dataScope') }); } },
         { name: t('set.advanced.export'),
           render: (setting) => { setting.addButton((b) => b.setButtonText(t('btn.export'))
-            .onClick(() => new ExportDataModal(this.app, this.kuro).open())); } },
+            .onClick(() => void exportData(this.app, this.kuro))); } },
         { name: t('set.advanced.import'),
           render: (setting) => { setting.addButton((b) => b.setButtonText(t('btn.import'))
-            .onClick(() => new ImportDataModal(this.app, this.kuro).open())); } },
+            .onClick(() => void importData(this.app, this.kuro))); } },
         { name: t('set.advanced.reset'),
           render: (setting) => { setting.addButton((b) => applyDestructive(b.setButtonText(t('btn.reset')))
-            .onClick(() => new ResetDataModal(this.app, this.kuro).open())); } },
+            .onClick(() => void resetData(this.app, this.kuro))); } },
       ],
     };
   }

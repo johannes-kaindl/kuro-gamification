@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/obsidian/modals/PackIoModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/obsidian/modals/PackIoModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    PackIoModal — import/export a focused KuroPack (loot/lore).
    Separate from DataIoModal (full-state backup): this never
@@ -7,7 +7,7 @@
 import { Modal, type App, Notice } from 'obsidian';
 import type { KuroApp } from '../app';
 import { t } from '../../core/i18n';
-import { copyToClipboard } from '../../../../kit-obsidian/clipboard';
+import { showText } from '../../../../kit-obsidian/show-text';
 import { validatePack, type PackIssue } from '../../core/engine/PackValidator';
 import { importPack } from '../../core/utils/packLibrary';
 import { readJsonFile } from '../utils/fileIo';
@@ -97,39 +97,22 @@ export class ImportPackModal extends Modal {
   onClose(): void { this.contentEl.empty(); }
 }
 
-export class ExportPackModal extends Modal {
-  constructor(app: App, private readonly plugin: KuroApp) { super(app); }
-
-  onOpen(): void {
-    const s = this.plugin.data.settings;
-    this.titleEl.setText(t('modal.pack.export.title'));
-    const c = this.contentEl;
-    c.empty();
-    c.createEl('p', { text: t('modal.pack.export.intro') });
-
-    const pack: KuroPack = {
-      kuroPack: 1,
-      name: 'My Kuro Pack',
-      loot: s.customLootPool ?? defaultLootPool(s.language),
-      lore: s.customLore ?? defaultLore(s.language),
-      habits: s.habits,
-    };
-    const ta = c.createEl('textarea', { cls: 'kuro-data-io', attr: { rows: '14', readonly: 'readonly', spellcheck: 'false' } });
-    ta.value = JSON.stringify(pack, null, 2);
-
-    const footer = c.createDiv({ cls: 'kuro-modal-footer' });
-    const copy = footer.createEl('button', { cls: 'kuro-btn kuro-btn-primary', text: t('modal.pack.export.copy') });
-    copy.addEventListener('click', () => {
-      void copyToClipboard(ta.value, {
-        copiedMessage: t('modal.pack.export.copied'),
-        // s. DataIoModal: `ta.select()` statt einer Fehler-Notice.
-        failedMessage: null,
-        onFailed: () => ta.select(),
-      });
-    });
-    footer.createEl('button', { cls: 'kuro-btn', text: t('modal.pack.close') })
-      .addEventListener('click', () => this.close());
-  }
-
-  onClose(): void { this.contentEl.empty(); }
+/** Shows the current loot, lore and habits as a pack; a failed copy selects the text (see `exportData`). */
+export function exportPack(app: App, plugin: KuroApp): Promise<void> {
+  const s = plugin.data.settings;
+  const pack: KuroPack = {
+    kuroPack: 1,
+    name: 'My Kuro Pack',
+    loot: s.customLootPool ?? defaultLootPool(s.language),
+    lore: s.customLore ?? defaultLore(s.language),
+    habits: s.habits,
+  };
+  return showText(app, {
+    title: t('modal.pack.export.title'),
+    message: t('modal.pack.export.intro'),
+    text: JSON.stringify(pack, null, 2),
+    copyLabel: t('modal.pack.export.copy'),
+    copiedMessage: t('modal.pack.export.copied'),
+    closeLabel: t('modal.pack.close'),
+  });
 }

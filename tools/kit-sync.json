@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.153.0"
+      "ref": "0.159.2"
     },
     "code-kit": {
-      "ref": "0.124.0"
+      "ref": "0.129.2"
     }
   },
   "targets": [
@@ -58,7 +58,15 @@
         "embed-prefix",
         "run-slot",
         "llm-answer",
-        "decode-entities"
+        "decode-entities",
+        "frontmatter-field",
+        "iso-date",
+        "json-value",
+        "list-summary",
+        "loopback",
+        "seeded-random",
+        "string-list",
+        "validate-input"
       ]
     },
     {
@@ -165,7 +173,11 @@
         "chat-error-text",
         "number-setting",
         "setting-status",
-        "shared-settings"
+        "shared-settings",
+        "choice-modal",
+        "file-dialog",
+        "prompt-text",
+        "show-text"
       ],
       "rewrite": [
         [

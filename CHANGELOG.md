@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Security
+
+- The endpoint key is only sent over https, to this device, or when the endpoint is allowed in the LLM Endpoint Manager.
+
 ## [1.27.0] — 2026-12-13
 
 ### Changed

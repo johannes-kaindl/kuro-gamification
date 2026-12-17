@@ -1,12 +1,11 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* Die eigenen Regeln der App. Das Kit injiziert kein CSS: die Hülle baut ihre „styles.css“ aus diesen vier Konstanten und denen der Kit-Bausteine, in dieser
  * Reihenfolge: KURO_GAMIFICATION_CSS, COLLAPSIBLE, HUB, KURO_GAMIFICATION_HUB_CSS, STREAM_AREA, COPY_BUTTON, KURO_GAMIFICATION_CONTEXT_CSS, ENDPOINT_LIST,
- * KURO_GAMIFICATION_SOURCES_CSS, dann die übrigen Bausteine. Die Plätze sind die der früheren „styles.css“ des Plugins: bei gleicher Spezifität entscheidet die
+ * KURO_GAMIFICATION_SOURCES_CSS, dann die übrigen Bausteine (seit W48 auch SHOW_TEXT_CSS und PROMPT_TEXT_CSS: Export- und Import-Dialoge der Daten). Die Plätze sind die der früheren „styles.css“ des Plugins: bei gleicher Spezifität entscheidet die
  * Reihenfolge („.kuro-hub“ überschreibt „.okit-hub-root“). Die Optik (CRT/Phosphor) liegt im optionalen Snippet; diese Regeln sind nur Aufbau. */
 
 export const KURO_GAMIFICATION_CSS = `
 /* ── Utility ──────────────────────────────────────────── */
-.kuro-hidden { display: none; }
 
 /* ── Sidebar root ─────────────────────────────────────── */
 /* height:100% + overflow:hidden bounds the panel to the leaf instead of the

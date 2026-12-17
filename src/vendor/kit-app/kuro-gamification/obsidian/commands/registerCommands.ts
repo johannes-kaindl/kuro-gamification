@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/obsidian/commands/registerCommands.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/obsidian/commands/registerCommands.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    registerCommands — wires up Plugin.addCommand for everything
    surfaced via the command palette.
@@ -7,9 +7,9 @@ import { MarkdownView, Notice, type Editor } from 'obsidian';
 import type { KuroApp } from '../app';
 import { LoreRevealModal } from '../modals/LoreRevealModal';
 import { AdjustXpModal } from '../modals/AdjustXpModal';
-import { ExportDataModal, ImportDataModal } from '../modals/DataIoModal';
-import { ImportPackModal, ExportPackModal } from '../modals/PackIoModal';
-import { ResetDataModal } from '../modals/ResetDataModal';
+import { exportData, importData } from '../modals/DataIoModal';
+import { ImportPackModal, exportPack } from '../modals/PackIoModal';
+import { resetData } from '../modals/ResetDataModal';
 import { WelcomeModal } from '../modals/WelcomeModal';
 import { LoreEngine } from '../../core/engine/LoreEngine';
 import { t } from '../../core/i18n';
@@ -134,13 +134,13 @@ export function registerCommands(plugin: KuroApp): void {
   plugin.addCommand({
     id: 'export-data',
     name: t('cmd.exportData'),
-    callback: () => new ExportDataModal(plugin.app, plugin).open(),
+    callback: () => void exportData(plugin.app, plugin),
   });
 
   plugin.addCommand({
     id: 'import-data',
     name: t('cmd.importData'),
-    callback: () => new ImportDataModal(plugin.app, plugin).open(),
+    callback: () => void importData(plugin.app, plugin),
   });
 
   plugin.addCommand({
@@ -152,12 +152,12 @@ export function registerCommands(plugin: KuroApp): void {
   plugin.addCommand({
     id: 'export-pack',
     name: t('cmd.exportPack'),
-    callback: () => new ExportPackModal(plugin.app, plugin).open(),
+    callback: () => void exportPack(plugin.app, plugin),
   });
 
   plugin.addCommand({
     id: 'reset-data',
     name: t('cmd.resetData'),
-    callback: () => new ResetDataModal(plugin.app, plugin).open(),
+    callback: () => void resetData(plugin.app, plugin),
   });
 }

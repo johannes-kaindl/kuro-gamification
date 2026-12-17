@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/obsidian/persistence/VaultReader.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/obsidian/persistence/VaultReader.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    VaultReader — reads daily/weekly notes from the vault and
    produces engine-ready DailyInput[] / WeeklyInput[].
@@ -6,6 +6,7 @@
    ========================================================== */
 import { type App, TFile, TFolder, normalizePath } from 'obsidian';
 import { callableMoment } from '../../../../kit-obsidian/moment';
+import { dailyNoteDate } from '../../../../kit-obsidian/daily-notes';
 import { countCheckboxes, type CheckboxStats } from '../../core/utils/checkboxes';
 import type { DailyInput, WeeklyInput } from '../../core/engine/XpEngine';
 import type { Logger } from '../../core/utils/logger';
@@ -28,14 +29,6 @@ export interface VaultReadOptions {
  *  `error`-Typ: 1.13.0 bekam dafuer vier `no-unsafe-*`-Befunde und „Satisfactory“). */
 const parseStrict = (input: string, format: string, strict: boolean): { isValid(): boolean; format(f: string): string } =>
   callableMoment(input, format, strict);
-
-/** Name (ohne `.md`) → interner Schluessel, oder `null`, wenn er nicht zum Format passt. Streng:
- *  `13-14-2026` ist kein Datum. Wochen werden ueber das ISO-Wochenjahr (`GGGG`) benannt, damit der
- *  Jahreswechsel nicht in die falsche Woche rutscht. */
-function keyFromName(name: string, format: string, internal: string): string | null {
-  const m = parseStrict(name, format, true);
-  return m.isValid() ? m.format(internal) : null;
-}
 
 /** Interner Schluessel → Dateiname (ohne `.md`) im Format des Vaults. */
 function nameFromKey(key: string, format: string, internal: string): string {
@@ -120,11 +113,11 @@ export class VaultReader {
     return this.app.vault.getAbstractFileByPath(normalizePath(`${opts.dailyFolder}/${name}.md`));
   }
 
-  /** Schluessel einer Notiz: der Pfad unter dem Ordner (Formate mit Unterordnern wie `YYYY/MM/DD`), sonst der Dateiname. */
+  /** Schluessel einer Notiz (`YYYY-MM-DD` oder ISO-Woche), oder `null`, wenn der Pfad nicht zum Format passt. Gelesen wird streng, zuerst der Pfad unter dem Ordner
+   *  (Formate mit Unterordnern wie `YYYY/MM/DD`), dann der Dateiname (Kit `dailyNoteDate`). */
   private keyFor(f: TFile, folder: TFolder, format: string, internal: string): string | null {
-    const prefix = `${folder.path}/`;
-    const rel = f.path.startsWith(prefix) ? f.path.slice(prefix.length, -'.md'.length) : f.basename;
-    return keyFromName(rel, format, internal) ?? keyFromName(f.basename, format, internal);
+    const date = dailyNoteDate({ folder: folder.path, format }, f.path);
+    return date === null ? null : callableMoment(date).format(internal);
   }
 
   private findFolder(path: string): TFolder | null {

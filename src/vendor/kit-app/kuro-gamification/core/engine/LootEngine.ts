@@ -1,11 +1,11 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/core/engine/LootEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/core/engine/LootEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    LootEngine — deterministic loot picks + tier resolution.
    Pure functions only.
    ========================================================== */
 import type { KuroLootDrop, KuroLootTier, KuroSettings } from '../types';
 import { defaultLootPool } from '../data/default-loot-pool';
-import { seededShuffle } from '../utils/seededRandom';
+import { seededShuffle } from '../../../../kit/seeded-random';
 
 export class LootEngine {
   /** How many drops the user has earned vs. redeemed. */

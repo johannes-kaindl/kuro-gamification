@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -37,7 +37,8 @@ import {
 import {
   pomodoroBonusSuppressed, shouldNotifyGain, type TaskNotesInput,
 } from '../core/engine/TaskNotesXp';
-import { todayIso, isIsoDate, isIsoWeek } from '../core/utils/dateUtils';
+import { todayIso, isIsoWeek } from '../core/utils/dateUtils';
+import { isCalendarDay } from '../../../kit/iso-date';
 import { fmtNum } from '../core/utils/progressBar';
 import { t, setLang } from '../core/i18n';
 import { defaultHabits } from '../core/data/default-habits';
@@ -228,7 +229,7 @@ export class KuroApp {
     const inDaily = isInFolder(file.path, s.dailyFolder.trim());
     const inWeekly = isInFolder(file.path, s.weeklyFolder.trim());
     if (!inDaily && !inWeekly) return;
-    if (inDaily && !isIsoDate(file.basename)) return;
+    if (inDaily && !isCalendarDay(file.basename)) return;
     if (inWeekly && !isIsoWeek(file.basename)) return;
     this.debouncedRefresh();
   }

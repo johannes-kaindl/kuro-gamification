@@ -1,61 +1,36 @@
-// vendored from obsidian-kit@0.153.0, src/apps/kuro-gamification/obsidian/modals/ResetDataModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/obsidian/modals/ResetDataModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
-   ResetDataModal — destructive operation, double-confirm.
+   resetData — destructive operation, double-confirm, on the kit's
+   `askChoice` (two dialogs in a row; the second button is destructive).
    ========================================================== */
-import { Modal, type App, Notice } from 'obsidian';
+import { Notice, type App } from 'obsidian';
 import type { KuroApp } from '../app';
 import { DEFAULT_PLUGIN_DATA } from '../../core/types';
 import { t } from '../../core/i18n';
 import { detectLang } from '../language';
+import { askChoice } from '../../../../kit-obsidian/choice-modal';
 
-export class ResetDataModal extends Modal {
-  private firstConfirmed = false;
-
-  constructor(app: App, private readonly plugin: KuroApp) {
-    super(app);
+/** Asks twice; resolves when the reset ran or the user backed out. */
+export async function resetData(app: App, plugin: KuroApp): Promise<void> {
+  const base = {
+    title: t('modal.reset.title'),
+    message: t('modal.reset.body', {
+      drops: plugin.data.redeemedDrops.length,
+      adj: plugin.data.manualXpAdjustments.length,
+      lore: plugin.data.unlockedLore.length,
+    }),
+    cancelLabel: t('modal.redeem.cancel'),
+  };
+  if (await askChoice(app, { ...base, options: [{ value: 'first', label: t('modal.reset.confirm1') }] }) !== 'first') return;
+  if (await askChoice(app, { ...base, options: [{ value: 'reset', label: t('modal.reset.confirm2'), destructive: true }] }) !== 'reset') return;
+  // eigene Kopie von DEFAULT_PLUGIN_DATA, damit keine geteilten Arrays mutiert werden
+  const fresh = structuredClone(DEFAULT_PLUGIN_DATA);
+  fresh.settings.language = detectLang(); // D1: die Sprache folgt Obsidian, auch nach dem Zurücksetzen
+  plugin.data = fresh;
+  await plugin.persist();
+  plugin.refreshSettingsOverview();
+  await plugin.refreshStatus(true);
+  if (plugin.data.settings.enableNotices) {
+    new Notice(t('modal.reset.success'));
   }
-
-  onOpen(): void {
-    this.titleEl.setText(t('modal.reset.title'));
-    this.render();
-  }
-
-  private render(): void {
-    this.contentEl.empty();
-    const body = this.contentEl.createEl('p');
-    body.setText(t('modal.reset.body', {
-      drops: this.plugin.data.redeemedDrops.length,
-      adj: this.plugin.data.manualXpAdjustments.length,
-      lore: this.plugin.data.unlockedLore.length,
-    }));
-
-    const footer = this.contentEl.createDiv({ cls: 'kuro-modal-footer' });
-    const cancelBtn = footer.createEl('button', { cls: 'kuro-btn', text: t('modal.redeem.cancel') });
-    cancelBtn.addEventListener('click', () => this.close());
-
-    if (!this.firstConfirmed) {
-      const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-warning', text: t('modal.reset.confirm1') });
-      okBtn.addEventListener('click', () => {
-        this.firstConfirmed = true;
-        this.render();
-      });
-    } else {
-      const okBtn = footer.createEl('button', { cls: 'kuro-btn kuro-btn-danger', text: t('modal.reset.confirm2') });
-      okBtn.addEventListener('click', () => { void (async () => {
-        // eigene Kopie von DEFAULT_PLUGIN_DATA, damit keine geteilten Arrays mutiert werden
-        const fresh = structuredClone(DEFAULT_PLUGIN_DATA);
-        fresh.settings.language = detectLang(); // D1: die Sprache folgt Obsidian, auch nach dem Zurücksetzen
-        this.plugin.data = fresh;
-        await this.plugin.persist();
-        this.plugin.refreshSettingsOverview();
-        await this.plugin.refreshStatus(true);
-        if (this.plugin.data.settings.enableNotices) {
-          new Notice(t('modal.reset.success'));
-        }
-        this.close();
-      })(); });
-    }
-  }
-
-  onClose(): void { this.contentEl.empty(); }
 }

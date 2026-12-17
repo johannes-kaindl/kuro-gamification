@@ -28,6 +28,8 @@ const SOURCES = [
   [`${KIT}/chat-window.ts`, "CHAT_WINDOW_CSS"],
   [`${KIT}/chat-archive-css.ts`, "CHAT_ARCHIVE_CSS"],
   [`${KIT}/setting-body-host.ts`, "SETTING_BODY_HOST_CSS"],
+  [`${KIT}/show-text.ts`, "SHOW_TEXT_CSS"],
+  [`${KIT}/prompt-text.ts`, "PROMPT_TEXT_CSS"],
 ];
 
 export function buildStyles() {

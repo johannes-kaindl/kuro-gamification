@@ -2490,8 +2490,8 @@ async function main(): Promise<void> {
   const cleanupState = async (): Promise<void> => {
     await removeFakeManager(cdp).catch(() => undefined);
     if (vorwert !== null) {
-      const zurueck = await cdp
-        .evaluate<boolean>(`
+      const abweichend = await cdp
+        .evaluate<string[] | null>(`
           const p = app.plugins.plugins[${JSON.stringify(PLUGIN_ID)}];
           p.data.settings = JSON.parse(${JSON.stringify(vorwert)});
           p.chatHistory = { entries: [], nextId: 1 };
@@ -2501,13 +2501,21 @@ async function main(): Promise<void> {
           await p.activateSidebar();
           const pfad = app.vault.configDir + "/plugins/${PLUGIN_ID}/data.json";
           const roh = await app.vault.adapter.read(pfad);
-          return JSON.stringify(JSON.parse(roh).settings) === ${JSON.stringify(vorwert)};
+          // Schlüsselweise, damit die Meldung den abweichenden Schlüssel NENNT (Task „GUI-Smoke meldet beim Zurückschreiben …“).
+          const gelesen = JSON.parse(roh).settings;
+          const soll = JSON.parse(${JSON.stringify(vorwert)});
+          // language gehört der Laufzeit (folgt Obsidian) und steht nie in der data.json (DataStore.save, D1): im Vorwert-Schnappschuss ist sie da, in der Datei nie.
+          delete soll.language;
+          const schluessel = [...new Set([...Object.keys(soll), ...Object.keys(gelesen)])];
+          return schluessel.filter((k) => JSON.stringify(soll[k]) !== JSON.stringify(gelesen[k]));
         `)
-        .catch(() => false);
+        .catch(() => null);
       console.log(
-        zurueck
-          ? 'Einstellungen zurückgeschrieben — byte-gleich zum Vorwert.'
-          : '⚠️  ABWEICHUNG beim Zurückschreiben der Einstellungen — data.json prüfen!',
+        abweichend === null
+          ? '⚠️  Zurückschreiben der Einstellungen nicht prüfbar (Auswertung geworfen) — data.json prüfen!'
+          : abweichend.length === 0
+            ? 'Einstellungen zurückgeschrieben — schlüsselweise gleich zum Vorwert.'
+            : `⚠️  ABWEICHUNG beim Zurückschreiben der Einstellungen in: ${abweichend.join(', ')} — data.json prüfen!`,
       );
     }
   };

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> **Workspace-Standards (maintainer-lokal):** Die verbindliche Leitkonvention steht in `_docs/CONVENTIONS.md` im Multi-Projekt-Workspace des Maintainers, `../../../workspace/_docs` relativ zu diesem Repo — nicht Teil dieses Repos, ignorieren falls im Klon nicht vorhanden. Modell comply-or-explain.
+> **Workspace-Standards (maintainer-lokal):** Die verbindliche Leitkonvention steht in `_docs/CONVENTIONS.md` im Multi-Projekt-Workspace des Maintainers, `../../workspace/_docs` relativ zu diesem Repo — nicht Teil dieses Repos, ignorieren falls im Klon nicht vorhanden. Modell comply-or-explain.
 
 Conventions for AI agents (Claude Code, Codex, …) working on this repository.
 
@@ -50,17 +50,17 @@ Projektspezifische Konventionen hier. Workspace-weite Standards: siehe `_docs/CO
 - Bevor du die TaskNotes-Quellen, XP, Streak oder den Notiz-Parser (`src/vendor/kit-app/kuro-gamification/obsidian/utils/taskNotesBridge.ts`, `src/vendor/kit-app/kuro-gamification/core/engine/`, `src/vendor/kit-app/kuro-gamification/obsidian/persistence/VaultReader.ts`) anfasst: `.claude/rules/tasknotes-und-streak.md`.
 - Bevor du den Einstellungs-Tab (`src/vendor/kit-app/kuro-gamification/obsidian/settings/`) oder die Pack-Ablage änderst: `.claude/rules/settings-tab.md`.
 - Bevor du `src/vendor/kit-app/kuro-gamification/obsidian/app.ts` (Lade-Reihenfolge, Vault-Ereignisse) oder `src/main.ts` änderst: `.claude/rules/onload-und-vault.md`.
-- Bevor du `scripts/gui-smoke.ts` oder `scripts/shots.ts` änderst: `.claude/rules/smoke-treiber.md`, `docs/SMOKE.md` und im Dach `../../.claude/rules/gui-smoke-treiber.md`, `../../.claude/rules/obsidian-instanz.md`, `../../.claude/rules/cdp-lock.md`.
+- Bevor du `scripts/gui-smoke.ts` oder `scripts/shots.ts` änderst: `.claude/rules/smoke-treiber.md`, `docs/SMOKE.md` und im Dach `../.claude/rules/gui-smoke-treiber.md`, `../.claude/rules/obsidian-instanz.md`, `../.claude/rules/cdp-lock.md`.
 - Bevor du `tools/kit-sync.json` oder etwas unter `src/vendor/` änderst (zwei Quellen, nie von Hand): `.claude/rules/vendoring.md`.
-- Vor einem Release oder am Submission-Gate (`src/vendor/kit-app/kuro-gamification/core/engine/SubmissionGate.ts`): `.claude/rules/release-und-gate.md` und im Dach `../../.claude/rules/release-und-store.md`; `npm run release` fährt der Master.
-- Bevor du die Optik als Vault-Snippet (`docs/aesthetic-css.*.md`) oder `styles.css` änderst: `.claude/rules/aesthetic-css.md`, dazu im Dach `../../.claude/rules/store-css.md`.
+- Vor einem Release oder am Submission-Gate (`src/vendor/kit-app/kuro-gamification/core/engine/SubmissionGate.ts`): `.claude/rules/release-und-gate.md` und im Dach `../.claude/rules/release-und-store.md`; `npm run release` fährt der Master.
+- Bevor du die Optik als Vault-Snippet (`docs/aesthetic-css.*.md`) oder `styles.css` änderst: `.claude/rules/aesthetic-css.md`, dazu im Dach `../.claude/rules/store-css.md`.
 - Bevor du eine Altentscheidung übernimmst (Store-Gate, deklarative Einstellungen, Herkunft des Repos): `docs/internal/decisions.md`.
 
 ## Memory
 
 Projekt-Memory unter `~/.claude/projects/<slug>/memory/` (Index: `MEMORY.md`). Session-Handoff unter `.remember/` (gitignored).
 
-- **SDD-Artefakte (seit 2026-07-16): Cockpit, nicht Repo** — Specs, Pläne und Task-Reports leben im Coding-Cockpit des Maintainers (`$VAULT/25_Coding/obsidian-plugins/kuro-gamification/_SDD/`, CORE-META-14, maintainer-lokal); `docs/superpowers/` gibt es im Repo nicht mehr, nichts Neues dort ablegen. Das Repo behält die Design-Essenz in `docs/internal/` und `CHANGELOG.md`.
+- **SDD-Artefakte (seit 2026-07-16): Cockpit, nicht Repo** — Specs, Pläne und Task-Reports leben im Coding-Cockpit des Maintainers (`$VAULT/25_Coding/kuro-gamification/_SDD/`, CORE-META-14, maintainer-lokal); `docs/superpowers/` gibt es im Repo nicht mehr, nichts Neues dort ablegen. Das Repo behält die Design-Essenz in `docs/internal/` und `CHANGELOG.md`.
 - **Nie im Repo:** absolute Pfade außerhalb des Repos (`/Users/…`, Vault-Pfade) — Platzhalter nutzen (`$VAULT/…`, `~/…`, repo-relativ). Herkunftsnachweise als Repo-Name + `Datei:Zeile` sind dagegen erwünscht. Gate: `scripts/check-no-abs-paths.mjs` (Teil von `npm test`).
 
 ## Abweichungen von der Leitkonvention
@@ -71,6 +71,6 @@ Projekt-Memory unter `~/.claude/projects/<slug>/memory/` (Index: `MEMORY.md`). S
 
 Dieses Repo liegt unter dem Koordinations-Dach `obsidian-plugins/` (das Eltern-Verzeichnis `../` dieses Repos).
 
-**Vor dem Lösen eines Problems:** `../../AGENTS.md` (Kit-first-Regel) und `../../REGISTRY.md` (Lösungs-Registry) prüfen — viele Probleme sind in Nachbar-Plugins oder im `obsidian-kit` bereits gelöst.
+**Vor dem Lösen eines Problems:** `../AGENTS.md` (Kit-first-Regel) und `../REGISTRY.md` (Lösungs-Registry) prüfen — viele Probleme sind in Nachbar-Plugins oder im `obsidian-kit` bereits gelöst.
 
-**Vor jeder UI-Arbeit** (Views, Modals, Settings-Tabs, CSS): `../../UI-STANDARD.md` ist verbindlich (Obsidian-nativ first, ein Frontend pro Plugin, nur Theme-CSS-Variablen).
+**Vor jeder UI-Arbeit** (Views, Modals, Settings-Tabs, CSS): `../UI-STANDARD.md` ist verbindlich (Obsidian-nativ first, ein Frontend pro Plugin, nur Theme-CSS-Variablen).

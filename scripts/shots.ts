@@ -3,7 +3,7 @@
  * gegen ein **laufendes** Obsidian auf.
  *
  * Die Brücke, die Aufnahme-Primitive und der Vault-Bau kommen zentral aus
- * `../../tools/obsidian-cdp/`; im Repo liegt nur das Rezept — welches Bild was zeigt — und
+ * `../tools/obsidian-cdp/`; im Repo liegt nur das Rezept — welches Bild was zeigt — und
  * das Fixture unter `docs/images/fixture/`.
  *
  * ## Ablauf (Zweitinstanz, eigenes Profil, eigener Port — die reguläre Instanz wird nie angefasst)
@@ -57,10 +57,10 @@ import {
   schliesseDialog,
   schliesseEinstellungen,
   setAppConfig,
-} from '../../../tools/obsidian-cdp/cdp.js';
-import { type Rect, boxOf, capture, setWindowSize, withMetrics, writeShot } from '../../../tools/obsidian-cdp/shot.js';
-import { buildVault, requireEigenerBuild, stagingVaultDir } from '../../../tools/obsidian-cdp/vault.js';
-import { startLlmStub } from '../../../tools/obsidian-cdp/llm-stub.js';
+} from '../../tools/obsidian-cdp/cdp.js';
+import { type Rect, boxOf, capture, setWindowSize, withMetrics, writeShot } from '../../tools/obsidian-cdp/shot.js';
+import { buildVault, requireEigenerBuild, stagingVaultDir } from '../../tools/obsidian-cdp/vault.js';
+import { startLlmStub } from '../../tools/obsidian-cdp/llm-stub.js';
 import { DEFAULT_HABITS_EN } from '../src/vendor/kit-app/kuro-gamification/core/data/default-habits';
 
 const REPO_NAME = 'kuro-gamification';

@@ -23,9 +23,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv, exit } from 'node:process';
 
-import { Cdp, attachTo, bereiteInstanzVor, requireVisible } from '../../tools/obsidian-cdp/cdp.js';
-import { startLlmStub } from '../../tools/obsidian-cdp/llm-stub.js';
-import { capture } from '../../tools/obsidian-cdp/shot.js';
+import { Cdp, attachTo, bereiteInstanzVor, requireVisible } from '../../../tools/obsidian-cdp/cdp.js';
+import { startLlmStub } from '../../../tools/obsidian-cdp/llm-stub.js';
+import { capture } from '../../../tools/obsidian-cdp/shot.js';
 
 const PLUGIN_ID = 'kuro-gamification';
 const VIEW_TYPE = 'kuro-status-view';

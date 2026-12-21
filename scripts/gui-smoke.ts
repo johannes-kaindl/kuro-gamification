@@ -24,7 +24,7 @@
  * npm run build && OBSIDIAN_PLUGIN_DIR="$STAGING_VAULTS_DIR/kuro-gamification/.obsidian/plugins/kuro-gamification" npm run deploy
  * export REPO=kuro-gamification PORT=9401 OHNE_SETUP=1 \
  *   && python3 ~/.claude/hooks/obsidian-cdp-lock.py acquire --label kuro-gamification --intent "GUI-Smoke :9401" --exclusive focus --port 9401 --ttl 900 \
- *   && ../tools/obsidian-cdp/messlauf.sh
+ *   && ../../tools/obsidian-cdp/messlauf.sh
  * ```
  *
  * Der erste Lauf nach dem Anlegen eines Profils ist ein Aufwärmlauf und zählt nicht. `--vault` ist
@@ -47,15 +47,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 
-import { Cdp, attachTo, beimAbbruch, bereiteInstanzVor, entferneFakeManager, installFakeManager as installZentralFakeManager, istAbgebrochen, oeffneBereich, oeffnePluginEinstellungen, pollUntil, requireVisible, schliesseEinstellungen as schliesseEinstellungenZentral, zurUebersicht } from '../../tools/obsidian-cdp/cdp.js';
-import { messeFolge, zeichneFolge } from '../../tools/obsidian-cdp/folge.js';
-import { istZerstoerendJs } from '../../tools/obsidian-cdp/knoepfe.js';
-import { gegenprobeErreichbarkeit, gegenprobeFokus, messeDenkblockKopierbar, messeErreichbarkeit, messeFokusErhalt, mitHoehe, zeichneDenkblock, zeichnePflicht, type PflichtTeilurteil } from '../../tools/obsidian-cdp/pflichtpunkte.js';
-import { echoText, startLlmStub } from '../../tools/obsidian-cdp/llm-stub.js';
-import { createBilanz, parseArgs, runDriver } from '../../tools/obsidian-cdp/bilanz.js';
-import { buildHerkunft, requireEigenerBuild } from '../../tools/obsidian-cdp/vault.js';
-import { boxOf, capture } from '../../tools/obsidian-cdp/shot.js';
-import { lehneLaunchAb } from "../../tools/obsidian-cdp/zweitinstanz.js";
+import { Cdp, attachTo, beimAbbruch, bereiteInstanzVor, entferneFakeManager, installFakeManager as installZentralFakeManager, istAbgebrochen, oeffneBereich, oeffnePluginEinstellungen, pollUntil, requireVisible, schliesseEinstellungen as schliesseEinstellungenZentral, zurUebersicht } from '../../../tools/obsidian-cdp/cdp.js';
+import { messeFolge, zeichneFolge } from '../../../tools/obsidian-cdp/folge.js';
+import { istZerstoerendJs } from '../../../tools/obsidian-cdp/knoepfe.js';
+import { gegenprobeErreichbarkeit, gegenprobeFokus, messeDenkblockKopierbar, messeErreichbarkeit, messeFokusErhalt, mitHoehe, zeichneDenkblock, zeichnePflicht, type PflichtTeilurteil } from '../../../tools/obsidian-cdp/pflichtpunkte.js';
+import { echoText, startLlmStub } from '../../../tools/obsidian-cdp/llm-stub.js';
+import { createBilanz, parseArgs, runDriver } from '../../../tools/obsidian-cdp/bilanz.js';
+import { buildHerkunft, requireEigenerBuild } from '../../../tools/obsidian-cdp/vault.js';
+import { boxOf, capture } from '../../../tools/obsidian-cdp/shot.js';
+import { lehneLaunchAb } from "../../../tools/obsidian-cdp/zweitinstanz.js";
 import { de } from '../src/vendor/kit-app/kuro-gamification/core/strings-de';
 import { en } from '../src/vendor/kit-app/kuro-gamification/core/strings-en';
 
@@ -1839,7 +1839,7 @@ async function sektionGemma(cdp: Cdp): Promise<void> {
     );
     const shotDir = process.env.SMOKE_SHOT_DIR;
     if (shotDir && mid !== null) {
-      const { boxOf, capture } = await import('../../tools/obsidian-cdp/shot.js');
+      const { boxOf, capture } = await import('../../../tools/obsidian-cdp/shot.js');
       const box = await boxOf(cdp, `.okit-chat-log`, 12);
       if (box) { mkdirSync(shotDir, { recursive: true }); writeFileSync(join(shotDir, 'gemma-antwort.png'), await capture(cdp, box, 2)); }
     }
@@ -1916,7 +1916,7 @@ async function sektionDenkblock(cdp: Cdp): Promise<void> {
 async function schiessen(cdp: Cdp, name: string): Promise<void> {
   const dir = process.env.SMOKE_SHOT_DIR;
   if (!dir) return;
-  const { boxOf, capture } = await import('../../tools/obsidian-cdp/shot.js');
+  const { boxOf, capture } = await import('../../../tools/obsidian-cdp/shot.js');
   mkdirSync(dir, { recursive: true });
   const vorher = await cdp.evaluate<boolean>(`return document.body.classList.contains("theme-dark");`);
   const thema = (dunkel: boolean): Promise<boolean> => cdp.evaluate<boolean>(`document.body.classList.toggle("theme-dark", ${String(dunkel)}); document.body.classList.toggle("theme-light", ${String(!dunkel)}); await new Promise((r) => setTimeout(r, 250)); return true;`);
@@ -2014,7 +2014,7 @@ async function sektionKanon(cdp: Cdp): Promise<void> {
       `);
       const gespeichert = await cdp.evaluate<{ p: string; e: boolean }>(`const s = ${PLUGIN_EXPR}.data.settings; return { p: s.chatInputPosition, e: s.enterSends };`);
       const dir = process.env.SMOKE_SHOT_DIR;
-      if (dir) { const { capture } = await import('../../tools/obsidian-cdp/shot.js'); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'einstellungen-eingabe.png'), await capture(ui.cdp, undefined, 1)); }
+      if (dir) { const { capture } = await import('../../../tools/obsidian-cdp/shot.js'); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'einstellungen-eingabe.png'), await capture(ui.cdp, undefined, 1)); }
       record(KANON_NAMEN[5], zeilen.position && zeilen.enter && gespeichert.p === 'top' && gespeichert.e === false, `Zeilen da: ${String(zeilen.position)}/${String(zeilen.enter)}, gespeichert Position ${gespeichert.p}, Enter sendet ${String(gespeichert.e)}`);
       await schliesseEinstellungen(cdp, ui);
       ui = null;

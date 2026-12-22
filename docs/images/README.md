@@ -13,7 +13,7 @@ Geprüft wird das automatisch: `npm run shots:check` (Workspace-Werkzeug `readme
 | `chat.png` | feature | README (EN+DE), § Companion chat | Dasselbe Fenster mit geöffnetem Chat-Tab: Tab-Leiste (Status · Chat), Kontext-Ausklapper („Kuro currently sees …") über dem Gespräch, ein Gespräch aus acht Nachrichten mit den Namen „You“ an den Fragen und „Kuro“ an den Antworten (die Fläche unter dem Gespräch darf nicht leer stehen, `readme_lint` misst Weißraum), darunter die Modellzeile (Modell-Dropdown und Neu laden, ohne sichtbare Beschriftung), das Eingabefeld, und die untere Zeile mit Neu (Symbol) links und „Send“ rechts **am unteren Rand**. Der Verlauf-Knopf fehlt mit Absicht: die Aufbewahrung ist als Vorgabe 0. |
 | `status-block.png` | feature | README (EN+DE), § Status code block | Der `kuro-status`-Codeblock, wie er in einer gewöhnlichen Notiz rendert — mit erklärendem Text darüber und dem Lore-Callout darunter. |
 | `loot-redeem.png` | feature | README (EN+DE), § Features | Der Einlös-Dialog: drei Signale mit Tier-Symbol und Kategorie, Abbrechen/Einlösen. |
-| `settings.png` | detail | README (EN+DE), § Configuration — als 380-px-Vorschau aus `thumbs/`, verlinkt auf die Vollauflösung | Der Einstellungs-Tab **ganz**, alle vierzehn Abschnitte von „General" bis „About". Zu hoch für eine Inline-Einbettung (H/B 7.0) — deshalb Vorschau mit Bildunterschrift. |
+| `settings.png` | detail | README (EN+DE), § Configuration — als 380-px-Vorschau aus `thumbs/`, verlinkt auf die Vollauflösung | Der Einstellungs-Tab **ganz**: Sprungmenü, acht Abschnitte von „XP sources" bis „Advanced", darin die Zeile „Settings layout". Zu hoch für eine Inline-Einbettung (H/B 8.7) — deshalb Vorschau mit Bildunterschrift. |
 
 ## Reproduzieren
 

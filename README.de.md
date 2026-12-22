@@ -109,25 +109,21 @@ A pier made up for the proof.
 
 ## Konfiguration
 
-<a href="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/thumbs/settings.png" width="380" alt="Kuro-Einstellungen, alle vierzehn Abschnitte"></a>
+<a href="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/thumbs/settings.png" width="380" alt="Die Kuro-Einstellungen auf einer Seite (englische Oberfläche): oben ein Sprungmenü, darunter XP sources, Streaks, Lore &amp; loot, Kuro chat, Storage, Appearance mit der Zeile Settings layout, Connection und Advanced"></a>
 
-<sub>Für den vollständigen Einstellungs-Tab (vierzehn Abschnitte) auf die Vorschau klicken.</sub>
+<sub>Für den vollständigen Einstellungs-Tab auf die Vorschau klicken: eine Seite mit Sprungmenü zu acht Abschnitten.</sub>
 
 
 | Sektion | Was sie steuert |
 |---|---|
-| 🎮 Allgemein | Sprache (DE/EN), Reduce-Animations, Statusleisten-Item, Aktions-Hinweise, Verbose-Aufschlüsselung, Sidebar an/aus |
-| 📁 Pfade | Daily-/Weekly-Ordnerpfade + Datumsformate |
-| ⚡ XP-Quellen | XP pro Checkbox, Abschluss-Boni, Pomodoro-Key/Schwelle/Bonus |
-| ✅ Aufgaben & Pomodoro | XP für erledigte Aufgaben, Arbeitssessions und Pausen; woran eine Aufgabe erkannt wird; Herkunfts-Panel |
-| 🎯 Habits | Eigene Habit-Liste hinzufügen/bearbeiten/entfernen (Frontmatter-Key + Label + XP) |
-| 📅 Weekly | Review-/Planning-Frontmatter-Keys + XP |
-| 🔥 Streaks | Tagesqualifikations-Schwelle, monatliche Freeze-Tokens, Arbeitstage, Frei-Eigenschaft |
-| 📊 Level & Loot | Loot an/aus, Optionen pro Drop |
-| 📜 Lore | Lore-Reveal an/aus |
-| 📚 Packs | Loot-/Lore-Packs installieren/wechseln/löschen; pro Einheit export/kopieren/auf Werkszustand zurücksetzen |
-| 🛠 Erweitert | Log-Level; kompletter State-Export/-Import/-Reset (inkl. XP) |
-| ℹ️ Über | Version, Link zur In-Vault-Doku |
+| ⚡ XP sources | XP pro Checkbox, Abschluss-Boni, Pomodoro-Key/Schwelle/Bonus; XP für erledigte Aufgaben, Arbeitssessions und Pausen, woran eine Aufgabe erkannt wird, Herkunfts-Panel; eigene Habits; Weekly-Keys (Review/Planning) + XP |
+| 🔥 Streaks | Streak-Zählung, Tagesqualifikations-Schwelle, monatliche Freeze-Tokens, Arbeitstage, Frei-Eigenschaft |
+| 📜 Lore & loot | Lore-Reveal und Loot-Drops, Optionen pro Drop; Packs: importieren, pro Einheit exportieren/kopieren/auf Werkszustand zurücksetzen |
+| 💬 Kuro chat | Chat an/aus, was Kuro von der Tagesnotiz sieht, eigene Stimme, Eingabeposition, Enter-Verhalten, Links; Notizen |
+| 📁 Storage | Daily-/Weekly-Ordner und Datumsformate; Ordner und Anzahl gespeicherter Chats |
+| 🎮 Appearance | Reduce-Animations, Statusleisten-Item, Aktions-Hinweise, Verbose-Aufschlüsselung, Sidebar, Aufbau der Einstellungen |
+| 🔌 Connection | Chat-Endpunkte und Anfrage-Einstellungen |
+| 🛠 Advanced | Version und Doku, Willkommens-Notiz, Log-Level, Export/Import/Reset des ganzen Zustands (inkl. XP) |
 
 ### Aufgaben und Pomodoro-Sessions (optional)
 

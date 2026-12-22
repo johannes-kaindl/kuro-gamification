@@ -130,25 +130,21 @@ $ obsidian vault=<vault> kuro-gamification:lore level=9 format=json
 
 ## Configuration
 
-<a href="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/thumbs/settings.png" width="380" alt="Kuro settings tab, all fourteen sections"></a>
+<a href="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/thumbs/settings.png" width="380" alt="Kuro settings tab on one page: a jump menu at the top, then XP sources, Streaks, Lore &amp; loot, Kuro chat, Storage, Appearance with the Settings layout row, Connection and Advanced"></a>
 
-<sub>Click the preview for the full settings tab (fourteen sections).</sub>
+<sub>Click the preview for the full settings tab: one page with a jump menu to its eight sections.</sub>
 
 
 | Section | What it controls |
 |---|---|
-| 🎮 General | Language (DE/EN), reduce-animations, status-bar item, action notices, verbose breakdown, sidebar enable/disable |
-| 📁 Paths | Daily/weekly folder paths + date formats |
-| ⚡ XP sources | XP per checkbox, completion bonuses, pomodoro key/threshold/bonus |
-| ✅ Tasks & pomodoro | XP for completed tasks, work sessions and breaks; how a task is recognised; source panel |
-| 🎯 Habits | Add/edit/remove your own habit list (frontmatter key + label + XP) |
-| 📅 Weekly | Review/planning frontmatter keys + XP |
-| 🔥 Streaks | Day-qualification threshold, monthly freeze tokens, working weekdays, day-off property |
-| 📊 Levels & loot | Loot enable/disable, options per drop |
-| 📜 Lore | Lore reveal enable/disable |
-| 📚 Packs | Install/switch/delete loot·lore packs; per-unit export/copy/reset to factory |
-| 🛠 Advanced | Log level; whole-state data export/import/reset (incl. XP) |
-| ℹ️ About | Version, link to in-vault docs |
+| ⚡ XP sources | XP per checkbox, completion bonuses, pomodoro key/threshold/bonus; XP for completed tasks, work sessions and breaks, how a task is recognised, source panel; your own habits; weekly review/planning keys + XP |
+| 🔥 Streaks | Streak tracking, day-qualification threshold, monthly freeze tokens, working weekdays, day-off property |
+| 📜 Lore & loot | Lore reveal and loot drops, options per drop; packs: import, per-unit export/copy/reset to factory |
+| 💬 Kuro chat | Chat on/off, what Kuro sees of your daily note, custom voice, input position, Enter behaviour, links; notes |
+| 📁 Storage | Daily/weekly folders and date formats; folder and number of past chats |
+| 🎮 Appearance | Reduce animations, status-bar item, action notices, verbose breakdown, sidebar, settings layout |
+| 🔌 Connection | Chat endpoints and the request settings |
+| 🛠 Advanced | Version and docs, welcome note, log level, export/import/reset of the whole state (incl. XP) |
 
 ### Tasks and pomodoro sessions (optional)
 

@@ -453,9 +453,9 @@ async function settingsBild(cdp: Cdp, port: number, outDir: string): Promise<str
     );
     if (!hoehe) return 'settings.png — Einstellungs-Inhalt nicht gefunden';
 
-    // Erst messen, dann so hoch simulieren: eine feste Simulationshöhe schneidet einen
-    // langen Tab ab und füllt den Rest schwarz.
-    const png = await withMetrics(fenster, 1200, Math.min(hoehe + 80, 7600), async () => {
+    // Großzügig hoch simulieren; der Ausschnitt endet am letzten Kind. Die Höhe aus `scrollHeight` VOR der Simulation war zu klein (der Tab
+    // wächst beim Simulieren), das Bild endete mitten in „Connection“ in Schwarz.
+    const png = await withMetrics(fenster, 1200, 9000, async () => {
       await new Promise((r) => setTimeout(r, 600));
       const box = await fenster.evaluate<Rect | null>(`
         const c = document.querySelector(".vertical-tab-content");

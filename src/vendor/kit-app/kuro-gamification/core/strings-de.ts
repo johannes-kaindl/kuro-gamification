@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* German strings — default for v1.0 (DE-first audience). */
 
 export const de: Record<string, string> = {
@@ -173,6 +173,7 @@ export const de: Record<string, string> = {
   'set.streakSkipValues.desc': 'Kommagetrennte Werte dieser Eigenschaft, die den Tag neutral machen. Eine qualifizierende Notiz zählt trotzdem.',
 
   'set.lootEnabled.name': 'Loot-Drops aktiv',
+  'set.integerOnly': 'Nur ganze Zahlen.',
   'set.lootCount.name': 'Anzahl Optionen pro Drop',
   'set.loreEnabled.name': 'Lore-Reveal aktiv',
 

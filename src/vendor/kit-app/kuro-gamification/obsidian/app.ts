@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -29,7 +29,7 @@ import { registerCommands } from './commands/registerCommands';
 import { cliState, kuroCliActions } from './commands/cli';
 import { registerCliActions } from '../../../kit-obsidian/cli-actions';
 import { isInFolder } from '../../../kit/folder-scope';
-import { readDailyNotesConfig } from '../../../kit-obsidian/daily-notes';
+import { dailyNoteDate, readDailyNotesConfig } from '../../../kit-obsidian/daily-notes';
 import {
   readTaskNotesConfig, readPomodoroSessions, readCompletedTasks, taskRuleFromSettings,
   subscribeTaskNotes, markedDates,
@@ -37,8 +37,7 @@ import {
 import {
   pomodoroBonusSuppressed, shouldNotifyGain, type TaskNotesInput,
 } from '../core/engine/TaskNotesXp';
-import { todayIso, isIsoWeek } from '../core/utils/dateUtils';
-import { isCalendarDay } from '../../../kit/iso-date';
+import { todayIso } from '../core/utils/dateUtils';
 import { fmtNum } from '../core/utils/progressBar';
 import { t, setLang } from '../core/i18n';
 import { defaultHabits } from '../core/data/default-habits';
@@ -176,7 +175,7 @@ export class KuroApp {
     this.host.registerEvent(this.app.vault.on('modify', (f) => this.onVaultChange(f)));
     this.host.registerEvent(this.app.vault.on('create', (f) => this.onVaultChange(f)));
     this.host.registerEvent(this.app.vault.on('delete', (f) => this.onVaultChange(f)));
-    this.host.registerEvent(this.app.vault.on('rename', (f) => this.onVaultChange(f)));
+    this.host.registerEvent(this.app.vault.on('rename', (f, oldPath) => this.onVaultChange(f, oldPath)));
 
     this.host.addRibbonIcon('terminal', t('plugin.name'), () => {
       void this.activateSidebar();
@@ -239,18 +238,21 @@ export class KuroApp {
   }
 
   /* ── Vault reactivity ─────────────────────────────────── */
-  private onVaultChange(file: TAbstractFile): void {
+  private onVaultChange(file: TAbstractFile, oldPath?: string): void {
     if (!(file instanceof TFile)) return;
-    if (file.extension !== 'md') return;
-    const s = this.data.settings;
-    // Segmentregeln aus dem Kit (`folder-scope`): ein leerer Ordner haelt nichts, `Daily/` ist `Daily`, `Daily` haelt nicht `Daily-Archiv/x.md`.
-    // Die Einstellung wird vor dem Aufruf getrimmt (das Kit trimmt nie).
-    const inDaily = isInFolder(file.path, s.dailyFolder.trim());
-    const inWeekly = isInFolder(file.path, s.weeklyFolder.trim());
-    if (!inDaily && !inWeekly) return;
-    if (inDaily && !isCalendarDay(file.basename)) return;
-    if (inWeekly && !isIsoWeek(file.basename)) return;
+    // Beim Umbenennen zaehlt auch der alte Pfad: eine aus dem Ordner geschobene Notiz aendert die XP.
+    if (!this.isTrackedNote(file.path) && !(oldPath !== undefined && this.isTrackedNote(oldPath))) return;
     this.debouncedRefresh();
+  }
+
+  /** Tages- oder Wochennotiz nach Ordner **und** eingestelltem Namensformat, gelesen wie in `VaultReader` (Kit `dailyNoteDate`).
+   *  Die Ordnerregel kommt aus `folder-scope`: ein leerer Ordner haelt nichts. Die Einstellung wird vor dem Aufruf getrimmt (das Kit trimmt nie). */
+  private isTrackedNote(path: string): boolean {
+    const s = this.data.settings;
+    const matches = (folder: string, format: string): boolean =>
+      isInFolder(path, folder) && dailyNoteDate({ folder, format }, path) !== null;
+    return matches(s.dailyFolder.trim(), s.dailyDateFormat || 'YYYY-MM-DD')
+      || matches(s.weeklyFolder.trim(), s.weeklyDateFormat || 'YYYY-[W]WW');
   }
 
   /* ── Status compute ───────────────────────────────────── */

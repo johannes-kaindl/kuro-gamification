@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSettingsTab — Settings UI organized by section.
    Every escalating feature is individually toggleable.
@@ -36,7 +36,7 @@ import { settingBodyHost } from '../../../../kit-obsidian/setting-body-host';
 import { chatInputSettingDefinitions } from '../../../../kit-obsidian/chat-input-settings';
 import { chatArchiveSettingDefinitions } from '../../../../kit-obsidian/chat-archive-settings';
 import { resolveChatArchiveStrings } from '../../../../kit/chat-archive-strings';
-import type { Lang, LogLevel } from '../../core/types';
+import type { KuroSettings, Lang, LogLevel } from '../../core/types';
 import { t } from '../../core/i18n';
 import { exportData, importData } from '../modals/DataIoModal';
 import { ImportPackModal } from '../modals/PackIoModal';
@@ -58,6 +58,15 @@ import {
 /** Local alias for the one group shape this tab builds — every `_*Group()`
  *  returns it, and `_groups()` hands the array straight to Obsidian. */
 type KuroGroup = SettingDefinitionGroup;
+
+type NumberKey = { [K in keyof KuroSettings]: KuroSettings[K] extends number ? K : never }[keyof KuroSettings];
+
+/** Ganzzahlfeld. `defaultValue`: ohne ihn speichert Obsidian bei leerem Feld eine 0 (bei `min: 1` still verworfen).
+ *  `validate`: ausserhalb von `min`/`max` meldet Obsidian selbst (gemessen 1.15.1), eine Kommazahl nicht. */
+const intControl = (key: NumberKey, min: number, max: number) => ({
+  type: 'number' as const, key, min, max, defaultValue: DEFAULT_SETTINGS[key],
+  validate: (value: number): string | undefined => (Number.isInteger(value) ? undefined : t('set.integerOnly')),
+});
 
 export class KuroSettingsTab extends PluginSettingTab {
   constructor(app: App, private readonly kuro: KuroApp) {
@@ -301,15 +310,15 @@ export class KuroSettingsTab extends PluginSettingTab {
       items: [
         { name: t('set.xpFromCheckboxes.name'), desc: t('set.xpFromCheckboxes.desc'),
           control: { type: 'toggle', key: 'enableXpFromCheckboxes' } },
-        { name: t('set.xpPerCheckbox.name'), control: { type: 'number', key: 'xpPerCheckbox', min: 0, max: 100 } },
-        { name: t('set.bonus50.name'), control: { type: 'number', key: 'bonusFor50pct', min: 0, max: 999 } },
-        { name: t('set.bonus75.name'), control: { type: 'number', key: 'bonusFor75pct', min: 0, max: 999 } },
-        { name: t('set.bonus90.name'), control: { type: 'number', key: 'bonusFor90pct', min: 0, max: 999 } },
+        { name: t('set.xpPerCheckbox.name'), control: intControl('xpPerCheckbox', 0, 100) },
+        { name: t('set.bonus50.name'), control: intControl('bonusFor50pct', 0, 999) },
+        { name: t('set.bonus75.name'), control: intControl('bonusFor75pct', 0, 999) },
+        { name: t('set.bonus90.name'), control: intControl('bonusFor90pct', 0, 999) },
         { name: t('set.pomoKey.name'), desc: t('set.pomoKey.desc'),
           control: { type: 'text', key: 'pomodoroFrontmatterKey' } },
         { name: '', render: (setting) => this._renderPomodoroFieldHint(settingBodyHost(setting)) },
-        { name: t('set.pomoThreshold.name'), control: { type: 'number', key: 'pomodoroThreshold', min: 1, max: 99 } },
-        { name: t('set.pomoBonus.name'), control: { type: 'number', key: 'pomodoroBonus', min: 0, max: 999 } },
+        { name: t('set.pomoThreshold.name'), control: intControl('pomodoroThreshold', 1, 99) },
+        { name: t('set.pomoBonus.name'), control: intControl('pomodoroBonus', 0, 999) },
       ],
     };
   }
@@ -350,11 +359,11 @@ export class KuroSettingsTab extends PluginSettingTab {
           control: { type: 'text', key: 'taskDoneValues' } },
         { name: '', render: (setting) => this._renderTaskRuleSuggestion(settingBodyHost(setting)) },
         { name: t('set.tn.task.name'), desc: t('set.tn.task.desc'),
-          control: { type: 'number', key: 'xpPerCompletedTask', min: 0, max: 999 } },
+          control: intControl('xpPerCompletedTask', 0, 999) },
         { name: t('set.tn.work.name'), desc: t('set.tn.work.desc'),
-          control: { type: 'number', key: 'xpPerWorkSession', min: 0, max: 999 } },
+          control: intControl('xpPerWorkSession', 0, 999) },
         { name: t('set.tn.break.name'), desc: t('set.tn.break.desc'),
-          control: { type: 'number', key: 'xpPerBreakSession', min: 0, max: 999 } },
+          control: intControl('xpPerBreakSession', 0, 999) },
         { name: t('set.tn.notify.name'), desc: t('set.tn.notify.desc'),
           control: { type: 'toggle', key: 'notifyXpGain' } },
         { name: '', render: (setting) => this._renderSourcePanel(settingBodyHost(setting)) },
@@ -424,9 +433,9 @@ export class KuroSettingsTab extends PluginSettingTab {
         { name: t('set.xpFromWeekly.name'), desc: t('set.xpFromWeekly.desc'),
           control: { type: 'toggle', key: 'enableXpFromWeekly' } },
         { name: t('set.weeklyReviewKey.name'), control: { type: 'text', key: 'weeklyReviewKey' } },
-        { name: t('set.weeklyReviewXp.name'), control: { type: 'number', key: 'weeklyReviewXp', min: 0, max: 999 } },
+        { name: t('set.weeklyReviewXp.name'), control: intControl('weeklyReviewXp', 0, 999) },
         { name: t('set.weeklyPlanningKey.name'), control: { type: 'text', key: 'weeklyPlanningKey' } },
-        { name: t('set.weeklyPlanningXp.name'), control: { type: 'number', key: 'weeklyPlanningXp', min: 0, max: 999 } },
+        { name: t('set.weeklyPlanningXp.name'), control: intControl('weeklyPlanningXp', 0, 999) },
       ],
     };
   }
@@ -438,9 +447,9 @@ export class KuroSettingsTab extends PluginSettingTab {
       items: [
         { name: t('set.streakEnabled.name'), control: { type: 'toggle', key: 'enableStreaks' } },
         { name: t('set.streakThreshold.name'), desc: t('set.streakThreshold.desc'),
-          control: { type: 'number', key: 'streakQualifyThreshold', min: 0, max: 1, step: 'any' } },
+          control: { type: 'number', key: 'streakQualifyThreshold', min: 0, max: 1, step: 'any', defaultValue: DEFAULT_SETTINGS.streakQualifyThreshold } },
         { name: t('set.freezeTokens.name'), desc: t('set.freezeTokens.desc'),
-          control: { type: 'number', key: 'streakFreezeTokensPerMonth', min: 0, max: 31 } },
+          control: intControl('streakFreezeTokensPerMonth', 0, 31) },
         ...(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const).map((d) => ({
           name: t(`set.streakDay.${d}.name`),
           desc: d === 'Mon' ? t('set.streakDay.desc') : undefined,
@@ -470,7 +479,7 @@ export class KuroSettingsTab extends PluginSettingTab {
       type: 'group', heading: this._heading('loot'),
       items: [
         { name: t('set.lootEnabled.name'), control: { type: 'toggle', key: 'enableLoot' } },
-        { name: t('set.lootCount.name'), control: { type: 'number', key: 'lootOptionsCount', min: 1, max: 9 } },
+        { name: t('set.lootCount.name'), control: intControl('lootOptionsCount', 1, 9) },
       ],
     };
   }

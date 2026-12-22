@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -7,7 +7,7 @@
    über `host`.
    ========================================================== */
 import {
-  type App, type Command, type Plugin, type PluginManifest, type TAbstractFile, TFile, debounce, Notice, normalizePath, Platform,
+  type App, type Command, type Debouncer, type Plugin, type PluginManifest, type TAbstractFile, TFile, debounce, Notice, normalizePath, Platform,
 } from 'obsidian';
 
 import {
@@ -91,7 +91,7 @@ export class KuroApp {
   private settingTab: KuroSettingsTab | null = null;
   /** Ein TaskNotes-Ereignis lag an — von refreshStatus konsumiert und zurueckgesetzt. */
   private xpEventPending = false;
-  private debouncedSave!: () => void;
+  private debouncedSave?: Debouncer<[], void>;
   private midnightTimeout: number | null = null;
 
   constructor(public readonly host: Plugin) {}
@@ -102,6 +102,27 @@ export class KuroApp {
   addCommand(command: Command): Command { return this.host.addCommand(command); }
   loadData(): Promise<unknown> { return this.host.loadData() as Promise<unknown>; }
   saveData(data: unknown): Promise<void> { return this.host.saveData(data); }
+
+  /** `clampChatKeep` liegt im Kit-Modul mit `obsidian`-Import und kann deshalb nicht in den DataStore. Ein Wert, der keine Zahl ist, wird die
+   *  Vorgabe dieses Plugins (0, Verlauf aus), nicht die des Kits (50): ein kaputter Eintrag schaltet den Verlauf nie ein. */
+  private normalizeChatSettings(): void {
+    const st = this.data.settings;
+    st.chatKeep = typeof st.chatKeep === 'number' && Number.isFinite(st.chatKeep) ? clampChatKeep(st.chatKeep) : 0;
+    if (typeof st.chatFolder !== 'string') st.chatFolder = '';
+  }
+
+  /** data.json kam von außen (Sync): derselbe Prüfweg wie beim Start; abhängige Zustände und der Einstellungs-Tab ziehen nach. */
+  reloadSettings(raw: Record<string, unknown>): void {
+    this.data = this.dataStore.merge(raw);
+    this.normalizeChatSettings();
+    this.llm.invalidate();
+    this.syncChat({ models: true });
+    this.refreshSettingsOverview();
+    this.refreshStatusBar();
+    // Nur anzeigen: ein Speichern nach fremdem Stand ginge als Änderung an das andere Gerät zurück (Sync-Schleife).
+    void this.refreshStatus(false, false);
+    this.settingTab?.update();
+  }
 
   /** Aufrufort: `onload` des Plugins. */
   async load(): Promise<void> {
@@ -117,11 +138,7 @@ export class KuroApp {
 
     if (this.dataStore.lastLegacyModelMigrated || this.dataStore.lastKeysAdopted) await this.dataStore.save(this.data);
 
-    // `clampChatKeep` liegt im Kit-Modul mit `obsidian`-Import und kann deshalb nicht in den DataStore. Ein Wert, der keine Zahl ist, wird die
-    // Vorgabe dieses Plugins (0, Verlauf aus), nicht die des Kits (50): ein kaputter Eintrag schaltet den Verlauf nie ein.
-    const st = this.data.settings;
-    st.chatKeep = typeof st.chatKeep === 'number' && Number.isFinite(st.chatKeep) ? clampChatKeep(st.chatKeep) : 0;
-    if (typeof st.chatFolder !== 'string') st.chatFolder = '';
+    this.normalizeChatSettings();
     this.archive = createChatArchive({
       adapter: this.app.vault.adapter,
       folder: () => this.data.settings.chatFolder,
@@ -209,6 +226,8 @@ export class KuroApp {
 
   /** Aufrufort: das Abmelden des Plugins (`plugin.register`). */
   unload(): void {
+    // Ein noch wartendes Speichern (500 ms entprellt) jetzt ausführen, sonst gingen die letzten XP mit dem Entladen verloren.
+    this.debouncedSave?.run();
     this.taskNotesUnsubscribe?.();
     this.taskNotesUnsubscribe = null;
     this.managerUnsubscribe?.();
@@ -245,7 +264,8 @@ export class KuroApp {
     this.debouncedRefresh();
   }
 
-  async refreshStatus(force: boolean): Promise<void> {
+  /** `save: false` rechnet nur für die Anzeige. Gespeichert wird sonst nur, wenn sich der Snapshot ohne `computedAt` geändert hat. */
+  async refreshStatus(force: boolean, save = true): Promise<void> {
     try {
       const today = new Date();
       const todayStr = todayIso(today);
@@ -331,7 +351,7 @@ export class KuroApp {
       };
 
       // unlock lore tracking — saved synchronously to avoid debounce coalescing loss
-      if (fragment && !this.data.unlockedLore.includes(fragment.level)) {
+      if (save && fragment && !this.data.unlockedLore.includes(fragment.level)) {
         this.data.unlockedLore.push(fragment.level);
         await this.persist();
       }
@@ -346,8 +366,10 @@ export class KuroApp {
         new Notice(t('notice.xpGain', { amount: delta }));
       }
 
+      const timeless = (s: KuroSnapshot | null): string => JSON.stringify(s && { ...s, computedAt: '' });
+      const changed = timeless(snap) !== timeless(this.data.lastSnapshot);
       this.data.lastSnapshot = snap;
-      this.debouncedSave();
+      if (save && changed) this.debouncedSave?.();
       this.syncSidebarSnapshot();
       this.syncChatContext();
       this.refreshStatusBar();

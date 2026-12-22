@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/core/utils/dateUtils.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/kuro-gamification/core/utils/dateUtils.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Date utilities — today / format. Tagesrechnung und Prüfung liegen im Kit
    (`iso-date`: isCalendarDay, addDays, daysBetween, addMonths).

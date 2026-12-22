@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/obsidian/modals/ResetDataModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/kuro-gamification/obsidian/modals/ResetDataModal.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    resetData — destructive operation, double-confirm, on the kit's
    `askChoice` (two dialogs in a row; the second button is destructive).

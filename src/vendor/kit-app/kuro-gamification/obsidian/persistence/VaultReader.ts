@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.159.2, src/apps/kuro-gamification/obsidian/persistence/VaultReader.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/kuro-gamification/obsidian/persistence/VaultReader.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    VaultReader — reads daily/weekly notes from the vault and
    produces engine-ready DailyInput[] / WeeklyInput[].
@@ -104,13 +104,13 @@ export class VaultReader {
    */
   async readDailyRaw(opts: VaultReadOptions, isoDate: string): Promise<string | null> {
     const file = this.dailyFile(opts, isoDate);
-    if (!(file instanceof TFile)) return null;
+    if (!file) return null;
     return this.app.vault.cachedRead(file);
   }
 
   private dailyFile(opts: VaultReadOptions, isoDate: string) {
     const name = nameFromKey(isoDate, opts.dailyFormat || ISO_DAY, ISO_DAY);
-    return this.app.vault.getAbstractFileByPath(normalizePath(`${opts.dailyFolder}/${name}.md`));
+    return this.app.vault.getFileByPath(normalizePath(`${opts.dailyFolder}/${name}.md`));
   }
 
   /** Schluessel einer Notiz (`YYYY-MM-DD` oder ISO-Woche), oder `null`, wenn der Pfad nicht zum Format passt. Gelesen wird streng, zuerst der Pfad unter dem Ordner
@@ -121,8 +121,7 @@ export class VaultReader {
   }
 
   private findFolder(path: string): TFolder | null {
-    const af = this.app.vault.getAbstractFileByPath(normalizePath(path));
-    return af instanceof TFolder ? af : null;
+    return this.app.vault.getFolderByPath(normalizePath(path));
   }
 
   private markdownFilesIn(folder: TFolder): TFile[] {

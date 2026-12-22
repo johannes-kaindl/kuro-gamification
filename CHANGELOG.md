@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.27.2] — 2026-12-22
+
 ### Fixed
 
 - Daily and weekly notes in a custom date format now refresh the status.

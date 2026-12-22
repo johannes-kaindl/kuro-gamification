@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- README: settings screenshot and section list updated.
+
 ## [1.27.2] — 2026-12-22
 
 ### Fixed

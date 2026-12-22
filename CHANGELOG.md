@@ -4,6 +4,11 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- Daily and weekly notes in a custom date format now refresh the status.
+- Number settings no longer drop an empty or fractional entry silently.
+
 ## [1.27.1] — 2026-12-17
 
 ### Security

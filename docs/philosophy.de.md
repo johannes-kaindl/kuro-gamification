@@ -28,7 +28,7 @@ Jedes Feature, das sich wie eine Verpflichtung anfühlen könnte, ist **standard
 
 | Feature | Standard | Warum |
 |---|---|---|
-| Status-Bar-Indikator | **aus** | Permanente Sichtbarkeit erzeugt Hintergrunddruck |
+| Status-Bar-Indikator | an, aber abschaltbar | Permanente Sichtbarkeit kann Hintergrunddruck erzeugen; in den Einstellungen abschaltbar |
 | Toast-Benachrichtigungen | aus für passive Events | Unterbrechungen dürfen nur durch explizite Aktionen ausgelöst werden |
 | Streak-Tracking | an, aber abschaltbar | Streaks sind nützlich; Druck ist es nicht. Toggle in Settings → 🔥 Streaks |
 | Loot-Drops | an, aber abschaltbar | Manche Benutzer wollen den Belohnungsrahmen überhaupt nicht |

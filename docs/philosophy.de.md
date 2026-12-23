@@ -29,7 +29,7 @@ Jedes Feature, das sich wie eine Verpflichtung anfühlen könnte, ist **standard
 | Lore-Fragmente | an, aber abschaltbar | Narrative kann für manche störend sein |
 | Audio-Feedback | nicht implementiert | Sensorische Unterbrechung, nie hinzugefügt |
 
-Die Leitlinie: **Du musst aktiv zustimmen für alles, was eskalieren könnte**. Das Plugin nervt nicht, sendet keine Push-Benachrichtigungen, erstellt keine Dateien automatisch, berührt deinen Vault nie außer dem Lesen der Notizen, auf die du es zeigst.
+Die Leitlinie: **Du musst aktiv zustimmen für alles, was eskalieren könnte**. Das Plugin nervt nicht, sendet keine Push-Benachrichtigungen und ändert deine Notizen nie. Dateien legt es in deinem Vault nur an, wenn du **Vergangene Chats** einschaltest oder einen vergangenen Chat als Notiz speicherst.
 
 ---
 

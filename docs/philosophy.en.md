@@ -29,7 +29,7 @@ Every feature that could feel like an obligation is **off by default** or can be
 | Lore fragments | on, but silenceable | Narrative may feel intrusive to some |
 | Audio feedback | not implemented | Sensory interruption, never added |
 
-The guiding rule: **you must opt in to anything that could escalate**. The plugin never nags, never sends push notifications, never auto-creates files, never touches your vault beyond reading the notes you point it at.
+The guiding rule: **you must opt in to anything that could escalate**. The plugin never nags, never sends push notifications and never edits your notes. It creates files in your vault only if you turn on **Past chats** or save a past chat as a note.
 
 ---
 

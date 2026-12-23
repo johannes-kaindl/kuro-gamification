@@ -354,7 +354,8 @@ const DESKTOP: Motiv<Cdp>[] = [
   motiv("lore", `${LORE} .callout-content p`, async (cdp) => {
     await stand(cdp, "nachher", true);
     await panel(cdp);
-    await bereichSetzen(cdp, 220, 760);
+    // 200 statt 220: der Fließtext bricht früher um, damit er ganz in eine Store-Kachel passt.
+    await bereichSetzen(cdp, 200, 760);
     return loreAusschnitt(cdp);
   }),
   motiv("adjust", ".kuro-form-row label", async (cdp) => {

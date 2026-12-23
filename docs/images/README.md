@@ -86,7 +86,7 @@ Das Lore-Fragment ist außer im Motiv `lore` ausgeschaltet: der Standardtext nen
 | `lore` (und `-mobil`) | nur das Lore-Fragment von Level 3 |
 | `adjust` (und `-mobil`) | der Dialog zum Anpassen der XP, ausgefüllt, nicht angewendet |
 | `statusleiste` (nur Desktop) | der Eintrag „Lvl 3 · 506 XP“ |
-| `haken` (Sequenz) | Notiz und Seitenleiste: Haken setzen, Level-Aufstieg im Panel, Einlöse-Dialog; die gemessene Wartezeit steht in `herkunft.wartezeit_ms` |
+| `haken` (Sequenz) | Notiz und Seitenleiste: Haken setzen, Level-Aufstieg im Panel, ohne Einlöse-Dialog; der Ausschnitt endet in der Lücke unter der Status-Box; die gemessene Wartezeit steht in `herkunft.wartezeit_ms` |
 
 ## Bewusst nicht im Vertrag
 

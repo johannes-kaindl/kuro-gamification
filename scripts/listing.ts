@@ -12,9 +12,9 @@
  * npm run listing -- --port <port> [--only ergebnis,haken]
  * ```
  */
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { argv, cwd, exit } from "node:process";
+import { argv, cwd, env, exit } from "node:process";
 
 import { type Cdp, attachTo, bereiteInstanzVor, closeExtraLeaves, pollUntil, requireVisible, schliesseDialog } from "../../../tools/obsidian-cdp/cdp.js";
 import { mobilAus, mobilEin } from "../../../tools/obsidian-cdp/chat-layout.js";
@@ -90,9 +90,38 @@ async function keinUeberlauf(cdp: Cdp, selektor: string): Promise<void> {
   erwarte(l.ueberlauf <= 1, `${selektor} läuft seitlich um ${l.ueberlauf} px über`);
 }
 
+/**
+ * In einem niedrigen Blatt staucht die Spalte der Ansicht Status- und Loot-Block (beide `overflow: auto`), und Zeilen verschwinden
+ * in einem eigenen Rollbereich: dann stimmen die Werte, das Bild aber nicht.
+ */
+async function nichtGestaucht(cdp: Cdp, selektor: string): Promise<void> {
+  const px = await cdp.evaluate<number>(`const e = document.querySelector(${JSON.stringify(selektor)}); return e ? e.scrollHeight - e.clientHeight : -1;`);
+  erwarte(px >= 0 && px <= 1, `${selektor} ist gestaucht: ${px} px liegen im eigenen Rollbereich`);
+}
+
 async function textDa(cdp: Cdp, selektor: string, teile: string[]): Promise<void> {
   const text = await cdp.evaluate<string>(`return [...document.querySelectorAll(${JSON.stringify(selektor)})].filter((e) => e.getBoundingClientRect().width > 1).map((e) => e.textContent).join(" | ");`);
   for (const t of teile) erwarte(text.includes(t), `${selektor}: „${t}“ fehlt (steht: ${text.slice(0, 300)})`);
+}
+
+/**
+ * Nur zur Fehlersuche: bei rotem Motiv ein Bild des ganzen Fensters und die gemessenen Rechtecke in den Ordner `LISTING_DIAGNOSE`
+ * (außerhalb des Repos). Kein Ergebnisbild, clipwerk holt aus `out/listing/`.
+ */
+async function diagnose(cdp: Cdp, name: string, fehler: string): Promise<void> {
+  const ordner = env.LISTING_DIAGNOSE;
+  if (!ordner) return;
+  mkdirSync(ordner, { recursive: true });
+  const lage = await cdp.evaluate<unknown>(`
+    const masse = (e) => { const r = e.getBoundingClientRect(); return { rect: [r.x, r.y, r.width, r.height].map((n) => Math.round(n * 10) / 10), scroll: [e.scrollWidth, e.scrollHeight], client: [e.clientWidth, e.clientHeight] }; };
+    const selektoren = ${JSON.stringify([".kuro-view-body", ".kuro-toolbar", BOX, LOOT, LORE, HAKEN, KNOPF, DIALOG, ".kuro-status-bar-item", ".workspace-leaf.mod-active .view-content"])};
+    return { fenster: [window.innerWidth, window.innerHeight], elemente: Object.fromEntries(selektoren.map((s) => [s, [...document.querySelectorAll(s)].slice(0, 4).map(masse)])), box: document.querySelector(${JSON.stringify(BOX)})?.textContent ?? null };
+  `);
+  writeFileSync(join(ordner, `${name}.json`), `${JSON.stringify({ fehler, lage }, null, 2)}\n`);
+  const bild = await cdp.send("Page.captureScreenshot", { format: "png" }) as { result?: { data?: string }; data?: string };
+  const daten = bild.result?.data ?? bild.data;
+  if (daten) writeFileSync(join(ordner, `${name}.png`), Buffer.from(daten, "base64"));
+  console.log(`      · Diagnose: ${join(ordner, name)}.json und .png`);
 }
 
 // --- Zustände ----------------------------------------------------------------
@@ -278,6 +307,8 @@ const DESKTOP: Motiv<Cdp>[] = [
     await panel(cdp);
     const rahmen = await bereichSetzen(cdp, 440, 760);
     await keinUeberlauf(cdp, BOX);
+    await nichtGestaucht(cdp, BOX);
+    await nichtGestaucht(cdp, LOOT);
     await drin(cdp, BOX, rahmen);
     await drin(cdp, LOOT, rahmen);
     await textDa(cdp, BOX, ["SHADOW LINK", "TOTAL-XP: 506", "10 DAYS", "1 SIGNAL(S)"]);
@@ -304,6 +335,7 @@ const DESKTOP: Motiv<Cdp>[] = [
     await textDa(cdp, ".workspace-leaf.mod-active .cm-line", ["water: true", "move: true", "- [x] Water the plants"]);
     await drin(cdp, ".workspace-leaf.mod-active .cm-line", rahmen, 8);
     await keinUeberlauf(cdp, BOX);
+    await nichtGestaucht(cdp, BOX);
     await drin(cdp, BOX, rahmen);
     return rahmen;
   }),
@@ -338,6 +370,7 @@ const MOBIL: Motiv<Cdp>[] = [
     await stand(cdp, "nachher");
     await panel(cdp);
     await keinUeberlauf(cdp, BOX);
+    await nichtGestaucht(cdp, BOX);
     await drin(cdp, BOX, TELEFON);
     await textDa(cdp, BOX, ["SHADOW LINK", "TOTAL-XP: 506", "10 DAYS"]);
     return TELEFON;
@@ -376,27 +409,28 @@ const MOBIL: Motiv<Cdp>[] = [
 
 // --- Sequenz -----------------------------------------------------------------
 
-class DialogPasstNicht extends Error {}
-
-/** Haken in der Notiz → Level-Aufstieg im Panel → Einlöse-Dialog. Ohne Dialog, wenn er nicht in den Ausschnitt passt. */
-async function sequenz(cdp: Cdp, herkunft: Herkunft, mitDialog: boolean): Promise<string> {
+/**
+ * Haken in der Notiz → Level-Aufstieg im Panel. Ohne Einlöse-Dialog: er steht in der Fenstermitte. In einem Fenster, das niedrig genug
+ * ist, ihn in den Ausschnitt zu holen (höchstens rund 310 CSS-Pixel hoch), staucht die Ansicht die Status-Box. Deshalb ist das Fenster
+ * hoch, und der Ausschnitt ist nur dessen oberer Teil. Den Dialog zeigt Bild 2.
+ */
+async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
   await stand(cdp, "vorher");
   await mitLeiste(cdp, "preview");
   const schriftPx = await schriftAn(cdp, BOX);
   // clipwerk: Fenster höchstens 1728 × 688, die Box braucht dort 26 px.
   const breite = Math.min(830, Math.floor((1728 * schriftPx) / 26));
   const maxHoehe = Math.floor((688 * schriftPx) / 26);
-  let inhalt = await bereichMitLeiste(cdp, breite, 420);
+  const inhalt = await bereichMitLeiste(cdp, breite, 760).catch(() => bereichMitLeiste(cdp, breite, 700));
   const box = await eine(cdp, BOX);
   const zeile = await cdp.evaluate<number>(`return parseFloat(getComputedStyle(document.querySelector(${JSON.stringify(BOX)})).lineHeight);`);
   erwarte(zeile > 0, "Zeilenhöhe der Box nicht messbar");
-  // Nachher steht eine Zeile mehr in der Box. Der Ausschnitt endet knapp darunter, der Loot-Block liegt dahinter.
-  const hoehe = Math.ceil(box.y + box.height + zeile - inhalt.y) + 6;
+  // Nachher steht eine Zeile mehr in der Box; 8 px darunter liegt die Mitte der Lücke (16 px) vor dem Loot-Block.
+  const hoehe = Math.round(box.y + box.height + zeile - inhalt.y) + 8;
   erwarte(hoehe <= maxHoehe, `Sequenz: Box braucht ${hoehe} CSS-Pixel Höhe, höchstens ${maxHoehe} bei ${schriftPx} px Schrift`);
-  // Fensterhöhe so, dass die Fenstermitte (dort steht ein Dialog) in der Mitte des Ausschnitts liegt.
-  inhalt = await bereichMitLeiste(cdp, breite, hoehe + Math.round(inhalt.y));
   const rahmen: Rect = { x: inhalt.x, y: inhalt.y, width: inhalt.width, height: hoehe };
   await keinUeberlauf(cdp, BOX);
+  await nichtGestaucht(cdp, BOX);
   await drin(cdp, BOX, rahmen);
   await drin(cdp, HAKEN, rahmen, 4);
   await zeigerWeg(cdp);
@@ -408,53 +442,33 @@ async function sequenz(cdp: Cdp, herkunft: Herkunft, mitDialog: boolean): Promis
   const merke = (key: string, r: Rect): void => {
     stellen.push({ key, stelle: [r.x - rahmen.x, r.y - rahmen.y, r.width, r.height].map((n) => Math.round(n * DICHTE)) });
   };
-  const klick = async (key: string, r: Rect): Promise<void> => {
-    erwarte(liegtIn(r, rahmen), `${key}: Klickziel liegt außerhalb des Ausschnitts`);
-    const p = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-    klicks.push({ key, x: Number(((p.x - rahmen.x) / rahmen.width).toFixed(4)), y: Number(((p.y - rahmen.y) / rahmen.height).toFixed(4)) });
-    const m = { x: p.x, y: p.y, button: "left", clickCount: 1 };
-    await cdp.send("Input.dispatchMouseEvent", { ...m, type: "mouseMoved", button: "none" });
-    await cdp.send("Input.dispatchMouseEvent", { ...m, type: "mousePressed" });
-    await cdp.send("Input.dispatchMouseEvent", { ...m, type: "mouseReleased" });
-  };
-
   const offene = (await lagen(cdp, HAKEN))[1];
   erwarte(offene, "offene Checkbox fehlt");
+  erwarte(liegtIn(offene, rahmen), "die offene Checkbox liegt außerhalb des Ausschnitts");
   merke("haken", offene);
   const schritte: Schritt[] = [{
     key: "Haken", kind: "key", target: "Checkbox", halt: 0.6,
     aktion: async () => {
       const start = Date.now();
-      await klick("haken", offene);
+      const p = { x: offene.x + offene.width / 2, y: offene.y + offene.height / 2 };
+      klicks.push({ key: "haken", x: Number(((p.x - rahmen.x) / rahmen.width).toFixed(4)), y: Number(((p.y - rahmen.y) / rahmen.height).toFixed(4)) });
+      const m = { x: p.x, y: p.y, button: "left", clickCount: 1 };
+      await cdp.send("Input.dispatchMouseEvent", { ...m, type: "mouseMoved", button: "none" });
+      await cdp.send("Input.dispatchMouseEvent", { ...m, type: "mousePressed" });
+      await cdp.send("Input.dispatchMouseEvent", { ...m, type: "mouseReleased" });
       erwarte(await pollUntil<boolean>(cdp, `return Boolean(document.querySelector(${JSON.stringify(BOX)})?.textContent.includes("TOTAL-XP: 506"));`, 10_000, 100), "Haken ohne Wirkung im Panel");
       messung.wartezeit_ms = Date.now() - start;
       await zeigerWeg(cdp);
       await sleep(600);
       await schnappschuss(cdp, "nachher", 1);
       await drin(cdp, BOX, rahmen);
+      await nichtGestaucht(cdp, BOX);
       await textDa(cdp, BOX, ["SHADOW LINK", "10 DAYS", "1 SIGNAL(S)"]);
-      const loot = (await lagen(cdp, LOOT))[0];
-      erwarte(loot && loot.y >= rahmen.y + rahmen.height, "der Loot-Block ragt in den Ausschnitt");
+      const loot = await eine(cdp, LOOT);
+      erwarte(loot.y >= rahmen.y + rahmen.height, `der Loot-Block ragt in den Ausschnitt (beginnt bei ${Math.round(loot.y)}, Unterkante ${Math.round(rahmen.y + rahmen.height)})`);
       merke("box", await eine(cdp, BOX));
     },
   }];
-  if (mitDialog) {
-    schritte.push({
-      key: "Redeem", kind: "key", target: "Redeem loot", halt: 0.6,
-      aktion: async () => {
-        const knopf = await eine(cdp, KNOPF);
-        merke("knopf", knopf);
-        await klick("knopf", knopf);
-        const d = await eine(cdp, DIALOG);
-        await zeigerWeg(cdp);
-        await sleep(600);
-        const ruhig = await eine(cdp, DIALOG);
-        if (!liegtIn(ruhig, rahmen)) throw new DialogPasstNicht(`Dialog ${Math.round(d.width)} × ${Math.round(d.height)} passt nicht in ${Math.round(rahmen.width)} × ${rahmen.height}`);
-        await drin(cdp, ".kuro-loot-option", rahmen, 3);
-        merke("dialog", ruhig);
-      },
-    });
-  }
   const dpr = await cdp.evaluate<number>("return window.devicePixelRatio;");
   const herk: Record<string, unknown> = { ...herkunft, license: "AGPL-3.0-or-later", theme: "Standard dunkel (Obsidian)", zoom: 1, inhalt: `erfundene Tagesnotizen (${TAGE})`, klicks, stellen };
   const ergebnis = await aufnehmen(cdp, SEQUENZ, schritte, { outDir: join(OUT_DIR, SEQUENZ), modus: "schritt", clip: rahmen, scale: DICHTE / dpr, anschlag: 0.1, vorhalt: 0.8, herkunft: herk });
@@ -515,13 +529,7 @@ async function main(): Promise<void> {
       for (const name of dran) {
         try {
           if (name === SEQUENZ) {
-            try {
-              console.log(`  ✓ ${await sequenz(cdp, herkunft, true)}`);
-            } catch (e) {
-              if (!(e instanceof DialogPasstNicht)) throw e;
-              console.log(`      · ${e.message}: Sequenz ohne Schritt 2`);
-              console.log(`  ✓ ${await sequenz(cdp, herkunft, false)}`);
-            }
+            console.log(`  ✓ ${await sequenz(cdp, herkunft)}`);
             continue;
           }
           const m = [...DESKTOP, ...MOBIL].find((x) => x.name === name) as Motiv<Cdp>;
@@ -540,6 +548,7 @@ async function main(): Promise<void> {
         } catch (e) {
           fehler++;
           console.log(`  ✗ ${name}: ${(e as Error).message}`);
+          await diagnose(cdp, name, (e as Error).message).catch((d: Error) => console.log(`      · Diagnose scheitert: ${d.message}`));
         }
       }
     } finally {

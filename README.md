@@ -49,7 +49,7 @@ Most gamification plugins for note apps are built for neurotypical brains: hard 
 
 ## Requirements
 
-- **Obsidian ≥ 1.15.1**, desktop or mobile (`isDesktopOnly: false`).
+- **Obsidian ≥ 1.16.2**, desktop or mobile (`isDesktopOnly: false`).
 - No external services or accounts — all XP/streak/loot/lore logic runs locally against your vault's daily notes. The only network access is the optional [chat](#companion-chat-optional-off-by-default), off by default.
 - Outside your vault: importing a pack reads the one `.json` file you pick, and exporting a pack saves a `.json` file as a download.
 - No runtime dependencies.
@@ -95,7 +95,7 @@ Optionally install the CRT/phosphor aesthetic CSS snippet afterwards — see [Ae
 
 ## Command line
 
-The plugin adds read-only commands to Obsidian's command line interface (it has to be switched on in Obsidian's general settings). The commands need Obsidian 1.12.2 or newer (this plugin needs 1.15.1 anyway), work against the running desktop app and answer in English. In a vault that is not the default vault, only `vault=<name>` **in front of** the command reaches them; without it the CLI answers `Error: Command … not found`. The exit code of the CLI is 0 even for errors and stderr stays empty; add `format=json` and read `ok`, or run the command through `obsidian-shell run`, which turns a failed answer into exit code 20.
+The plugin adds read-only commands to Obsidian's command line interface (it has to be switched on in Obsidian's general settings). The commands need Obsidian 1.12.2 or newer (this plugin needs 1.16.2 anyway), work against the running desktop app and answer in English. In a vault that is not the default vault, only `vault=<name>` **in front of** the command reaches them; without it the CLI answers `Error: Command … not found`. The exit code of the CLI is 0 even for errors and stderr stays empty; add `format=json` and read `ok`, or run the command through `obsidian-shell run`, which turns a failed answer into exit code 20.
 
 | Command | Parameters | What it does |
 |---|---|---|

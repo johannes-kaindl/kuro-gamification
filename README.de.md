@@ -49,7 +49,7 @@ Die meisten Gamification-Plugins für Note-Apps sind für neurotypische Gehirne 
 
 ## Voraussetzungen
 
-- **Obsidian ≥ 1.15.1**, Desktop oder Mobile (`isDesktopOnly: false`).
+- **Obsidian ≥ 1.16.2**, Desktop oder Mobile (`isDesktopOnly: false`).
 - Keine externen Dienste oder Accounts — die gesamte XP-/Streak-/Loot-/Lore-Logik läuft lokal gegen deine Daily-Notes. Der einzige Netzwerkzugriff ist der optionale Chat, standardmäßig aus.
 - Außerhalb des Vaults: Ein Pack-Import liest die eine `.json`-Datei, die du auswählst; ein Pack-Export speichert eine `.json`-Datei als Download.
 - Keine Runtime-Abhängigkeiten.
@@ -95,7 +95,7 @@ Optional danach das CRT-Phosphor-CSS-Snippet einrichten — siehe [Ästhetik-CSS
 
 ## Kommandozeile
 
-Das Plugin meldet lesende Befehle an Obsidians Kommandozeile an (sie wird in Obsidians allgemeinen Einstellungen eingeschaltet). Die Befehle brauchen Obsidian ab 1.12.2 (das Plugin ohnehin 1.15.1), arbeiten gegen die laufende Desktop-App und antworten auf Englisch. In einem Vault, der nicht der Standard-Vault ist, erreicht sie nur `vault=<name>` an erster Stelle; ohne antwortet das CLI `Error: Command … not found`. Der Exit-Code des CLI ist auch bei Fehlern 0 und stderr leer; mit `format=json` steht das Ergebnis in `ok`, `obsidian-shell run` macht aus einem Fehler Exit 20.
+Das Plugin meldet lesende Befehle an Obsidians Kommandozeile an (sie wird in Obsidians allgemeinen Einstellungen eingeschaltet). Die Befehle brauchen Obsidian ab 1.12.2 (das Plugin ohnehin 1.16.2), arbeiten gegen die laufende Desktop-App und antworten auf Englisch. In einem Vault, der nicht der Standard-Vault ist, erreicht sie nur `vault=<name>` an erster Stelle; ohne antwortet das CLI `Error: Command … not found`. Der Exit-Code des CLI ist auch bei Fehlern 0 und stderr leer; mit `format=json` steht das Ergebnis in `ok`, `obsidian-shell run` macht aus einem Fehler Exit 20.
 
 | Befehl | Parameter | Wirkung |
 |---|---|---|

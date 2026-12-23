@@ -4,6 +4,14 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- Requires Obsidian 1.16.2 or later.
+
+### Fixed
+
+- Docs and SECURITY.md now name the optional chat as the only network access (what is sent, where, when) and the pack import/export files outside the vault.
+
 ## [1.27.3] — 2026-12-22
 
 ### Changed

@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.27.4] — 2026-12-23
+
 ### Changed
 
 - Requires Obsidian 1.16.2 or later.

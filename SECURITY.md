@@ -4,10 +4,6 @@
 
 Security updates are provided for the most recently released version of Kuro Gamification. Older versions do not receive backported fixes — please update to the latest release.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
-
 ## Reporting a Vulnerability
 
 Please do **not** report security vulnerabilities through public issues.
@@ -16,11 +12,15 @@ Instead, report them privately by email to **code@jkaindl.de** (PGP-encrypted ma
 
 ## Data Handling / Scope
 
-Kuro Gamification is fully local and offline by design, which is also its core security property:
+Kuro Gamification runs inside your vault. There is one exception to that, the optional chat:
 
-- **No network access.** The plugin has zero runtime dependencies and makes no network requests — nothing is sent anywhere, no telemetry, no phone-home.
-- **All data stays in your vault.** Gamification state lives in the plugin's `data.json`; export/import is a manual, user-initiated clipboard JSON operation.
-- **LLM-assisted pack import is external to the plugin.** When you use the documented prompt to have an LLM generate a loot/lore `KuroPack`, that happens in *your* LLM of choice — the plugin only imports and validates the resulting JSON. It never talks to any model itself.
+- **No network access, except the optional chat.** The chat is off by default; while **Enable chat** is off, the plugin makes no network requests. There is no telemetry and no phone-home.
+  - **Destination:** the OpenAI-compatible endpoint you configure yourself, or the endpoint chosen in the LLM Endpoint Manager plugin if that is installed (which may be a cloud service, for example the Claude API).
+  - **Trigger:** opening the chat, the reload button and **Test connection** request the endpoint's model list; a question is sent only when you send it.
+  - **Content of a question:** your question, the conversation so far, the voice text, your notes list, game state (level, XP, streak, freeze tokens, today's progress, open drops, last unlocked lore title) and, depending on **From today's note**, nothing, the checkbox lines and configured fields, or the whole note. An API key you entered is sent to the endpoint. Keys, tokens, `Bearer` headers and private-key blocks in your text are replaced by placeholders first.
+- **Files outside the vault.** Importing a pack reads the one `.json` file you pick; exporting a pack saves a `.json` file as a download.
+- **Your data stays in your vault** (apart from what the chat sends, above). Gamification state lives in the plugin's `data.json`, saved chats (optional) as files in the folder you choose; export/import of the plugin data is a manual, user-initiated clipboard JSON operation.
+- **LLM-assisted pack import is external to the plugin.** When you use the documented prompt to have an LLM generate a loot/lore `KuroPack`, that happens in *your* LLM of choice — the plugin only imports and validates the resulting JSON. Apart from the optional chat above, it never talks to a model.
 - **Imported packs are validated, not executed.** A `KuroPack` is plain data (loot/lore/habit content) checked by `PackValidator`; it contains no code and is never evaluated.
 
 If you have questions about the plugin's data handling beyond what is described here, the same private contact above applies.

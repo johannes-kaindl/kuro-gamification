@@ -6,7 +6,7 @@
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.8.7-7c3aed)
 
-Deine Daily-Notes halten längst fest, was du getan hast — dieses Plugin liest sie und macht daraus XP, Level und einen Streak, der einen verpassten Tag übersteht. Alles läuft in deinem Vault: kein Account, kein Server, kein Netzwerkzugriff, und nichts nervt dich, solange du es nicht selbst einschaltest.
+Deine Daily-Notes halten längst fest, was du getan hast — dieses Plugin liest sie und macht daraus XP, Level und einen Streak, der einen verpassten Tag übersteht. Alles läuft in deinem Vault: kein Account, kein Server, kein Netzwerkzugriff außer einem optionalen Chat, der standardmäßig aus ist, und nichts nervt dich, solange du es nicht selbst einschaltest.
 
 ![Kuro Gamification](https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/hero.svg)
 
@@ -50,7 +50,8 @@ Die meisten Gamification-Plugins für Note-Apps sind für neurotypische Gehirne 
 ## Voraussetzungen
 
 - **Obsidian ≥ 1.15.1**, Desktop oder Mobile (`isDesktopOnly: false`).
-- Keine externen Dienste, Accounts oder Netzwerkzugriff — die gesamte XP-/Streak-/Loot-/Lore-Logik läuft lokal gegen deine Daily-Notes.
+- Keine externen Dienste oder Accounts — die gesamte XP-/Streak-/Loot-/Lore-Logik läuft lokal gegen deine Daily-Notes. Der einzige Netzwerkzugriff ist der optionale Chat, standardmäßig aus.
+- Außerhalb des Vaults: Ein Pack-Import liest die eine `.json`-Datei, die du auswählst; ein Pack-Export speichert eine `.json`-Datei als Download.
 - Keine Runtime-Abhängigkeiten.
 
 ## Installation
@@ -202,7 +203,7 @@ Ist das Plugin **LLM Endpoint Manager** installiert, holt sich der Chat Endpunkt
 
 Ein API-Schlüssel, den du für einen lokalen Endpunkt einträgst, liegt im **Obsidian-Schlüsselbund**, nicht in der `data.json` des Plugins. Bevor eine Frage rausgeht, ersetzt das Plugin Schlüssel, Tokens, `Bearer`-Header und Private-Key-Blöcke in deinem Text durch Platzhalter; in der Antwort siehst du wieder dein Original. Auf die ersten Daten wartet der Chat bis zu 10 Minuten (ein Modell, das noch lädt), danach bis zu 2 Minuten Stille. Bilder, ausführbare Codeblöcke und HTML in einer Antwort werden als einfacher Text gezeigt, nicht gerendert.
 
-**Was wann gesendet wird.** Vor deiner ersten Frage gar nichts. Mit jeder Frage gehen mit:
+**Was wann gesendet wird.** Ist der Chat an, fragt schon das Öffnen deinen Endpunkt nach der Modell-Liste (ebenso der Neu-laden-Knopf und **Verbindung prüfen**); diese Anfrage trägt den API-Schlüssel, falls du einen eingetragen hast, und nichts aus deinen Notizen. Sonst geht vor deiner ersten Frage nichts raus. Mit jeder Frage gehen das bisherige Gespräch, der Tonfall-Text und:
 
 | Immer | Je nach `Aus der heutigen Notiz` |
 |---|---|

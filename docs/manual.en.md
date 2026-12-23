@@ -155,7 +155,7 @@ Everything. Literally everything. In Settings → Kuro Gamification:
 
 - No polling loops. The plugin only reacts to `vault.modify` (debounced 800 ms)
 - Daily notes are read via `cachedRead` (no disk I/O when the cache is warm)
-- No network requests. Nothing leaves your vault
+- No network requests unless you switch on the optional chat (**Settings → 💬 Kuro chat**, off by default). While it is on, opening the chat asks your configured endpoint for its model list, and a question you send goes there together with your game state, your notes list and, depending on `From today's note`, parts of today's note (details in the [README](https://github.com/johannes-kaindl/kuro-gamification#readme))
 
 ## Known quirks
 

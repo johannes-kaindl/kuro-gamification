@@ -6,7 +6,7 @@
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.8.7-7c3aed)
 
-Your daily notes already record what you did — this plugin reads them and turns that into XP, levels and a streak that survives a missed day. It runs entirely inside your vault: no account, no server, no network access, and nothing that nags you unless you switch it on yourself.
+Your daily notes already record what you did — this plugin reads them and turns that into XP, levels and a streak that survives a missed day. It runs inside your vault: no account, no server, no network access apart from an optional chat that is off by default, and nothing that nags you unless you switch it on yourself.
 
 ![Kuro Gamification](https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/hero.svg)
 
@@ -50,7 +50,8 @@ Most gamification plugins for note apps are built for neurotypical brains: hard 
 ## Requirements
 
 - **Obsidian ≥ 1.15.1**, desktop or mobile (`isDesktopOnly: false`).
-- No external services, accounts, or network access — all XP/streak/loot/lore logic runs locally against your vault's daily notes.
+- No external services or accounts — all XP/streak/loot/lore logic runs locally against your vault's daily notes. The only network access is the optional [chat](#companion-chat-optional-off-by-default), off by default.
+- Outside your vault: importing a pack reads the one `.json` file you pick, and exporting a pack saves a `.json` file as a download.
 - No runtime dependencies.
 
 ## Install
@@ -223,7 +224,7 @@ If you have the **LLM Endpoint Manager** plugin installed, the chat takes its en
 
 An API key you enter for a local endpoint is stored in **Obsidian's keychain**, not in the plugin's `data.json`. Before a question is sent, keys, tokens, `Bearer` headers and private-key blocks in your text are replaced by placeholders; the answer shows your original again. The chat waits up to 10 minutes for the first data (a model that is still loading), then up to 2 minutes of silence. Pictures, executable code blocks and HTML in an answer are shown as plain text, not rendered.
 
-**What is sent, and when.** Nothing is sent until you ask a question. With each question go:
+**What is sent, and when.** While the chat is on, opening it asks your endpoint for its model list (as do the reload button and **Test connection**); that request carries the API key, if you entered one, and nothing from your notes. Nothing else is sent until you ask a question. With each question go the conversation so far, the voice text (see **Voice**) and:
 
 | Always | Depending on `From today's note` |
 |---|---|

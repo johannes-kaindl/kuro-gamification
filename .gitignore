@@ -28,3 +28,7 @@ coverage/
 # nie committen.
 .worktrees/
 .chat-layout.mjs
+
+# Store-Aufnahmen (scripts/listing.ts)
+.listing.mjs
+out/

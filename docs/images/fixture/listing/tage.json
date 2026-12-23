@@ -1,0 +1,20 @@
+{
+  "aufgaben": ["Plan tomorrow", "Water the plants", "Book a table", "Sort reading list"],
+  "vergangen": [
+    { "zurueck": 10, "erledigt": 3, "habits": 2 },
+    { "zurueck": 9, "erledigt": 3, "habits": 2 },
+    { "zurueck": 8, "erledigt": 4, "habits": 0 },
+    { "zurueck": 7, "erledigt": 2, "habits": 3 },
+    { "zurueck": 6, "erledigt": 3, "habits": 2 },
+    { "zurueck": 5, "erledigt": 3, "habits": 1 },
+    { "zurueck": 4, "erledigt": 0, "habits": 0 },
+    { "zurueck": 3, "erledigt": 3, "habits": 2 },
+    { "zurueck": 2, "erledigt": 2, "habits": 1 },
+    { "zurueck": 1, "erledigt": 3, "habits": 2 }
+  ],
+  "heute": { "vorher": 1, "nachher": 2, "habits": 2 },
+  "erwartet": {
+    "vorher": { "level": 2, "xp": 484, "serie": 9, "erledigt": 1 },
+    "nachher": { "level": 3, "xp": 506, "serie": 10, "erledigt": 2 }
+  }
+}

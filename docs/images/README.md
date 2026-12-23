@@ -69,6 +69,25 @@ Der einzige gerenderte Kuro-Block liegt dann in der **unsichtbaren CodeMirror-Qu
 
 Das ist die Betriebsbedingung „ein Bild pro Obsidian-Start", die der Skill `readme-shots` beschreibt — hier trifft sie genau einen Shot. Das Bild selbst ist davon nicht betroffen: es entsteht vollständig oder gar nicht, ein halbes gibt es nicht.
 
+## Store listing
+
+Store-Bilder und README-Clip baut clipwerk (`plugins/kuro-gamification/stueck.json`). Die Aufnahmen dazu macht `npm run listing -- --port <port> [--only …]` (`scripts/listing.ts`) nach `out/listing/`, nicht im Git. Die README-Bilder oben bleiben davon unberührt.
+
+Alle Aufnahmen: Standard-Theme dunkel, Chat aus, Zoom 100 %, vier Bildpunkte je CSS-Pixel. Die Tagesnotizen sind erfunden (`fixture/listing/tage.json`); Level, XP und Serie rechnet das Plugin daraus, `tests/listing-daten.test.ts` rechnet sie nach. Die eine schon eingelöste Belohnung geht durch den echten Dialog. Der Treiber prüft je Motiv den Spielstand und was im Ausschnitt stehen muss, sonst entsteht kein Bild, und stellt den Vault danach wieder her.
+
+Das Lore-Fragment ist außer im Motiv `lore` ausgeschaltet: der Standardtext nennt Tage („Three days in.“) und widerspräche der Serienzahl daneben.
+
+| Aufnahme | muss zeigen |
+|---|---|
+| `ergebnis` (und `-mobil`) | Kuro-Panel als schmales Blatt: die ganze Status-Box mit Level 3, 506 XP, Serie 10, am Desktop dazu der Loot-Block |
+| `notiz` (und `-mobil`) | die heutige Tagesnotiz mit vier Aufgaben, eine abgehakt |
+| `loot` (und `-mobil`) | der Einlöse-Dialog mit drei Belohnungen und beiden Knöpfen |
+| `bedienung` | Quelltext der Tagesnotiz mit Gewohnheiten und Haken, rechts das Panel; `-mobil` nur die Notiz |
+| `lore` (und `-mobil`) | nur das Lore-Fragment von Level 3 |
+| `adjust` (und `-mobil`) | der Dialog zum Anpassen der XP, ausgefüllt, nicht angewendet |
+| `statusleiste` (nur Desktop) | der Eintrag „Lvl 3 · 506 XP“ |
+| `haken` (Sequenz) | Notiz und Seitenleiste: Haken setzen, Level-Aufstieg im Panel, Einlöse-Dialog; die gemessene Wartezeit steht in `herkunft.wartezeit_ms` |
+
 ## Bewusst nicht im Vertrag
 
 - **Ein Bild vom Streaming.** Ein halb eingelaufener Satz ist ein Zustand, kein Motiv, und bräuchte ein laufendes Modell — womit die Aufnahme von einer Umgebung abhinge, die es beim Leser nicht gibt.

@@ -95,7 +95,7 @@ Optional danach das CRT-Phosphor-CSS-Snippet einrichten — siehe [Ästhetik-CSS
 
 ## Kommandozeile
 
-Das Plugin meldet lesende Befehle an Obsidians Kommandozeile an (sie wird in Obsidians allgemeinen Einstellungen eingeschaltet). Die Befehle brauchen Obsidian ab 1.12.2 (das Plugin ohnehin 1.16.2), arbeiten gegen die laufende Desktop-App und antworten auf Englisch. In einem Vault, der nicht der Standard-Vault ist, erreicht sie nur `vault=<name>` an erster Stelle; ohne antwortet das CLI `Error: Command … not found`. Der Exit-Code des CLI ist auch bei Fehlern 0 und stderr leer; mit `format=json` steht das Ergebnis in `ok`, `obsidian-shell run` macht aus einem Fehler Exit 20.
+Das Plugin meldet Befehle an Obsidians Kommandozeile an (sie wird in Obsidians allgemeinen Einstellungen eingeschaltet). Die Befehle brauchen Obsidian ab 1.12.2 (das Plugin ohnehin 1.16.2), arbeiten gegen die laufende Desktop-App und antworten auf Englisch. In einem Vault, der nicht der Standard-Vault ist, erreicht sie nur `vault=<name>` an erster Stelle; ohne antwortet das CLI `Error: Command … not found`. Der Exit-Code des CLI ist auch bei Fehlern 0 und stderr leer; mit `format=json` steht das Ergebnis in `ok`, `obsidian-shell run` macht aus einem Fehler Exit 20.
 
 | Befehl | Parameter | Wirkung |
 |---|---|---|
@@ -103,8 +103,10 @@ Das Plugin meldet lesende Befehle an Obsidians Kommandozeile an (sie wird in Obs
 | `kuro-gamification:sources` | | Welche TaskNotes-XP-Quellen zählen und warum die übrigen nicht |
 | `kuro-gamification:packs` | `limit=<n>` (1 bis 500, Vorgabe 50), `names` | Installierte Packs nach ID; `names` ergänzt die Namen |
 | `kuro-gamification:lore` | `level=<n>` (bis zum aktuellen Level) | Lore-Fragment des aktuellen oder eines früheren Levels |
+| `kuro-gamification:recompute` | `dry-run` | Berechnet XP, Level und Streak neu, wie der Aktualisieren-Knopf |
+| `kuro-gamification:activate-pack` | `id=<pack-id>`, `dry-run` | Aktiviert ein installiertes Lore- oder Loot-Pack |
 
-Alle Befehle nehmen `format=json` und lesen nur; keine Antwort enthält Notiztext, Merkzettel, Endpunkt-Adresse oder Schlüssel.
+Alle Befehle nehmen `format=json`. `recompute` und `activate-pack` schreiben nur die Plugin-Daten, nie eine Notiz, und zeigen mit `dry-run`, was sich ändern würde; alle anderen lesen nur. Keine Antwort enthält Notiztext, Merkzettel, Endpunkt-Adresse oder Schlüssel.
 
 ```text
 $ obsidian vault=<vault> kuro-gamification:lore level=1

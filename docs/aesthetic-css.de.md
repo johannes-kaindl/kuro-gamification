@@ -1,3 +1,9 @@
+---
+plugin: kuro-gamification
+bereich: how-to
+summary: "Das Plugin funktioniert auch ohne dieses Snippet — es liefert von Haus aus saubere strukturelle CSS mit (siehe styles.css im Repo-Root)."
+---
+
 # Ästhetik-CSS — Gothic-Cyberpunk-CRT-Terminal-Optik
 
 Das Plugin funktioniert auch ohne dieses Snippet — es liefert von Haus aus saubere strukturelle CSS mit (siehe `styles.css` im Repo-Root). Dieses Snippet ist eine **rein optionale**, separate visuelle Ebene: Phosphor-Grün, Scanlines, subtiles CRT-Flackern, ein eigener `[!kuro]`-Callout und Glow-Effekte für `[!levelup]`/`[!spoiler]`/`[!streak]`.

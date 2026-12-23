@@ -1,3 +1,9 @@
+---
+plugin: kuro-gamification
+bereich: explanation
+summary: "Dieses Dokument sammelt die Begründungen hinter jeder nicht-offensichtlichen Design-Entscheidung in Kuro Gamification."
+---
+
 # Design-Philosophie — Kuro Gamification
 
 > [🇬🇧 English version](philosophy.en.md)

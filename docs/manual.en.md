@@ -1,3 +1,9 @@
+---
+plugin: kuro-gamification
+bereich: how-to
+summary: "A plugin that quietly adds XP, levels, and small rewards to your daily-driving — without annoying you, without streaks that punish a missed day, without push spam."
+---
+
 # Using Kuro Gamification
 
 > [🇩🇪 Deutsches Handbuch](manual.de.md)

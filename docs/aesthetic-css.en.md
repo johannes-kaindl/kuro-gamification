@@ -1,3 +1,9 @@
+---
+plugin: kuro-gamification
+bereich: how-to
+summary: "The plugin works fine without this — it ships with sane structural CSS (see styles.css in the repo root)."
+---
+
 # Aesthetic CSS — gothic-cyberpunk CRT terminal look
 
 The plugin works fine without this — it ships with sane structural CSS (see `styles.css` in the repo root). This snippet is a **purely optional**, separate visual layer: phosphor green, scanlines, subtle CRT flicker, a custom `[!kuro]` callout, and glow effects for `[!levelup]`/`[!spoiler]`/`[!streak]`.

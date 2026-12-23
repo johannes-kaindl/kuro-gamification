@@ -1,3 +1,9 @@
+---
+plugin: kuro-gamification
+bereich: how-to
+summary: "Das Plugin kommt mit eingebauten Loot-Belohnungen und Lore-Fragmenten — aber du musst die nicht behalten."
+---
+
 # Kuro Gamification anpassen
 
 Das Plugin kommt mit eingebauten Loot-Belohnungen und Lore-Fragmenten — aber du musst die nicht behalten. Wenn du lieber gemütliche Cottagecore-Belohnungen statt Cyberpunk-Drops willst, oder ruhigen Klartext statt gotischer Level-Titel: Du kannst alles austauschen, ohne eine einzige Zeile Quellcode anzufassen. Dafür gibt es ein JSON-„Pack".

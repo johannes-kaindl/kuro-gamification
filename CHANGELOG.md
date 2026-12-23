@@ -4,6 +4,10 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- Docs: say when the plugin creates files in the vault.
+
 ## [1.27.4] — 2026-12-23
 
 ### Changed

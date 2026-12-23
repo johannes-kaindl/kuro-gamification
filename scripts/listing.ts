@@ -175,7 +175,7 @@ async function stand(cdp: Cdp, art: Stand, lore = false): Promise<void> {
   for (const n of alle) await schreibe(cdp, `Daily/${n.datum}.md`, n.text);
   await cdp.evaluate(`
     const p = ${P};
-    Object.assign(p.data.settings, { language: "en", habits: ${JSON.stringify(DEFAULT_HABITS_EN)}, dailyFolder: "Daily", weeklyFolder: "", enableChat: false, enableLore: ${lore} });
+    Object.assign(p.data.settings, { language: "en", habits: ${JSON.stringify(DEFAULT_HABITS_EN)}, dailyFolder: "Daily", weeklyFolder: "", enableChat: false, enableLoot: true, enableLore: ${lore} });
     p.data.redeemedDrops = [];
     p.data.manualXpAdjustments = [];
     p.data.onboardingShown = true;
@@ -275,14 +275,26 @@ async function adjustDialog(cdp: Cdp): Promise<Lage> {
   return d;
 }
 
-/** Nur das Lore-Fragment: nach unten in den Leerraum verlängert, damit die Kachel gefüllt werden kann. */
+/**
+ * Nur das Lore-Fragment: nach unten in den Leerraum verlängert, damit die Kachel gefüllt werden kann. Der Loot-Block ist dafür
+ * ausgeschaltet (eine Einstellung des Plugins): mit ihm rückt das Fragment an die Unterkante des Fensters. Darüber steht die
+ * Status-Box; der Ausschnitt beginnt in der Lücke darunter, denn im schmalen Blatt ist sie seitlich abgeschnitten.
+ */
 async function loreAusschnitt(cdp: Cdp): Promise<Rect> {
+  await cdp.evaluate(`const p = ${P}; p.data.settings.enableLoot = false; await p.persist(); await p.refreshStatus(true); await new Promise((r) => setTimeout(r, 600)); return true;`);
   await cdp.evaluate(`document.querySelector(${JSON.stringify(LORE)})?.scrollIntoView({ block: "start" }); await new Promise((r) => setTimeout(r, 400)); return true;`);
   const l = await eine(cdp, LORE);
   await textDa(cdp, LORE, ["KURO FRAGMENT #03", "ROOTS"]);
   const rahmen = { x: l.x - 4, y: l.y - 4, width: l.width + 8, height: Math.max(l.height + 8, Math.ceil((l.width + 8) * 0.9)) };
   const hoehe = await cdp.evaluate<number>("return window.innerHeight;");
-  erwarte(rahmen.y + rahmen.height <= hoehe + 1, "Lore-Ausschnitt reicht unter das Fenster");
+  erwarte(rahmen.y + rahmen.height <= hoehe + 1, `Lore-Ausschnitt reicht unter das Fenster (bis ${Math.round(rahmen.y + rahmen.height)} von ${hoehe})`);
+  erwarte((await lagen(cdp, LOOT)).length === 0, "der Loot-Block steht noch im Blatt");
+  for (const b of await lagen(cdp, BOX)) erwarte(b.y + b.height <= rahmen.y, "die Status-Box ragt in den Lore-Ausschnitt");
+  erwarte(await cdp.evaluate<boolean>(`
+    const c = document.querySelector(${JSON.stringify(LORE)});
+    const r = c.getBoundingClientRect();
+    return [r.top + 4, r.bottom - 4].every((y) => c.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+  `), "das Lore-Fragment ist teilweise verdeckt");
   return rahmen;
 }
 

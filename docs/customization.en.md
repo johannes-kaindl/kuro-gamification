@@ -1,3 +1,9 @@
+---
+plugin: kuro-gamification
+bereich: how-to
+summary: "The plugin ships with built-in loot rewards and lore fragments, but you don't have to keep them."
+---
+
 # Customizing Kuro Gamification
 
 The plugin ships with built-in loot rewards and lore fragments, but you don't have to keep them. If you'd rather have cozy cottagecore rewards instead of cyberpunk loot drops, or calm plain text instead of gothic level titles, you can swap everything out without touching any source code — just import a JSON "pack".

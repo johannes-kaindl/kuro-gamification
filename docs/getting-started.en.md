@@ -1,3 +1,9 @@
+---
+plugin: kuro-gamification
+bereich: tutorial
+summary: "Kuro Gamification adds quiet XP, levels, and small rewards to your Obsidian daily notes — without nagging you, without streaks that punish a missed day, without push spam."
+---
+
 # Getting Started — Kuro Gamification
 
 > [🇩🇪 Deutsche Version](getting-started.de.md)

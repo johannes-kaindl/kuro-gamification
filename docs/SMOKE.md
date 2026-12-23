@@ -1,3 +1,9 @@
+---
+plugin: kuro-gamification
+bereich: internal
+summary: "Prüfung gegen ein laufendes Obsidian."
+---
+
 # GUI-Smoke — kuro-gamification
 
 Prüfung gegen ein **laufendes** Obsidian. Unit-Tests decken das Regelwerk der Engines und die Datenbrücken ab, aber nicht das Settings-Rendering, nicht das Flexbox-Layout der Seitenleiste und nicht den View-Lebenszyklus — genau dort saßen die drei Funde vom 12.08.2026, und alle drei waren für 362 grüne Tests unsichtbar.

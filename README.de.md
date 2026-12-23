@@ -4,7 +4,7 @@
 
 **Neurodivergenz-taugliche Gamification für Obsidian — XP, Level, Streaks mit Freeze-Tokens, deterministische Loot-Drops und optionale Lore, off-by-default für alles, was eskalieren könnte.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.8.7-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.16.2-7c3aed)
 
 Deine Daily-Notes halten längst fest, was du getan hast — dieses Plugin liest sie und macht daraus XP, Level und einen Streak, der einen verpassten Tag übersteht. Alles läuft in deinem Vault: kein Account, kein Server, kein Netzwerkzugriff außer einem optionalen Chat, der standardmäßig aus ist, und nichts nervt dich, solange du es nicht selbst einschaltest.
 
@@ -45,7 +45,7 @@ Die meisten Gamification-Plugins für Note-Apps sind für neurotypische Gehirne 
 - **Transparente Berechnung.** Optionale Verbose-Aufschlüsselung zeigt genau, *warum* welches XP entstand.
 - **Jedes eskalierende Feature off-by-default.** Kein Toast-Spam, kein Audio. Der Statusleisten-Eintrag („Lvl X · N XP“) ist passiv und standardmäßig an; in den Einstellungen abschaltbar.
 - **Features einzeln pausierbar.** XP aus Checkboxen? Aus. Streaks? Aus. Lore? Aus. Alle unabhängig.
-- **Deterministische Loot-Auswahl.** Dieselben Optionen bleiben sichtbar, bis du eine einlöst. Kein „Neu laden für bessere Optionen"-Pattern.
+- **Deterministische Loot-Auswahl.** Neu laden ändert die Optionen nicht: Sie bleiben gleich, bis du eine einlöst oder das nächste Level erreichst. Kein „Neu laden für bessere Optionen"-Pattern.
 
 ## Voraussetzungen
 

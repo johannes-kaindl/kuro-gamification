@@ -4,7 +4,7 @@
 
 **Neurodivergence-friendly gamification for Obsidian — XP, levels, streaks with freeze tokens, deterministic loot drops, and optional lore, with everything that could escalate off by default.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.8.7-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.16.2-7c3aed)
 
 Your daily notes already record what you did — this plugin reads them and turns that into XP, levels and a streak that survives a missed day. It runs inside your vault: no account, no server, no network access apart from an optional chat that is off by default, and nothing that nags you unless you switch it on yourself.
 
@@ -45,7 +45,7 @@ Most gamification plugins for note apps are built for neurotypical brains: hard 
 - **Transparent calculation.** Optional verbose breakdown shows exactly *why* each XP came from.
 - **Every escalating feature off-by-default.** No toast spam, no audio. The status-bar item ("Lvl X · N XP") is passive and on by default; turn it off in the settings.
 - **Pause individual features.** XP from checkboxes? Off. Streaks? Off. Lore? Off. All independently.
-- **Deterministic loot.** Same options stay until you redeem one. No "reload for better picks" pattern.
+- **Deterministic loot.** Reloading does not change the options: they stay the same until you redeem one or reach the next level. No "reload for better picks" pattern.
 
 ## Requirements
 

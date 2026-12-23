@@ -9,6 +9,7 @@ Geprüft wird das automatisch: `npm run shots:check` (Workspace-Werkzeug `readme
 | Datei | Klasse | referenziert von | muss zeigen |
 |---|---|---|---|
 | `hero.svg` | — | README (EN+DE), ganz oben | Das gezeichnete Banner. Kein Screenshot, bleibt von Hand gepflegt. |
+| `hero-clip.webp` | hero-video | README (EN+DE), direkt unter dem Banner | Der README-Clip aus clipwerk (`plugins/kuro-gamification`, gebaut mit `bin/plugin-stueck kuro-gamification`), aus der Sequenz `haken` (§ Store listing): eine Aufgabe wird abgehakt, die Status-Box springt von Level 2 auf 3 und meldet einen Loot-Drop. Jede Handlung wird angesagt, bevor sie geschieht. 9 s, 1280 px breit, animiertes WebP. Nicht von `npm run shots` aufgenommen. |
 | `hero.png` | feature | README (EN+DE), § Features | Das ganze Fenster: eine gewöhnliche Notiz links, das Kuro-Panel rechts. Die ASCII-Box **vollständig** — Level, Titel, Gesamt-XP, Fortschrittsbalken, Streak mit Freeze-Tokens, heutiger Stand. Darunter Loot-Box und Lore-Fragment. |
 | `chat.png` | feature | README (EN+DE), § Companion chat | Dasselbe Fenster mit geöffnetem Chat-Tab: Tab-Leiste (Status · Chat), Kontext-Ausklapper („Kuro currently sees …") über dem Gespräch, ein Gespräch aus acht Nachrichten mit den Namen „You“ an den Fragen und „Kuro“ an den Antworten (die Fläche unter dem Gespräch darf nicht leer stehen, `readme_lint` misst Weißraum), darunter die Modellzeile (Modell-Dropdown und Neu laden, ohne sichtbare Beschriftung), das Eingabefeld, und die untere Zeile mit Neu (Symbol) links und „Send“ rechts **am unteren Rand**. Der Verlauf-Knopf fehlt mit Absicht: die Aufbewahrung ist als Vorgabe 0. |
 | `status-block.png` | feature | README (EN+DE), § Status code block | Der `kuro-status`-Codeblock, wie er in einer gewöhnlichen Notiz rendert — mit erklärendem Text darüber und dem Lore-Callout darunter. |
@@ -71,7 +72,7 @@ Das ist die Betriebsbedingung „ein Bild pro Obsidian-Start", die der Skill `re
 
 ## Store listing
 
-Store-Bilder und README-Clip baut clipwerk (`plugins/kuro-gamification/stueck.json`). Die Aufnahmen dazu macht `npm run listing -- --port <port> [--only …]` (`scripts/listing.ts`) nach `out/listing/`, nicht im Git. Die README-Bilder oben bleiben davon unberührt.
+Store-Bilder und README-Clip baut clipwerk (`plugins/kuro-gamification/stueck.json`). Die Aufnahmen dazu macht `npm run listing -- --port <port> [--only …]` (`scripts/listing.ts`) nach `out/listing/`, nicht im Git. Die README-Bilder oben bleiben davon unberührt, außer `hero-clip.webp`.
 
 Alle Aufnahmen: Standard-Theme dunkel, Chat aus, Zoom 100 %, vier Bildpunkte je CSS-Pixel. Die Tagesnotizen sind erfunden (`fixture/listing/tage.json`); Level, XP und Serie rechnet das Plugin daraus, `tests/listing-daten.test.ts` rechnet sie nach. Die eine schon eingelöste Belohnung geht durch den echten Dialog. Der Treiber prüft je Motiv den Spielstand und was im Ausschnitt stehen muss, sonst entsteht kein Bild, und stellt den Vault danach wieder her.
 

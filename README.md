@@ -10,6 +10,10 @@ Your daily notes already record what you did — this plugin reads them and turn
 
 ![Kuro Gamification](https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/hero.svg)
 
+<img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/hero-clip.webp" width="800" alt="A daily note beside the Kuro panel: a second task gets ticked, then the panel shows the new XP, level 3 instead of 2 and a loot drop awaiting selection">
+
+<sub>Tick a task in your daily note: the Kuro panel counts the XP, moves you up a level and offers a loot drop.</sub>
+
 ## Features
 
 - **XP from your daily notes** — 2 XP per ticked checkbox + completion bonuses (50/75/90 %)

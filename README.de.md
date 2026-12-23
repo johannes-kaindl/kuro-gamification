@@ -10,6 +10,10 @@ Deine Daily-Notes halten längst fest, was du getan hast — dieses Plugin liest
 
 ![Kuro Gamification](https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/hero.svg)
 
+<img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/hero-clip.webp" width="800" alt="Eine Tagesnotiz neben dem Kuro-Panel: Eine zweite Aufgabe wird abgehakt, danach zeigt das Panel die neuen XP, Level 3 statt 2 und einen Loot-Drop, der auf die Auswahl wartet">
+
+<sub>Hak eine Aufgabe in deiner Tagesnotiz ab: Das Kuro-Panel zählt die XP, hebt dich ein Level höher und bietet einen Loot-Drop an.</sub>
+
 ## Features
 
 - **XP aus deinen Daily-Notes** — 2 XP pro abgehakter Checkbox + Tagesabschluss-Boni (50/75/90 %)
@@ -24,11 +28,11 @@ Deine Daily-Notes halten längst fest, was du getan hast — dieses Plugin liest
 - **Export / Import / Reset** — volle Daten-Portabilität via JSON, plus Loot/Lore-**Pack**-Import/-Export
 - **Zweisprachig** — Deutsch und Englisch; folgt beim ersten Start deiner Obsidian-UI-Sprache
 
-<img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/hero.png" width="600" alt="Kuro sidebar panel next to a note">
+<img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/hero.png" width="600" alt="Das Kuro-Panel in der Seitenleiste neben einer Notiz">
 
 <sub>Das Seitenleisten-Panel neben einer gewöhnlichen Notiz — Level, Gesamt-XP, Fortschritt, Streak mit Freeze-Tokens und der heutige Stand, alles aus den Tagesnotizen gerechnet.</sub>
 
-<img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/loot-redeem.png" width="560" alt="Redeem loot dialog with three options">
+<img src="https://raw.githubusercontent.com/johannes-kaindl/kuro-gamification/main/docs/images/loot-redeem.png" width="560" alt="Dialog zum Einlösen eines Loot-Drops mit drei Optionen">
 
 <sub>Ein Loot-Drop wird eingelöst: drei deterministische Optionen, eine Wahl.</sub>
 

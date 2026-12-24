@@ -1375,12 +1375,12 @@ async function sektionKontextSync(cdp: Cdp): Promise<void> {
     const zeile = () => ${VIEW_EL}?.querySelector(".kuro-chat-context-summary")?.textContent ?? "";
     try {
       await adapter.write(path, "- [ ] smoke-eins\\n");
-      await p.refreshStatus(true);
-      await new Promise((r) => setTimeout(r, 300));
+      // Obsidians Dateicache zieht nach adapter.write mit Verzug nach: bis zu 5 s nachfassen statt fest 300 ms warten.
+      const bis = async (anzahl) => { for (let i = 0; i < 25; i++) { await p.refreshStatus(true); await new Promise((r) => setTimeout(r, 200)); if (new RegExp("(^|\\D)" + anzahl + " task").test(zeile())) return; } };
+      await bis(1);
       const vorher = zeile();
       await adapter.write(path, "- [ ] smoke-eins\\n- [ ] smoke-zwei\\n- [ ] smoke-drei\\n");
-      await p.refreshStatus(true);
-      await new Promise((r) => setTimeout(r, 300));
+      await bis(3);
       return { vorher, nachher: zeile() };
     } catch (e) {
       return { fehler: String(e) };

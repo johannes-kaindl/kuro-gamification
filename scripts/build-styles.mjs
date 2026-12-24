@@ -11,10 +11,13 @@ const KIT = "src/vendor/kit-obsidian";
 const APP = "src/vendor/kit-app/kuro-gamification/styles.ts";
 // Ab Kit 0.164.0 hängt die App-Konstante per Verkettung an `DROPDOWN_MEASURE_CSS`; die Quelle kommt davor, sobald der vendorte Stand sie nennt.
 const DROPDOWN = readFileSync(join(ROOT, APP), "utf8").includes("DROPDOWN_MEASURE_CSS") ? [[`${KIT}/dropdown-measure.ts`, "DROPDOWN_MEASURE_CSS"]] : [];
+// Der Knopf „In Koda weiterreden“ (ab Kit 0.164.3) hängt ebenso per Verkettung davor; ohne seine Regel bleibt er ohne Koda sichtbar.
+const KODA = readFileSync(join(ROOT, APP), "utf8").includes("KODA_HANDOFF_CSS") ? [[`${KIT}/koda-handoff.ts`, "KODA_HANDOFF_CSS"]] : [];
 // Ebenso der Titelplatz der Kit-Dialoge (`confirm.ts`), sobald der vendorte Stand ihn mitbringt.
 const TITLE = existsSync(join(ROOT, KIT, "confirm.ts")) && readFileSync(join(ROOT, KIT, "confirm.ts"), "utf8").includes("MODAL_TITLE_CSS") ? [[`${KIT}/confirm.ts`, "MODAL_TITLE_CSS"]] : [];
 const SOURCES = [
   ...DROPDOWN,
+  ...KODA,
   [APP, "KURO_GAMIFICATION_CSS"],
   [`${KIT}/collapsible.ts`, "COLLAPSIBLE_CSS"],
   [`${KIT}/hub.ts`, "HUB_CSS"],

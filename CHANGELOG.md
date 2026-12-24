@@ -4,6 +4,11 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- "Continue in Koda" button in the chat to take the conversation over to Koda Agent (nothing is sent automatically).
+- Commands for Obsidian's command line: `kuro-gamification:recompute` and `kuro-gamification:activate-pack`, both with `dry-run`.
+
 ## [1.27.5] — 2026-12-23
 
 ### Fixed

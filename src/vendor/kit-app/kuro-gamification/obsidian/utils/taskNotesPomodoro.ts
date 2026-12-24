@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/utils/taskNotesPomodoro.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/utils/taskNotesPomodoro.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Adapter for the TaskNotes community plugin's pomodoro config.
    Detects when Kuro's pomodoroFrontmatterKey silently mismatches
@@ -33,6 +33,7 @@ export function readTaskNotesPomodoroInfo(app: App | null | undefined): TaskNote
       pomodoroStorageLocation?: string;
       fieldMapping?: { pomodoros?: string };
     } | undefined;
+    // Roh gelesen: die öffentliche API von TaskNotes liefert `pomodoroStorageLocation` nicht (wie in taskNotesBridge).
     const storageLocation = settings?.pomodoroStorageLocation;
     const frontmatterKey = settings?.fieldMapping?.pomodoros;
     if (!storageLocation || !frontmatterKey) return null;

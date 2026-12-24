@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/utils/taskNotesBridge.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/utils/taskNotesBridge.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Die einzige Stelle im Repo, die das TaskNotes-Plugin kennt.
 
@@ -11,6 +11,7 @@
    Verwandt, aber bewusst getrennt: ../utils/taskNotesPomodoro.ts
    traegt den Frontmatter-Fallback und bleibt unveraendert.
    ========================================================== */
+import { nonEmptyTrimmed } from '../../../../kit/read-value';
 import type { App } from 'obsidian';
 import { splitList } from '../../../../kit/split-list';
 
@@ -34,6 +35,7 @@ interface RawSettings {
   taskPropertyValue?: unknown;
   fieldMapping?: { status?: unknown; completedDate?: unknown };
   customStatuses?: unknown;
+  // Roh gelesen statt über `plugin.api.model.config()`: die öffentliche API (TaskNotes 5.2.0, gemessen W48) kennt diesen Wert nicht.
   pomodoroStorageLocation?: unknown;
 }
 
@@ -44,10 +46,6 @@ function rawSettings(app: App | null | undefined): RawSettings | null {
   } | null | undefined)?.plugins;
   const s = plugins?.plugins?.tasknotes?.settings;
   return s && typeof s === 'object' ? s : null;
-}
-
-function str(v: unknown, fallback: string): string {
-  return typeof v === 'string' && v.trim() !== '' ? v.trim() : fallback;
 }
 
 /**
@@ -82,17 +80,17 @@ export function readTaskNotesConfig(app: App | null | undefined): TaskNotesConfi
     const identification: TaskIdentification = s.taskIdentificationMethod === 'property'
       ? {
         method: 'property',
-        property: str(s.taskPropertyName, 'kind'),
-        value: str(s.taskPropertyValue, 'task'),
+        property: nonEmptyTrimmed(s.taskPropertyName) ?? 'kind',
+        value: nonEmptyTrimmed(s.taskPropertyValue) ?? 'task',
       }
-      : { method: 'tag', tag: str(s.taskTag, 'task') };
+      : { method: 'tag', tag: nonEmptyTrimmed(s.taskTag) ?? 'task' };
 
     return {
       identification,
-      statusField: str(s.fieldMapping?.status, 'status'),
-      completedDateField: str(s.fieldMapping?.completedDate, 'completedDate'),
+      statusField: nonEmptyTrimmed(s.fieldMapping?.status) ?? 'status',
+      completedDateField: nonEmptyTrimmed(s.fieldMapping?.completedDate) ?? 'completedDate',
       completedStatusValues,
-      pomodoroStorageLocation: str(s.pomodoroStorageLocation, 'plugin'),
+      pomodoroStorageLocation: nonEmptyTrimmed(s.pomodoroStorageLocation) ?? 'plugin',
     };
   } catch {
     return null;

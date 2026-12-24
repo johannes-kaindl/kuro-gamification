@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/commands/registerCommands.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/commands/registerCommands.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    registerCommands — wires up Plugin.addCommand for everything
    surfaced via the command palette.
@@ -17,6 +17,8 @@ import { registerThinkingCommand } from '../../../../kit-obsidian/model-bar';
 import { mainMarkdownView } from '../../../../kit-obsidian/main-markdown-view';
 import { fenceRefusal, insertAtCursor, INSERT_STRINGS_DE, INSERT_STRINGS_EN } from '../../../../kit-obsidian/insert-at-cursor';
 import { KuroSidebarView } from '../views/KuroSidebarView';
+import { addOpenSidebarCommand } from "../../../../kit-obsidian/sidebar-view";
+import { getLang } from "../../../../kit/i18n";
 
 const STATUS_BLOCK = '```kuro-status\nmode: full\nloot: show\nlore: show\n```';
 
@@ -45,11 +47,7 @@ function noteEditor(plugin: KuroApp): Editor | null {
 }
 
 export function registerCommands(plugin: KuroApp): void {
-  plugin.addCommand({
-    id: 'open-status',
-    name: t('cmd.openStatus'),
-    callback: () => plugin.activateSidebar(),
-  });
+  addOpenSidebarCommand(plugin, { id: 'open-status', lang: getLang(), open: () => plugin.activateSidebar() });
 
   // UI-STANDARD § 11: Verb plus Gegenstand, Auslassungspunkte hinter dem Dialog; beide nur bei offenem Chat-Tab (`checkCallback`).
   plugin.addCommand({

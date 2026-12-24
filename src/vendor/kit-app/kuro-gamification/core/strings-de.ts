@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* German strings — default for v1.0 (DE-first audience). */
 
 export const de: Record<string, string> = {
@@ -18,6 +18,21 @@ export const de: Record<string, string> = {
   'sidebar.breakdown.heading': 'Aufschlüsselung',
 
   /* Status box (ASCII) */
+  'xprow.checkboxes': 'Daily {date} — Checkboxen',
+  'xprow.numberField': 'Daily {date} — Zahlenfeld',
+  'xprow.completion': 'Daily {date} — Abschluss',
+  'xprow.completionReason': '{label} Tagesabschluss',
+  'xprow.habit': 'Daily {date} — Habit',
+  'xprow.pomodoros': 'Daily {date} — Pomodoros',
+  'xprow.pomodorosReason': '{n} Pomodoros (Schwelle {threshold})',
+  'xprow.review': 'Weekly {week} — Review',
+  'xprow.planning': 'Weekly {week} — Planning',
+  'xprow.streak': 'Streak-Bonus',
+  'xprow.streakReason': 'Streak-Tage',
+  'xprow.manual': 'Manuell {date}',
+  'xprow.tn.tasks': 'TaskNotes — Aufgaben',
+  'xprow.tn.work': 'TaskNotes — Arbeitssessions',
+  'xprow.tn.break': 'TaskNotes — Pausen',
   'status.designation': 'DESIGNATION',
   'status.level': 'LEVEL',
   'status.totalXp': 'GESAMT-XP',
@@ -83,7 +98,6 @@ export const de: Record<string, string> = {
   'modal.import.error': 'Import fehlgeschlagen: {err}',
 
   /* Commands */
-  'cmd.openStatus': 'Status öffnen',
   'cmd.openSettings': 'Einstellungen öffnen',
   'cmd.showWelcome': 'Willkommen zeigen',
   'cmd.refresh': 'Status neu berechnen',
@@ -316,6 +330,7 @@ export const de: Record<string, string> = {
   'set.enableChat.desc': 'Zeigt einen Chat-Tab in der Seitenleiste. Aus = keine Netzwerkverbindung.',
   /* Endpunkt-Quelle und Anfrage-Abschnitt zeichnet die Kit-Verbindung (renderSettings) mit ihren Default-Texten; hier nur Plugin-eigene Zeilen */
   'set.chatEndpoints.name': 'Endpunkte',
+  'set.connection.chatOff': 'Schalte „Chat aktiv“ ein, um die Verbindung einzurichten. Solange er aus ist, wird kein Endpunkt angesprochen.',
   /* Globales Modell — nutzt denselben Picker wie das Override je Endpunkt-Zeile */
 
   /* Request */

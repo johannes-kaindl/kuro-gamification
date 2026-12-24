@@ -141,7 +141,7 @@ Alles. Wirklich alles. In Settings → Kuro Gamification:
 | Habits sind nervig | „XP aus Habits" → off, oder einzelne Habits löschen |
 | Notice-Toasts beim Loot-Einlösen | „Aktions-Notices" → off |
 | Animationen flackern zu viel | „Animationen reduzieren" → on |
-| Status-Bar-Indikator unten | „Status-Bar-Anzeige" → off (default ist eh aus) |
+| Status-Bar-Indikator unten | „Status-Bar-Anzeige" → off (ab Werk an) |
 
 ## Wenn die XP nicht mehr stimmen
 

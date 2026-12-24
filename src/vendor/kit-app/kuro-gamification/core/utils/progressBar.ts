@@ -1,7 +1,9 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/core/utils/progressBar.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/core/utils/progressBar.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    ASCII progress bar — used inside <pre class="kuro-status">.
    ========================================================== */
+
+import { getLang } from '../../../../kit/i18n';
 
 export function progressBar(pct: number, width = 22): string {
   const clamped = Math.max(0, Math.min(1, pct));
@@ -9,7 +11,7 @@ export function progressBar(pct: number, width = 22): string {
   return '█'.repeat(filled) + '░'.repeat(width - filled);
 }
 
-/** Format integer with German thousand-grouping. */
+/** Integer with the thousand-grouping of the interface language. */
 export function fmtNum(n: number): string {
-  return n.toLocaleString('de');
+  return n.toLocaleString(getLang());
 }

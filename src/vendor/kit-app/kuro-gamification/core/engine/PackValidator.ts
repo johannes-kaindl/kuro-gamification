@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/core/engine/PackValidator.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/core/engine/PackValidator.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    PackValidator — pure validation for KuroPack.
    No Obsidian imports. Node-testable. Issues carry stable
@@ -6,6 +6,7 @@
    ========================================================== */
 import type { KuroLootTier, KuroPack } from '../types';
 import { MAX_PERSONA_LEN } from '../llm/kuroPrompt';
+import { isString } from '../../../../kit/read-value';
 import { isRecord } from '../../../../kit/is-record';
 
 export interface PackIssue {
@@ -26,8 +27,6 @@ export interface ValidateOpts {
 }
 
 const TIERS: KuroLootTier[] = ['common', 'rare', 'epic', 'legendary', 'mythic'];
-
-function isStr(v: unknown): v is string { return typeof v === 'string'; }
 
 export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidation {
   const errors: PackIssue[] = [];
@@ -62,7 +61,7 @@ export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidat
           continue;
         }
         items.forEach((it, i) => {
-          if (!isRecord(it) || !isStr(it.name) || !isStr(it.cat)) {
+          if (!isRecord(it) || !isString(it.name) || !isString(it.cat)) {
             errors.push({ path: `loot.${tier}[${i}]`, code: 'lootItemInvalid', vars: { tier, index: i } });
           }
         });
@@ -82,7 +81,7 @@ export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidat
     } else {
       const seen = new Set<number>();
       raw.lore.forEach((f, i) => {
-        if (!isRecord(f) || typeof f.level !== 'number' || !isStr(f.title) || !isStr(f.text)) {
+        if (!isRecord(f) || typeof f.level !== 'number' || !isString(f.title) || !isString(f.text)) {
           errors.push({ path: `lore[${i}]`, code: 'loreItemInvalid', vars: { index: i } });
           return;
         }
@@ -106,7 +105,7 @@ export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidat
       errors.push({ path: 'habits', code: 'habitsNotArray' });
     } else {
       raw.habits.forEach((h, i) => {
-        if (!isRecord(h) || !isStr(h.key) || !isStr(h.label) || typeof h.xp !== 'number') {
+        if (!isRecord(h) || !isString(h.key) || !isString(h.label) || typeof h.xp !== 'number') {
           errors.push({ path: `habits[${i}]`, code: 'habitItemInvalid', vars: { index: i } });
         }
       });
@@ -119,7 +118,7 @@ export function validatePack(raw: unknown, opts: ValidateOpts = {}): PackValidat
   // inhaltliche Absicherung leistet die Blockreihenfolge in kuroPrompt.ts
   // (Regeln stehen zuletzt und sind unaufhebbar).
   if (raw.persona !== undefined) {
-    if (!isStr(raw.persona)) {
+    if (!isString(raw.persona)) {
       errors.push({ path: 'persona', code: 'personaNotString' });
     } else if (raw.persona.length > MAX_PERSONA_LEN) {
       errors.push({

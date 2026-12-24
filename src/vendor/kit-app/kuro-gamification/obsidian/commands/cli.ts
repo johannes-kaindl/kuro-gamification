@@ -1,19 +1,28 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/commands/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/commands/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`kuro-gamification:<name>`), under the contract of the kit (`cli-actions`).
 // Each action calls what the surface calls (`diagnoseSources` of the source panel, `LoreEngine.lookup` of the lore command, the pack
-// library of the settings) and turns the result into an answer. All of them only read. The answers are English and do not go through
+// library of the settings) and turns the result into an answer. The writing actions (`recompute`, `activate-pack`) change only the plugin state.
+// Deliberately not bound: everything that asks or chooses in a dialog (delete-pack, reset-unit, adjust-xp, redeem-loot, import-pack, export-pack), everything that
+// overwrites or empties data (import-data, reset-data, export-data while a plain-text key of an old data.json is unmeasured), remember and the two TaskNotes
+// adoptions (they belong to the source panel), and ask (it sends the day context to an endpoint). The answers are English and do not go through
 // the plugin's i18n.
 import type { CliAction, CliCall } from '../../../../kit-obsidian/cli-actions';
 import { CliActionError, cliNumberParam, cliStateText, type CliOutcome } from '../../../../kit/cli-contract';
 import { LoreEngine } from '../../core/engine/LoreEngine';
 import { diagnoseSources, type SourceDiagnosis, type TaskNotesInput } from '../../core/engine/TaskNotesXp';
-import type { InstalledPack, KuroPluginData, KuroSettings } from '../../core/types';
-import { activePacks } from '../../core/utils/packLibrary';
+import type { InstalledPack, KuroPluginData, KuroSettings, KuroSnapshot } from '../../core/types';
+import { activePacks, activatePack, canActivatePack } from '../../core/utils/packLibrary';
+import type { ComputedStatus } from '../app';
 
 /** What the actions need from the plugin. `data` is read on every call: an import or a reset replaces the object. */
 export interface KuroCliHost {
   data: KuroPluginData;
   collectTaskNotesInput(): Promise<TaskNotesInput>;
+  computeStatus(): Promise<ComputedStatus>;
+  applyStatus(computed: ComputedStatus): Promise<void>;
+  persist(): Promise<boolean>;
+  refreshStatus(force: boolean): Promise<void>;
+  refreshSettingsOverview(): void;
 }
 
 const FACTORY = 'factory';
@@ -136,6 +145,59 @@ function readLore(data: KuroPluginData, call: CliCall): CliOutcome {
   }
 }
 
+const figures = (s: KuroSnapshot | null): Record<string, unknown> | null =>
+  s === null ? null : { total_xp: s.totalXp, level: s.currentLevel.level, streak_days: s.streak, freeze_tokens: s.freezeTokens, available_drops: s.availableDrops };
+
+/** The dry run and the real run share this: compute, then say what differs from the stored snapshot (without `computedAt`). */
+async function recompute(host: KuroCliHost, apply: boolean): Promise<CliOutcome> {
+  const computed = await host.computeStatus();
+  const before = host.data.lastSnapshot;
+  const timeless = (s: KuroSnapshot | null): string => JSON.stringify(s && { ...s, computedAt: '' });
+  const locked = computed.fragment !== null && !host.data.unlockedLore.includes(computed.fragment.level);
+  const change = timeless(before) !== timeless(computed.snap) || locked;
+  // Read before applying: applyStatus replaces `lastSnapshot`.
+  const data = { before: figures(before), after: figures(computed.snap) };
+  if (apply && change) {
+    await host.applyStatus(computed);
+    if (!await host.persist()) throw new CliActionError('failed', 'The status was recomputed but could not be saved.');
+  }
+  const verb = apply ? 'Recomputed' : 'Would recompute';
+  return {
+    summary: change ? `${verb} the status: level ${computed.snap.currentLevel.level}, ${computed.snap.totalXp} XP.` : 'The status is already current.',
+    effect: change ? 'changed' : 'unchanged',
+    data,
+  };
+}
+
+function packToActivate(host: KuroCliHost, call: CliCall): InstalledPack {
+  const id = call.values.id ?? '';
+  if (id === '') throw new CliActionError('usage', 'id=<pack id> is required (see the packs action).');
+  const pack = host.data.settings.packLibrary.find((p) => p.id === id);
+  if (!pack) throw new CliActionError('not-found', `No installed pack has the id ${cliStateText(id)}.`);
+  return pack;
+}
+
+async function activate(host: KuroCliHost, call: CliCall, apply: boolean): Promise<CliOutcome> {
+  const pack = packToActivate(host, call);
+  const settings = host.data.settings;
+  const change = canActivatePack(settings, pack);
+  if (apply && change) {
+    host.data.settings = activatePack(settings, pack.id);
+    if (!await host.persist()) {
+      host.data.settings = settings;
+      throw new CliActionError('failed', 'The pack could not be saved; nothing changed.');
+    }
+    // As in the settings: loot and lore of the new pack show up in the status right away (a failed computation is only logged).
+    await host.refreshStatus(true);
+    host.refreshSettingsOverview();
+  }
+  return {
+    summary: change ? `${apply ? 'Activated' : 'Would activate'} the pack ${cliStateText(pack.id)}.` : `The pack ${cliStateText(pack.id)} is already active.`,
+    effect: change ? 'changed' : 'unchanged',
+    data: { id: pack.id },
+  };
+}
+
 /** The actions of this plugin. */
 export function kuroCliActions(host: KuroCliHost): CliAction[] {
   return [
@@ -161,6 +223,25 @@ export function kuroCliActions(host: KuroCliHost): CliAction[] {
       writes: false,
       params: [{ name: 'level', value: '<n>', description: 'A level up to the current one (default: the current level).' }],
       run: (call) => readLore(host.data, call),
+    },
+    {
+      name: 'recompute',
+      description: 'Recompute XP, level and streak from the daily and weekly notes and TaskNotes, as the refresh button does. Writes only the plugin state (data.json), no note.',
+      writes: true,
+      stateOnly: true,
+      dryRun: true,
+      preview: () => recompute(host, false),
+      run: () => recompute(host, true),
+    },
+    {
+      name: 'activate-pack',
+      description: 'Activate an installed lore or loot pack (id=, see packs). Writes only the plugin settings; no note is touched.',
+      writes: true,
+      stateOnly: true,
+      dryRun: true,
+      params: [{ name: 'id', value: '<pack-id>', description: 'The id of an installed pack.' }],
+      preview: (call) => activate(host, call, false),
+      run: (call) => activate(host, call, true),
     },
   ];
 }

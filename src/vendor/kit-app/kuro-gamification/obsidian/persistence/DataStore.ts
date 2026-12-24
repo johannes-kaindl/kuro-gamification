@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/persistence/DataStore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/persistence/DataStore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    DataStore — load/save with deep-merge against defaults.
    Forward-compatible: missing keys get default values.
@@ -14,9 +14,22 @@ import { detectLang } from '../language';
 import { adoptRenamedKey } from '../../../../kit/settings';
 import { GOTHIC_LORE, COZY_LORE } from '../../core/data/default-lore';
 import { migrateChatEndpoints } from '../../core/llm/migrateChatEndpoints';
+import { check, oneOf, validateSettings, type FieldCheck, type SettingsSchema } from '../../../../kit/settings_schema';
+import { parseNumeric } from '../../../../kit/num';
+import { isString } from '../../../../kit/read-value';
+import { SETTINGS_LAYOUTS } from '../../../../kit/shared-settings';
 import { fillMissingRowModels } from '../../../../kit/endpoint_config';
 import { REQUEST_MIGRATIONS } from '../../core/llm/requestSettings';
 import { loadRequestSettings } from '../../../../kit/sampling-profiles';
+
+const storedNumber: FieldCheck<number> = (raw, fallback) => parseNumeric(raw) ?? fallback;
+
+const SETTINGS_CHECKS: SettingsSchema<KuroSettings> = {
+  ...Object.fromEntries(Object.entries(DEFAULT_SETTINGS).filter(([, v]) => typeof v === 'number').map(([k]) => [k, storedNumber])),
+  settingsLayout: check<string>((v) => isString(v) && (SETTINGS_LAYOUTS as readonly string[]).includes(v)),
+  chatInputPosition: oneOf(['bottom', 'top']),
+  chatDailyContext: oneOf(['none', 'tasks', 'full']),
+};
 
 export class DataStore {
   /** Pfade des gespeicherten `request`-Blocks, die das letzte `merge` verworfen hat — der
@@ -80,7 +93,7 @@ export class DataStore {
       chatSuppressThinking?: unknown; chatModel?: unknown; chatAllowLocalImages?: unknown;
     };
     this.lastLegacyModelMigrated = legacyModel !== undefined;
-    return {
+    const merged: KuroSettings = {
       ...DEFAULT_SETTINGS,
       ...rest,
       language: detectLang(),
@@ -100,6 +113,8 @@ export class DataStore {
       tierByLevel: { ...DEFAULT_SETTINGS.tierByLevel, ...(raw.tierByLevel ?? {}) },
       packLibrary: Array.isArray(raw.packLibrary) ? raw.packLibrary : DEFAULT_SETTINGS.packLibrary,
     };
+    // Jedes Feld prüft sich selbst (ein kaputter Wert in data.json setzt nur sich zurück); unbekannte Felder bleiben. Zahlen dürfen als Text gespeichert sein.
+    return { ...merged, ...validateSettings(DEFAULT_SETTINGS, merged, SETTINGS_CHECKS) };
   }
 
   private migrate(d: KuroPluginData): KuroPluginData {

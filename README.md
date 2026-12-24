@@ -4,7 +4,7 @@
 
 **Neurodivergence-friendly gamification for Obsidian — XP, levels, streaks with freeze tokens, deterministic loot drops, and optional lore, with everything that could escalate off by default.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.8.7-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/kuro-gamification/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/kuro-gamification?label=release)](https://github.com/johannes-kaindl/kuro-gamification/releases) ![Platform](https://img.shields.io/badge/platform-Obsidian%20%E2%89%A5%201.16.2-7c3aed)
 
 Your daily notes already record what you did — this plugin reads them and turns that into XP, levels and a streak that survives a missed day. It runs inside your vault: no account, no server, no network access apart from an optional chat that is off by default, and nothing that nags you unless you switch it on yourself.
 
@@ -45,7 +45,7 @@ Most gamification plugins for note apps are built for neurotypical brains: hard 
 - **Transparent calculation.** Optional verbose breakdown shows exactly *why* each XP came from.
 - **Every escalating feature off-by-default.** No toast spam, no audio. The status-bar item ("Lvl X · N XP") is passive and on by default; turn it off in the settings.
 - **Pause individual features.** XP from checkboxes? Off. Streaks? Off. Lore? Off. All independently.
-- **Deterministic loot.** Same options stay until you redeem one. No "reload for better picks" pattern.
+- **Deterministic loot.** Reloading does not change the options: they stay the same until you redeem one or reach the next level. No "reload for better picks" pattern.
 
 ## Requirements
 
@@ -95,7 +95,7 @@ Optionally install the CRT/phosphor aesthetic CSS snippet afterwards — see [Ae
 
 ## Command line
 
-The plugin adds read-only commands to Obsidian's command line interface (it has to be switched on in Obsidian's general settings). The commands need Obsidian 1.12.2 or newer (this plugin needs 1.16.2 anyway), work against the running desktop app and answer in English. In a vault that is not the default vault, only `vault=<name>` **in front of** the command reaches them; without it the CLI answers `Error: Command … not found`. The exit code of the CLI is 0 even for errors and stderr stays empty; add `format=json` and read `ok`, or run the command through `obsidian-shell run`, which turns a failed answer into exit code 20.
+The plugin adds commands to Obsidian's command line interface (it has to be switched on in Obsidian's general settings). The commands need Obsidian 1.12.2 or newer (this plugin needs 1.16.2 anyway), work against the running desktop app and answer in English. In a vault that is not the default vault, only `vault=<name>` **in front of** the command reaches them; without it the CLI answers `Error: Command … not found`. The exit code of the CLI is 0 even for errors and stderr stays empty; add `format=json` and read `ok`, or run the command through `obsidian-shell run`, which turns a failed answer into exit code 20.
 
 | Command | Parameters | What it does |
 |---|---|---|
@@ -103,8 +103,10 @@ The plugin adds read-only commands to Obsidian's command line interface (it has 
 | `kuro-gamification:sources` | | Says which TaskNotes XP sources count and why the others do not |
 | `kuro-gamification:packs` | `limit=<n>` (1 to 500, default 50), `names` | Lists the installed packs by id, with their sections and what they are active for; `names` adds the pack names |
 | `kuro-gamification:lore` | `level=<n>` (up to the current level) | Shows the lore fragment of the current level or of an earlier one |
+| `kuro-gamification:recompute` | `dry-run` | Recomputes XP, level and streak, like the refresh button |
+| `kuro-gamification:activate-pack` | `id=<pack-id>`, `dry-run` | Activates an installed lore or loot pack |
 
-Every command takes `format=json`. All of them only read: they change neither notes nor plugin data, and no answer carries note text, memo entries, an endpoint address or a key. The figures are those of the last computation (`computed_at` in the status).
+Every command takes `format=json`. `recompute` and `activate-pack` write the plugin data only, never a note, and show what would change with `dry-run`; all others only read. No answer carries note text, memo entries, an endpoint address or a key. The figures are those of the last computation (`computed_at` in the status).
 
 ```text
 $ obsidian vault=<vault> kuro-gamification:sources

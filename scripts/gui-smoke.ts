@@ -167,6 +167,10 @@ const PUNKTE = [
   'streak/laufender-tag-ist-keine-luecke',
   'streak/arbeitstag-schalter-speichert',
   'streak/datumsformat-der-einstellung-gilt',
+  'koda/ohne-koda-kein-knopf',
+  'koda/nach-der-ersten-antwort-sichtbar',
+  'koda/klick-uebergibt-das-gespraech-ohne-zu-senden',
+  'koda/nach-neu-verschwindet-er',
   'ton/stimmt-der-ton',
 ] as const;
 
@@ -1174,6 +1178,78 @@ async function sektionVerlauf(cdp: Cdp): Promise<void> {
   }
 }
 
+/* --------------------------- „In Koda weiterreden“ (Kit `koda-handoff`): Fake-Koda im Renderer */
+/** Fake-Koda nach dem Vertrag `pure/koda-handoff-source` (apiVersion 1): `openChat` merkt sich nur den Aufruf, gesendet wird nichts. Ein vorgefundener Slot wird gesichert. */
+const KODA_SICHERN = `const p = app.plugins.plugins; if (!("__kodaVorher" in window)) window.__kodaVorher = p["koda-agent"] ?? null;`;
+const KODA_FAKE_EIN = `${KODA_SICHERN}
+  window.__kodaAufrufe = [];
+  p["koda-agent"] = { __fakeKoda: true, manifest: { id: "koda-agent", name: "koda-agent", version: "0.0.0-fake" },
+    api: { apiVersion: 1, openChat: async (i) => { window.__kodaAufrufe.push(JSON.parse(JSON.stringify(i))); return { ok: true }; } } };
+  return { ok: true };`;
+const KODA_WEG = `${KODA_SICHERN} delete p["koda-agent"]; return { ok: true };`;
+const KODA_ZURUECK = `if ("__kodaVorher" in window) { const p = app.plugins.plugins; if (window.__kodaVorher === null) delete p["koda-agent"]; else p["koda-agent"] = window.__kodaVorher; delete window.__kodaVorher; } delete window.__kodaAufrufe; return { ok: true };`;
+const KODA_KNOPF = `(() => { const alle = [...document.querySelectorAll(".okit-koda-handoff")]; return { da: alle.length, sichtbar: alle.filter((b) => b.getBoundingClientRect().width > 0).length }; })()`;
+interface KodaKnopf { da: number; sichtbar: number }
+interface KodaAufruf { from: string; text: string; paths?: string[] }
+const KODA_KLICK = `[...document.querySelectorAll(".okit-koda-handoff")].find((b) => b.getBoundingClientRect().width > 0)?.click(); await new Promise((r) => setTimeout(r, 800)); return window.__kodaAufrufe ?? [];`;
+
+const KODA_NAMEN = [
+  'koda/ohne-koda-kein-knopf',
+  'koda/nach-der-ersten-antwort-sichtbar',
+  'koda/klick-uebergibt-das-gespraech-ohne-zu-senden',
+  'koda/nach-neu-verschwindet-er',
+] as const;
+
+async function sektionKoda(cdp: Cdp): Promise<void> {
+  let stub: Awaited<ReturnType<typeof startLlmStub>> | null = null;
+  try {
+    await removeFakeManager(cdp);
+    stub = await startLlmStub({ models: ['modell-a'], standard: { stuecke: ['Antwort ', 'vom Stub'] } });
+    await setSetting(cdp, 'chatEndpoints', [{ url: stub.url, model: 'modell-a' }]);
+    await setSetting(cdp, 'chatChoice', {});
+    await setSetting(cdp, 'enableChat', true);
+    await cdp.evaluate(`${PLUGIN_EXPR}.llm.invalidate(); return true;`);
+    await cdp.evaluate(KODA_WEG);
+    await rebuildSidebar(cdp);
+    await oeffneChatTab(cdp);
+    await chatNeu(cdp);
+
+    const fertigOhne = await chatFrage(cdp, 'Koda-Probe ohne');
+    const ohne = await cdp.evaluate<KodaKnopf>(`return ${KODA_KNOPF};`);
+    record('koda/ohne-koda-kein-knopf', fertigOhne && ohne.da === 1 && ohne.sichtbar === 0, `Antwort fertig ${String(fertigOhne)}, Knoepfe im DOM ${ohne.da}, sichtbar ${ohne.sichtbar}`);
+
+    await cdp.evaluate(KODA_FAKE_EIN);
+    await chatNeu(cdp);
+    const fertig = await chatFrage(cdp, 'Koda-Probe mit');
+    const mit = await cdp.evaluate<KodaKnopf>(`return ${KODA_KNOPF};`);
+    record('koda/nach-der-ersten-antwort-sichtbar', fertig && mit.sichtbar === 1, `Antwort fertig ${String(fertig)}, sichtbar ${mit.sichtbar} (im DOM ${mit.da})`);
+
+    const vorher = stub.zaehler().chat;
+    const aufrufe = await cdp.evaluate<KodaAufruf[]>(KODA_KLICK);
+    const a = aufrufe[0];
+    const neu = stub.zaehler().chat - vorher;
+    record(
+      'koda/klick-uebergibt-das-gespraech-ohne-zu-senden',
+      aufrufe.length === 1 && a?.from === 'Kuro' && a.text.includes('Koda-Probe mit') && a.text.includes('Antwort vom Stub') && neu === 0,
+      `${aufrufe.length} Aufruf(e), von „${a?.from ?? ''}“, Text „${(a?.text ?? '').slice(0, 120)}“, neue Anfragen am Stub ${neu}`,
+    );
+
+    await chatNeu(cdp);
+    const nachNeu = await cdp.evaluate<KodaKnopf>(`return ${KODA_KNOPF};`);
+    record('koda/nach-neu-verschwindet-er', mit.sichtbar === 1 && nachNeu.sichtbar === 0, `vor Neu sichtbar ${mit.sichtbar}, danach ${nachNeu.sichtbar}`);
+  } catch (e) {
+    if (istAbgebrochen()) throw e;
+    for (const n of KODA_NAMEN) if (!aufgezeichnet(n)) unmeasured(n, `Messung abgebrochen: ${(e as Error).message}`);
+  } finally {
+    if (!istAbgebrochen()) {
+      await cdp.evaluate(KODA_ZURUECK).catch(() => undefined);
+      await cdp.evaluate(`${CHAT_LEEREN} return true;`).catch(() => undefined);
+      await setSetting(cdp, 'chatEndpoints', [{ url: SMOKE_ENDPOINT_URL }]).catch(() => undefined);
+    }
+    if (stub) await stub.stop().catch(() => undefined);
+  }
+}
+
 /* ------------------- 9e · Befehle für Einstellungen und Willkommen (Welle 40) */
 async function sektionEinstiege(cdp: Cdp): Promise<void> {
   let ui: SettingsUi | null = null;
@@ -1299,12 +1375,12 @@ async function sektionKontextSync(cdp: Cdp): Promise<void> {
     const zeile = () => ${VIEW_EL}?.querySelector(".kuro-chat-context-summary")?.textContent ?? "";
     try {
       await adapter.write(path, "- [ ] smoke-eins\\n");
-      await p.refreshStatus(true);
-      await new Promise((r) => setTimeout(r, 300));
+      // Obsidians Dateicache zieht nach adapter.write mit Verzug nach: bis zu 5 s nachfassen statt fest 300 ms warten.
+      const bis = async (anzahl) => { for (let i = 0; i < 25; i++) { await p.refreshStatus(true); await new Promise((r) => setTimeout(r, 200)); if (new RegExp("(^|\\D)" + anzahl + " task").test(zeile())) return; } };
+      await bis(1);
       const vorher = zeile();
       await adapter.write(path, "- [ ] smoke-eins\\n- [ ] smoke-zwei\\n- [ ] smoke-drei\\n");
-      await p.refreshStatus(true);
-      await new Promise((r) => setTimeout(r, 300));
+      await bis(3);
       return { vorher, nachher: zeile() };
     } catch (e) {
       return { fehler: String(e) };
@@ -2727,6 +2803,9 @@ async function main(): Promise<void> {
     console.log('');
     console.log('── 9d · Chat-Zeile, Verlauf vergangener Chats, Befehle (Kit 0.74.0)');
     await sektionVerlauf(cdp);
+    console.log('');
+    console.log('── 9d2 · „In Koda weiterreden“ (Fake-Koda)');
+    await sektionKoda(cdp);
     console.log('');
     console.log('── 9e · Befehle für Einstellungen und Willkommen');
     await sektionEinstiege(cdp);

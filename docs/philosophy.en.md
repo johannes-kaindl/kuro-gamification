@@ -28,7 +28,7 @@ Every feature that could feel like an obligation is **off by default** or can be
 
 | Feature | Default | Why |
 |---|---|---|
-| Status bar indicator | **off** | Permanent visibility creates ambient pressure |
+| Status bar indicator | on, but silenceable | Permanent visibility can create ambient pressure; turn it off in the settings |
 | Toast notifications | off for passive events | Interruptions must be earned by explicit actions only |
 | Streak tracking | on, but silenceable | Streaks are useful; pressure is not. Toggle in Settings → 🔥 Streaks |
 | Loot drops | on, but silenceable | Some users do not want the reward framing at all |

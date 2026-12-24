@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/core/engine/TaskNotesXp.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/core/engine/TaskNotesXp.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    XP aus TaskNotes-Ereignissen — pur, kein obsidian-Import.
 
@@ -8,6 +8,7 @@
    wuerden driften und "beruhigend etwas anderes zeigen, als
    tatsaechlich passiert" (AGENTS.md, Companion-Chat-Regel).
    ========================================================== */
+import { t } from '../i18n';
 import type { KuroSettings, KuroXpBreakdownRow } from '../types';
 import type {
   TaskNotesConfig, TaskRule, PomodoroSession, CompletedTask,
@@ -107,12 +108,11 @@ function frontmatterState(inp: TaskNotesInput, sessionsReadable: boolean): Sourc
   };
 }
 
-/** Beschriftung der Aufschluesselungs-Zeilen. Deutsch wie die uebrigen Zeilen in
- *  XpEngine ("Streak-Bonus", "Manuell …") — die Engine ist pur und kennt kein i18n. */
+/** Sprachschluessel der Aufschluesselungs-Zeilen, wie die uebrigen Zeilen in XpEngine. */
 const ROW_LABEL: Record<string, string> = {
-  tasks: 'TaskNotes — Aufgaben',
-  work: 'TaskNotes — Arbeitssessions',
-  break: 'TaskNotes — Pausen',
+  tasks: 'xprow.tn.tasks',
+  work: 'xprow.tn.work',
+  break: 'xprow.tn.break',
 };
 
 /**
@@ -131,8 +131,9 @@ export function computeTaskNotesXp(inp: TaskNotesInput): { xp: number; rows: Kur
     const amount = count * perItem;
     if (amount === 0) continue;
     xp += amount;
+    const label = ROW_LABEL[d.id];
     rows.push({
-      source: ROW_LABEL[d.id] ?? d.id,
+      source: label ? t(label) : d.id,
       amount,
       reason: `${count} × ${perItem} XP`,
     });

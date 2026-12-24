@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/views/KuroChatPanel.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/views/KuroChatPanel.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Der Wirt des Chat-Fensters (obsidian-kit `buildChatWindow`,
    UI-STANDARD §8 Baustein 12) und der Modellzeile (`buildModelBar`,
@@ -24,7 +24,7 @@ import type { App } from 'obsidian';
 import type { Lang } from '../../core/types';
 import { t } from '../../core/i18n';
 import { renderDailyExtract, type DailyExtract } from '../../core/llm/kuroContext';
-import type { ChatHistory, ChatModelMessage } from '../../../../kit/chat-history';
+import { EMPTY_CHAT, type ChatHistory, type ChatModelMessage } from '../../../../kit/chat-history';
 import type { ChatArchive } from '../../../../kit/chat-archive-store';
 import {
   buildChatWindow,
@@ -33,6 +33,8 @@ import {
   type ChatWindow,
 } from '../../../../kit-obsidian/chat-window';
 import { buildModelBar, type ModelBar, type ModelBarConnection } from '../../../../kit-obsidian/model-bar';
+import { buildKodaHandoffButton, type KodaHandoffButton } from '../../../../kit-obsidian/koda-handoff';
+import { formatHandoffTranscript, type HandoffMessage } from '../../../../kit/koda-handoff-source';
 import type { ThinkingControlOptions } from '../../../../kit-obsidian/thinking-control';
 
 export interface ChatPanelDeps {
@@ -62,6 +64,10 @@ export interface ChatPanelDeps {
   renderMarkdown(el: HTMLElement, markdown: string): Promise<void>;
 }
 
+function sentWithoutNotes(meta: unknown): boolean {
+  return typeof meta === 'object' && meta !== null && (meta as { notes?: unknown }).notes === false;
+}
+
 /** Naht für Tests: das Fake-DOM trägt keinen MutationObserver. Produktiv bleibt der dom-guard des Kit-Schreibers an. */
 export interface ChatPanelOptions {
   domGuard?: boolean;
@@ -70,6 +76,9 @@ export interface ChatPanelOptions {
 export class KuroChatPanel {
   private win: ChatWindow | null = null;
   private bar: ModelBar | null = null;
+  private handoff: KodaHandoffButton | null = null;
+  /** Der Verlauf, wie das Fenster ihn zuletzt gemeldet hat (Quelle für „In Koda weiterreden“). */
+  private current: ChatHistory = EMPTY_CHAT;
   private ctxSummaryEl: HTMLElement | null = null;
   private ctxBodyEl: HTMLElement | null = null;
   /** Zustand von `hasEndpoint()` beim letzten Zeichnen: nur ein Wechsel zeichnet das Fenster neu (`refresh()` baut den Kopf neu). */
@@ -93,6 +102,7 @@ export class KuroChatPanel {
     this.host.addClass('kuro-chat-host');
     this.endpointOk = this.deps.hasEndpoint();
     const d = this.deps;
+    this.current = d.initial;
     this.win = buildChatWindow(this.host, {
       cls: 'kuro-chat',
       strings: { lang: this.lang, placeholder: t('chat.placeholder') },
@@ -112,9 +122,9 @@ export class KuroChatPanel {
         cta: { label: t('chat.setup.openSettings'), onClick: () => { d.openSettings(); } },
       },
       initial: d.initial,
-      onChange: (h) => { d.onChange(h); },
+      onChange: (h) => { this.current = h; d.onChange(h); this.handoff?.update(); },
       // Die Zeile sperrt sich während eines Laufs und gibt sich danach frei.
-      onRunChange: () => { this.bar?.update(); },
+      onRunChange: () => { this.bar?.update(); this.handoff?.update(); },
       // Lokale Bilder bleiben aus: im Chat-Fenster waren sie schon vorher Text (Kit-MIGRATION 0.70.0), der Schalter dafür ist gestrichen.
       domGuard: this.opts.domGuard ?? (() => ({ ...d.linkOptions(), allowLocalImages: false })),
       archive: { store: d.archive, app: d.app, model: () => d.llm.modelInUse(), thinking: () => d.thinking.current() },
@@ -152,10 +162,27 @@ export class KuroChatPanel {
       disabled: () => this.win?.running() ?? false,
     });
     this.bar = bar;
+    this.handoff = buildKodaHandoffButton(el, { app: this.deps.app, lang: this.lang, from: 'Kuro', text: () => this.handoffText(), paths: () => this.handoffPaths() });
     return () => {
+      this.handoff = null;
       bar.destroy();
       if (this.bar === bar) this.bar = null;
     };
+  }
+
+  /** Fragen und fertige Antworten; weder Persona noch Kontext noch Merkzettel. */
+  private handoffText(): string {
+    const messages = this.current.entries.flatMap((e): HandoffMessage[] =>
+      e.kind === 'user' ? [{ role: 'user' as const, content: e.text }]
+        : e.kind === 'assistant' && e.state === 'done' ? [{ role: 'assistant' as const, content: e.text }] : []);
+    return formatHandoffTranscript(messages, { user: t('chat.you'), assistant: t('chat.kuro') });
+  }
+
+  /** `[]` nur, wenn jede Antwort nachweislich ohne Kontext aus Notizen entstand (`KuroAnswerMeta`). Stand und Tagesauszug ziehen aus vielen Notizen
+   *  (XP und Serie aus allen Tages- und Wochennotizen): deren Pfade kennt der Chat nicht, also unbekannt. */
+  private handoffPaths(): string[] | undefined {
+    const free = this.current.entries.every((e) => e.kind !== 'assistant' || e.state !== 'done' || sentWithoutNotes(e.meta));
+    return free ? [] : undefined;
   }
 
   private contextLabel(info: DailyExtract): string {
@@ -261,6 +288,7 @@ export class KuroChatPanel {
     this.bar?.destroy();
     this.win = null;
     this.bar = null;
+    this.handoff = null;
     this.ctxSummaryEl = null;
     this.ctxBodyEl = null;
   }

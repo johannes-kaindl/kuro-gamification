@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.28.0] — 2026-12-24
+
 ### Added
 
 - "Continue in Koda" button in the chat to take the conversation over to Koda Agent (nothing is sent automatically).

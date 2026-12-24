@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/llm/kuroConnection.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/llm/kuroConnection.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuros LLM-Anbindung als Optionen für `createLlmConnection` (obsidian-kit 0.51.2): was DIESES
    Plugin der Verbindung sagt — Modus companion, Budget, Settings-Namen, Fehlerart am Limit.
@@ -31,6 +31,8 @@ export function kuroConnectionOptions(host: KuroConnectionHost): LlmConnectionOp
     truncated: 'error',
     // Claude (native Messages-API) als Endpunkt des Endpunkt-Managers: ohne dieses Opt-in fragt die Verbindung den Manager nicht danach.
     transports: { anthropic: true },
+    // Zusage: Text geht nur an den gewählten Endpunkt. Fällt er aus (abgeschaltet, gelöscht, ohne Schlüssel), springt keiner ein (`strictChoice`).
+    strictChoice: true,
     lang: () => host.settings().language,
     // Die Settings heißen hier `chat…`; die Verbindung kennt `endpoints`/`choice`/`model`/`request`.
     getSettings: () => {

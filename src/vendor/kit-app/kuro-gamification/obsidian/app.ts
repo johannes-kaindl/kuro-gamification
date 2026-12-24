@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -61,6 +61,16 @@ import { refreshSettingsTab } from '../../../kit-obsidian/settings_walker';
 import { createStatusBarItem, statusBarEnabled, type StatusBarItemHandle } from '../../../kit-obsidian/status-bar-item';
 import { activePersona } from '../core/utils/packLibrary';
 import { errorMessage } from '../../../kit/error-message';
+
+/** Ergebnis einer Neuberechnung, bevor etwas davon angewendet ist. */
+export interface ComputedStatus {
+  snap: KuroSnapshot;
+  fragment: ReturnType<typeof LoreEngine.fragmentForLevel>;
+  dailyText: string | null;
+  /** Stand, auf dem gerechnet wurde, und laufende Nummer: `applyStatus` verwirft Überholtes. */
+  data: KuroPluginData;
+  seq: number;
+}
 
 export class KuroApp {
   // public so views/modals/settings can read/mutate
@@ -269,119 +279,139 @@ export class KuroApp {
   /** `save: false` rechnet nur für die Anzeige. Gespeichert wird sonst nur, wenn sich der Snapshot ohne `computedAt` geändert hat. */
   async refreshStatus(force: boolean, save = true): Promise<void> {
     try {
-      const today = new Date();
-      const todayStr = todayIso(today);
-
-      const opts = {
-        dailyFolder: this.data.settings.dailyFolder,
-        weeklyFolder: this.data.settings.weeklyFolder,
-        dailyFormat: this.data.settings.dailyDateFormat,
-        weeklyFormat: this.data.settings.weeklyDateFormat,
-      };
-      const dailies = await this.vaultReader.readDailies(opts);
-      const weeklies = await this.vaultReader.readWeeklies(opts);
-
-      // qualifying-day set for streak
-      const qualifying = new Set<string>();
-      for (const d of dailies) {
-        if (d.stats.total > 0 && d.stats.pct >= this.data.settings.streakQualifyThreshold) {
-          qualifying.add(d.date);
-        }
-      }
-      const streakRes = StreakEngine.compute({
-        qualifyingDates: qualifying,
-        neutralDates: markedDates(
-          dailies, this.data.settings.streakSkipKey, this.data.settings.streakSkipValues,
-        ),
-        today,
-        settings: this.data.settings,
-      });
-
-      const taskNotes = await this.collectTaskNotesInput();
-
-      const agg = XpEngine.aggregate({
-        dailies,
-        weeklies,
-        manualXp: this.data.manualXpAdjustments,
-        streakBonus: streakRes.bonus,
-        settings: this.data.settings,
-        taskNotes,
-      });
-
-      const lvl = XpEngine.levelForXp(agg.totalXp, this.data.settings.levels);
-      const todayDaily = dailies.find((d) => d.date === todayStr) ?? null;
-
-      // Rohtext nur lesen, wenn der Chat ihn überhaupt brauchen kann —
-      // ein ausgeschalteter Chat kostet keinen zusätzlichen Lesevorgang.
-      this.lastDailyText = this.data.settings.enableChat
-        ? await this.vaultReader.readDailyRaw(opts, todayStr)
-        : null;
-
-      const todayCalc = todayDaily
-        ? XpEngine.computeDaily(todayDaily, this.data.settings, {
-          suppressPomodoroBonus: pomodoroBonusSuppressed(taskNotes),
-        })
-        : { date: todayStr, xp: 0, rows: [] };
-
-      const lootPick = LootEngine.pickOptions(
-        lvl.current.level,
-        this.data.redeemedDrops.length,
-        this.data.settings,
-      );
-      const fragment = LoreEngine.fragmentForLevel(lvl.current.level, this.data.settings);
-
-      const snap: KuroSnapshot = {
-        computedAt: new Date().toISOString(),
-        totalXp: agg.totalXp,
-        currentLevel: lvl.current,
-        nextLevel: lvl.next,
-        xpToNext: lvl.xpToNext,
-        pctToNext: lvl.pctToNext,
-        streak: streakRes.streak,
-        streakBonus: streakRes.bonus,
-        freezeTokens: streakRes.tokensLeft,
-        todayXp: todayCalc.xp,
-        todayDone: todayDaily?.stats.done ?? 0,
-        todayTotal: todayDaily?.stats.total ?? 0,
-        todayPct: todayDaily?.stats.pct ?? 0,
-        availableDrops: LootEngine.availableDrops(lvl.current.level, this.data.redeemedDrops.length),
-        redeemedDrops: this.data.redeemedDrops.length,
-        lootOptions: lootPick?.options ?? null,
-        lootTier: lootPick?.tier ?? null,
-        loreFragment: fragment,
-        breakdown: agg.rows,
-      };
-
-      // unlock lore tracking — saved synchronously to avoid debounce coalescing loss
-      if (save && fragment && !this.data.unlockedLore.includes(fragment.level)) {
-        this.data.unlockedLore.push(fragment.level);
-        await this.persist();
-      }
-
-      const previousXp = this.data.lastSnapshot?.totalXp ?? snap.totalXp;
-      const pending = this.xpEventPending;
-      this.xpEventPending = false;
-      const delta = snap.totalXp - previousXp;
-      if (shouldNotifyGain({
-        eventPending: pending, delta, enabled: this.data.settings.notifyXpGain,
-      })) {
-        new Notice(t('notice.xpGain', { amount: delta }));
-      }
-
-      const timeless = (s: KuroSnapshot | null): string => JSON.stringify(s && { ...s, computedAt: '' });
-      const changed = timeless(snap) !== timeless(this.data.lastSnapshot);
-      this.data.lastSnapshot = snap;
-      if (save && changed) this.debouncedSave?.();
-      this.syncSidebarSnapshot();
-      this.syncChatContext();
-      this.refreshStatusBar();
-
+      const computed = await this.computeStatus();
+      await this.applyStatus(computed, save);
       if (force) this.logger.info('status recomputed', {
-        totalXp: agg.totalXp, level: lvl.current.level, streak: streakRes.streak,
+        totalXp: computed.snap.totalXp, level: computed.snap.currentLevel.level, streak: computed.snap.streak,
       });
     } catch (err) {
       this.logger.error('refreshStatus failed', err);
     }
+  }
+
+  /** Der rechnende Teil: liest Vault und TaskNotes und baut den Snapshot; schreibt nichts und ändert keinen Zustand. Wirft, wenn etwas nicht lesbar ist. */
+  async computeStatus(): Promise<ComputedStatus> {
+    const data = this.data;
+    const seq = ++this.computeSeq;
+    const today = new Date();
+    const todayStr = todayIso(today);
+
+    const opts = {
+      dailyFolder: this.data.settings.dailyFolder,
+      weeklyFolder: this.data.settings.weeklyFolder,
+      dailyFormat: this.data.settings.dailyDateFormat,
+      weeklyFormat: this.data.settings.weeklyDateFormat,
+    };
+    const dailies = await this.vaultReader.readDailies(opts);
+    const weeklies = await this.vaultReader.readWeeklies(opts);
+
+    // qualifying-day set for streak
+    const qualifying = new Set<string>();
+    for (const d of dailies) {
+      if (d.stats.total > 0 && d.stats.pct >= this.data.settings.streakQualifyThreshold) {
+        qualifying.add(d.date);
+      }
+    }
+    const streakRes = StreakEngine.compute({
+      qualifyingDates: qualifying,
+      neutralDates: markedDates(
+        dailies, this.data.settings.streakSkipKey, this.data.settings.streakSkipValues,
+      ),
+      today,
+      settings: this.data.settings,
+    });
+
+    const taskNotes = await this.collectTaskNotesInput();
+
+    const agg = XpEngine.aggregate({
+      dailies,
+      weeklies,
+      manualXp: this.data.manualXpAdjustments,
+      streakBonus: streakRes.bonus,
+      settings: this.data.settings,
+      taskNotes,
+    });
+
+    const lvl = XpEngine.levelForXp(agg.totalXp, this.data.settings.levels);
+    const todayDaily = dailies.find((d) => d.date === todayStr) ?? null;
+
+    // Rohtext nur lesen, wenn der Chat ihn überhaupt brauchen kann —
+    // ein ausgeschalteter Chat kostet keinen zusätzlichen Lesevorgang.
+    const dailyText = this.data.settings.enableChat
+      ? await this.vaultReader.readDailyRaw(opts, todayStr)
+      : null;
+
+    const todayCalc = todayDaily
+      ? XpEngine.computeDaily(todayDaily, this.data.settings, {
+        suppressPomodoroBonus: pomodoroBonusSuppressed(taskNotes),
+      })
+      : { date: todayStr, xp: 0, rows: [] };
+
+    const lootPick = LootEngine.pickOptions(
+      lvl.current.level,
+      this.data.redeemedDrops.length,
+      this.data.settings,
+    );
+    const fragment = LoreEngine.fragmentForLevel(lvl.current.level, this.data.settings);
+
+    const snap: KuroSnapshot = {
+      computedAt: new Date().toISOString(),
+      totalXp: agg.totalXp,
+      currentLevel: lvl.current,
+      nextLevel: lvl.next,
+      xpToNext: lvl.xpToNext,
+      pctToNext: lvl.pctToNext,
+      streak: streakRes.streak,
+      streakBonus: streakRes.bonus,
+      freezeTokens: streakRes.tokensLeft,
+      todayXp: todayCalc.xp,
+      todayDone: todayDaily?.stats.done ?? 0,
+      todayTotal: todayDaily?.stats.total ?? 0,
+      todayPct: todayDaily?.stats.pct ?? 0,
+      availableDrops: LootEngine.availableDrops(lvl.current.level, this.data.redeemedDrops.length),
+      redeemedDrops: this.data.redeemedDrops.length,
+      lootOptions: lootPick?.options ?? null,
+      lootTier: lootPick?.tier ?? null,
+      loreFragment: fragment,
+      breakdown: agg.rows,
+    };
+
+    return { snap, fragment, dailyText, data, seq };
+  }
+
+  /** Der anwendende Teil: data.json, Lore-Freischaltung, Hinweise und Anzeigen. */
+  async applyStatus({ snap, fragment, dailyText, data, seq }: ComputedStatus, save = true): Promise<void> {
+    // Überholt: inzwischen zurückgesetzt, importiert oder neu geladen, oder eine spätere Rechnung ist schon angewendet.
+    if (data !== this.data || seq < this.appliedSeq) return;
+    this.appliedSeq = seq;
+    this.lastDailyText = dailyText;
+
+    // unlock lore tracking — saved synchronously to avoid debounce coalescing loss
+    if (save && fragment && !this.data.unlockedLore.includes(fragment.level)) {
+      this.data.unlockedLore.push(fragment.level);
+      await this.persist();
+    }
+
+    const previousXp = this.data.lastSnapshot?.totalXp ?? snap.totalXp;
+    const pending = this.xpEventPending;
+    this.xpEventPending = false;
+    const delta = snap.totalXp - previousXp;
+    if (shouldNotifyGain({
+      eventPending: pending, delta, enabled: this.data.settings.notifyXpGain,
+    })) {
+      new Notice(t('notice.xpGain', { amount: delta }));
+    }
+
+    const timeless = (s: KuroSnapshot | null): string => JSON.stringify(s && { ...s, computedAt: '' });
+    const changed = timeless(snap) !== timeless(this.data.lastSnapshot);
+    this.data.lastSnapshot = snap;
+    if (save && changed) this.debouncedSave?.();
+    this.syncSidebarSnapshot();
+    for (const listener of this.snapshotListeners) {
+      try { listener(); } catch (err) { this.logger.error('status listener failed', err); }
+    }
+    this.syncChatContext();
+    this.refreshStatusBar();
   }
 
   /**
@@ -396,6 +426,16 @@ export class KuroApp {
     const sessions = await readPomodoroSessions(this.app);
     const tasks = readCompletedTasks(this.app, rule);
     return { config, rule, sessions, tasks, settings: this.data.settings };
+  }
+
+  private readonly snapshotListeners = new Set<() => void>();
+  private computeSeq = 0;
+  private appliedSeq = 0;
+
+  /** Wer eine Anzeige außerhalb der Seitenleiste hält (Statusblock in einer Notiz), meldet sich hier an; gibt die Abmeldung zurück. */
+  onSnapshot(listener: () => void): () => void {
+    this.snapshotListeners.add(listener);
+    return () => { this.snapshotListeners.delete(listener); };
   }
 
   private syncSidebarSnapshot(): void {
@@ -461,6 +501,9 @@ export class KuroApp {
     const s = this.data.settings;
     const lang = s.language;
     const { history, question } = splitChatMessages(messages);
+    const context = buildContext(this.data.lastSnapshot, this.lastDailyText, s);
+    // Für „In Koda weiterreden“: ging mit dieser Antwort etwas aus Notizen ans Modell?
+    h.setMeta({ notes: context !== '' });
     const request = buildMessages({
       lang,
       persona: resolvePersona({
@@ -468,7 +511,7 @@ export class KuroApp {
         packPersona: activePersona(s),
         lang,
       }),
-      context: buildContext(this.data.lastSnapshot, this.lastDailyText, s),
+      context,
       notes: this.data.kuroNotes,
       history,
       question,
@@ -573,15 +616,18 @@ export class KuroApp {
   }
 
   /* ── Persistence ──────────────────────────────────────── */
-  async persist(): Promise<void> {
+  /** Wie `persist()`, meldet aber `false`, wenn nichts gespeichert wurde (CLI: sonst hieße ein Fehlschlag Erfolg). */
+  async persist(): Promise<boolean> {
     setLang(this.data.settings.language);
     try {
       await this.dataStore.save(this.data);
+      return true;
     } catch (err) {
       this.logger.error('persist failed', err);
       if (this.data.settings.enableNotices) {
         new Notice(t('notice.saveFailed'));
       }
+      return false;
     }
   }
 

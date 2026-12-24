@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSettingsTab — Settings UI organized by section.
    Every escalating feature is individually toggleable.
@@ -136,6 +136,7 @@ export class KuroSettingsTab extends PluginSettingTab {
         // Aufruf bleibt eine schon offene Seitenleiste stumm, bis sie geschlossen und
         // neu geöffnet (oder Obsidian neu gestartet) wird.
         this.kuro.syncChatUI();
+        this._refreshUi();
         return;
 
       case 'dailyFolder': s.dailyFolder = String(value).trim(); break;
@@ -721,7 +722,11 @@ export class KuroSettingsTab extends PluginSettingTab {
       items: [
         { name: t('set.chatEndpoints.name'),
           aliases: ['endpoint', 'request', 'temperature', 'thinking', 'sampling'],
-          render: (setting) => this.kuro.llm.renderSettings(settingBodyHost(setting).createDiv(), { lang }) },
+          // Chat aus sagt „keine Netzverbindung“: die Verbindung löst beim Zeichnen auf und prüft die Endpunkte, also dann gar nicht zeichnen.
+          render: (setting) => {
+            if (!this.kuro.data.settings.enableChat) { setting.setDesc(t('set.connection.chatOff')); return; }
+            this.kuro.llm.renderSettings(settingBodyHost(setting).createDiv(), { lang });
+          } },
       ],
     };
   }

@@ -1,9 +1,10 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/views/KuroStatusCodeBlockProcessor.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/views/KuroStatusCodeBlockProcessor.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    ```kuro-status``` MarkdownCodeBlockProcessor — embeds the
    status snapshot into any note. Optional YAML config inside
    the block tweaks visibility per embed.
    ========================================================== */
+import { MarkdownRenderChild } from 'obsidian';
 import type { MarkdownPostProcessorContext } from 'obsidian';
 import type { KuroApp } from '../app';
 import { KuroStatusRenderer } from './KuroStatusRenderer';
@@ -26,7 +27,7 @@ const DEFAULT_BLOCK_CONFIG: BlockConfig = {
 };
 
 export function makeKuroCodeBlockProcessor(plugin: KuroApp) {
-  return (source: string, el: HTMLElement, _ctx: MarkdownPostProcessorContext) => {
+  return (source: string, el: HTMLElement, ctx: MarkdownPostProcessorContext) => {
     let cfg: BlockConfig = { ...DEFAULT_BLOCK_CONFIG };
     try {
       cfg = parseBlockConfig(source);
@@ -40,21 +41,30 @@ export function makeKuroCodeBlockProcessor(plugin: KuroApp) {
       return;
     }
 
-    const snap = plugin.data.lastSnapshot;
-    if (!snap) {
-      el.createEl('pre', {
-        cls: 'kuro-status',
-        text: t('codeblock.noData'),
-      });
-      return;
-    }
+    const draw = (): void => {
+      el.empty();
+      const snap = plugin.data.lastSnapshot;
+      if (!snap) {
+        el.createEl('pre', {
+          cls: 'kuro-status',
+          text: t('codeblock.noData'),
+        });
+        return;
+      }
 
-    KuroStatusRenderer.render(el, snap, plugin.data.settings, {
-      mode: cfg.mode,
-      showLoot: cfg.loot,
-      showLore: cfg.lore,
-      showBreakdown: cfg.breakdown,
-    });
+      KuroStatusRenderer.render(el, snap, plugin.data.settings, {
+        mode: cfg.mode,
+        showLoot: cfg.loot,
+        showLore: cfg.lore,
+        showBreakdown: cfg.breakdown,
+      });
+    };
+    draw();
+    // Der Block lebt so lange wie sein Abschnitt in der Notiz; die Abmeldung hängt an diesem Kind.
+    const child = new MarkdownRenderChild(el);
+    // Erst beim Laden anmelden: eine nie geladene Komponente räumt beim Entladen nichts ab.
+    child.onload = () => { child.register(plugin.onSnapshot(draw)); };
+    ctx.addChild(child);
   };
 }
 

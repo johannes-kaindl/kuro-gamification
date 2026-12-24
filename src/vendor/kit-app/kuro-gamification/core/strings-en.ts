@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/core/strings-en.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/core/strings-en.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* English strings — fallback + community-publication ready. */
 
 export const en: Record<string, string> = {
@@ -15,6 +15,21 @@ export const en: Record<string, string> = {
   'sidebar.lore.heading': 'KURO FRAGMENT #{n} — {title}',
   'sidebar.breakdown.heading': 'Breakdown',
 
+  'xprow.checkboxes': 'Daily {date} — Checkboxes',
+  'xprow.numberField': 'Daily {date} — Number field',
+  'xprow.completion': 'Daily {date} — Completion',
+  'xprow.completionReason': '{label} day completed',
+  'xprow.habit': 'Daily {date} — Habit',
+  'xprow.pomodoros': 'Daily {date} — Pomodoros',
+  'xprow.pomodorosReason': '{n} pomodoros (threshold {threshold})',
+  'xprow.review': 'Weekly {week} — Review',
+  'xprow.planning': 'Weekly {week} — Planning',
+  'xprow.streak': 'Streak bonus',
+  'xprow.streakReason': 'Streak days',
+  'xprow.manual': 'Manual {date}',
+  'xprow.tn.tasks': 'TaskNotes — Tasks',
+  'xprow.tn.work': 'TaskNotes — Work sessions',
+  'xprow.tn.break': 'TaskNotes — Breaks',
   'status.designation': 'DESIGNATION',
   'status.level': 'LEVEL',
   'status.totalXp': 'TOTAL-XP',
@@ -76,7 +91,6 @@ export const en: Record<string, string> = {
   'modal.import.success': 'Data imported.',
   'modal.import.error': 'Import failed: {err}',
 
-  'cmd.openStatus': 'Open status',
   'cmd.openSettings': 'Open settings',
   'cmd.showWelcome': 'Show welcome',
   'cmd.refresh': 'Recompute status',
@@ -304,6 +318,7 @@ export const en: Record<string, string> = {
   'set.enableChat.desc': 'Shows a chat tab in the sidebar. Off means no network connection at all.',
   /* Endpunkt-Quelle und Anfrage-Abschnitt zeichnet die Kit-Verbindung (renderSettings) mit ihren Default-Texten; hier nur Plugin-eigene Zeilen */
   'set.chatEndpoints.name': 'Endpoints',
+  'set.connection.chatOff': 'Turn on “Enable chat” to set up the connection. While it is off, no endpoint is contacted.',
   /* Global model — shares the picker with each endpoint row's override */
 
   /* Request */

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/core/engine/XpEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/core/engine/XpEngine.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    XpEngine — pure XP arithmetic per daily, per weekly,
    plus aggregation. No I/O — operates on plain data.
@@ -10,6 +10,7 @@ import type {
 import type { CheckboxStats } from '../utils/checkboxes';
 import { parseNumeric } from '../../../../kit/num';
 import { parseNumberFields } from '../utils/numberFields';
+import { t } from '../i18n';
 import { computeTaskNotesXp, pomodoroBonusSuppressed } from './TaskNotesXp';
 import type { TaskNotesInput } from './TaskNotesXp';
 
@@ -62,7 +63,7 @@ export class XpEngine {
       const cb = d.stats.done * s.xpPerCheckbox;
       xp += cb;
       rows.push({
-        source: `Daily ${d.date} — Checkboxen`,
+        source: t('xprow.checkboxes', { date: d.date }),
         amount: cb,
         reason: `${d.stats.done} ✓ × ${s.xpPerCheckbox} XP`,
       });
@@ -77,7 +78,7 @@ export class XpEngine {
         const amount = n * s.xpPerCheckbox;
         xp += amount;
         rows.push({
-          source: `Daily ${d.date} — Zahlenfeld`,
+          source: t('xprow.numberField', { date: d.date }),
           amount,
           reason: `${f.key}: ${n} × ${s.xpPerCheckbox} XP`,
         });
@@ -93,9 +94,9 @@ export class XpEngine {
       if (bonus > 0) {
         xp += bonus;
         rows.push({
-          source: `Daily ${d.date} — Completion`,
+          source: t('xprow.completion', { date: d.date }),
           amount: bonus,
-          reason: `${label} Tagesabschluss`,
+          reason: t('xprow.completionReason', { label }),
         });
       }
     }
@@ -105,7 +106,7 @@ export class XpEngine {
         if (d.frontmatter[habit.key] === true) {
           xp += habit.xp;
           rows.push({
-            source: `Daily ${d.date} — Habit`,
+            source: t('xprow.habit', { date: d.date }),
             amount: habit.xp,
             reason: habit.label,
           });
@@ -116,9 +117,9 @@ export class XpEngine {
       if (!opts?.suppressPomodoroBonus && pomos !== null && pomos >= s.pomodoroThreshold) {
         xp += s.pomodoroBonus;
         rows.push({
-          source: `Daily ${d.date} — Pomodoros`,
+          source: t('xprow.pomodoros', { date: d.date }),
           amount: s.pomodoroBonus,
-          reason: `${pomos} Pomodoros (Schwelle ${s.pomodoroThreshold})`,
+          reason: t('xprow.pomodorosReason', { n: pomos, threshold: s.pomodoroThreshold }),
         });
       }
     }
@@ -134,7 +135,7 @@ export class XpEngine {
     if (w.frontmatter[s.weeklyReviewKey] === true) {
       xp += s.weeklyReviewXp;
       rows.push({
-        source: `Weekly ${w.weekId} — Review`,
+        source: t('xprow.review', { week: w.weekId }),
         amount: s.weeklyReviewXp,
         reason: `${s.weeklyReviewKey}: true`,
       });
@@ -142,7 +143,7 @@ export class XpEngine {
     if (w.frontmatter[s.weeklyPlanningKey] === true) {
       xp += s.weeklyPlanningXp;
       rows.push({
-        source: `Weekly ${w.weekId} — Planning`,
+        source: t('xprow.planning', { week: w.weekId }),
         amount: s.weeklyPlanningXp,
         reason: `${s.weeklyPlanningKey}: true`,
       });
@@ -171,16 +172,16 @@ export class XpEngine {
     if (inp.streakBonus > 0) {
       total += inp.streakBonus;
       rows.push({
-        source: 'Streak-Bonus',
+        source: t('xprow.streak'),
         amount: inp.streakBonus,
-        reason: 'Streak-Tage',
+        reason: t('xprow.streakReason'),
       });
     }
 
     for (const adj of inp.manualXp) {
       total += adj.amount;
       rows.push({
-        source: `Manuell ${adj.date}`,
+        source: t('xprow.manual', { date: adj.date }),
         amount: adj.amount,
         reason: adj.reason,
       });

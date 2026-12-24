@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/obsidian/utils/fileIo.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/utils/fileIo.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // src/utils/fileIo.ts
 /* ==========================================================
    JSON import/export for packs, on the kit's `file-dialog`.

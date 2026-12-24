@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.161.0, src/apps/kuro-gamification/core/data/default-lore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/core/data/default-lore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Lore packs — 10 narrative fragments, one per level.
 
@@ -118,7 +118,7 @@ export const COZY_LORE: KuroLoreFragment[] = [
 export const PLAIN_LORE_EN: KuroLoreFragment[] = [
   { level: 1,  title: 'FIRST LIGHT', text: 'You showed up. That alone counts today.' },
   { level: 2,  title: 'STEADY',      text: 'Two days. Steady beats fast.' },
-  { level: 3,  title: 'ROOTS',       text: 'Three days in. Something is taking root.' },
+  { level: 3,  title: 'ROOTS',       text: 'Something is taking root.' },
   { level: 4,  title: 'FLOW',        text: "It's getting easier to begin." },
   { level: 5,  title: 'HALFWAY',     text: 'Halfway up. Look how far that is.' },
   { level: 6,  title: 'STRONGER',    text: 'The habit is carrying some of the weight now.' },
@@ -131,7 +131,7 @@ export const PLAIN_LORE_EN: KuroLoreFragment[] = [
 export const PLAIN_LORE_DE: KuroLoreFragment[] = [
   { level: 1,  title: 'ERSTES LICHT', text: 'Du bist aufgetaucht. Das allein zählt heute.' },
   { level: 2,  title: 'STETIG',       text: 'Zwei Tage. Stetig schlägt schnell.' },
-  { level: 3,  title: 'WURZELN',      text: 'Drei Tage. Etwas fasst Wurzeln.' },
+  { level: 3,  title: 'WURZELN',      text: 'Etwas fasst Wurzeln.' },
   { level: 4,  title: 'FLUSS',        text: 'Anfangen fällt langsam leichter.' },
   { level: 5,  title: 'HALBZEIT',     text: 'Die Hälfte ist geschafft. Schau, wie weit das ist.' },
   { level: 6,  title: 'STÄRKER',      text: 'Die Gewohnheit trägt jetzt einen Teil des Gewichts.' },

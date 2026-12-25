@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.29.0] — 2026-12-25
+
 ### Added
 
 - If Koda Agent is installed and the chat is on, Koda can read your progress (level, XP, streak) and the part of today's note you share with Kuro. Both tools are read-only; "Nothing" under "From today's note" removes the second one. Without Koda nothing changes.

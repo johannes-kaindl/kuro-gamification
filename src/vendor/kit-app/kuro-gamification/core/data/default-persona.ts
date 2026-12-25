@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/kuro-gamification/core/data/default-persona.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.1, src/apps/kuro-gamification/core/data/default-persona.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Gebündelte Default-Persona für den Companion-Chat.
 

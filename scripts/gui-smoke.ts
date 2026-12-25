@@ -256,8 +256,12 @@ const CHAT_LEEREN = `await (async () => {
   ${PLUGIN_EXPR}.chatHistory = { entries: [], nextId: 1 };
 })();`;
 
-/** Ausdruck: die letzte Antwort des Verlaufs im Plugin hat ihren Lauf beendet (und es gibt mindestens eine). */
-const CHAT_ANTWORT_ENDE = `(() => { const a = ${PLUGIN_EXPR}.chatHistory.entries.filter((x) => x.kind === "assistant"); const l = a[a.length - 1]; return l !== undefined && l.state !== "streaming"; })()`;
+/** Ausdruck: die letzte Antwort des Verlaufs im Plugin, sonst `null`. */
+const CHAT_LETZTE_ANTWORT = `(${PLUGIN_EXPR}.chatHistory.entries.filter((x) => x.kind === "assistant").at(-1) ?? null)`;
+
+/** Ausdruck: seit dem letzten `chatSenden` ist eine Antwort dazugekommen, und ihr Lauf ist beendet. Beim Absenden meldet das Fenster dem Plugin nur die Frage, die Antwort erst am Ende des Laufs: bei einer
+ *  Folgefrage steht bis dahin die alte, fertige Antwort als letzte da. Verglichen wird das Objekt selbst, denn jedes Blatt zählt seine Nummern für sich. */
+const CHAT_ANTWORT_ENDE = `(() => { const l = ${CHAT_LETZTE_ANTWORT}; return l !== null && l !== window.__smokeVorigeAntwort && l.state !== "streaming"; })()`;
 
 /** Das Gespräch leeren wie ein Nutzer (Neu, bei Aufbewahrung 0 mit bestätigter Rückfrage). `false`, wenn kein Fenster im Chat-Tab steht. */
 async function chatNeu(cdp: Cdp): Promise<boolean> {
@@ -276,6 +280,7 @@ async function chatSenden(cdp: Cdp, frage: string): Promise<boolean> {
     const input = v?.querySelector(".okit-chat-input");
     const send = v?.querySelector(".okit-chat-send");
     if (!input || !send) return false;
+    window.__smokeVorigeAntwort = ${CHAT_LETZTE_ANTWORT};
     input.value = ${JSON.stringify(frage)};
     input.dispatchEvent(new Event("input", { bubbles: true }));
     send.click();
@@ -283,7 +288,7 @@ async function chatSenden(cdp: Cdp, frage: string): Promise<boolean> {
   `);
 }
 
-/** Wartet (Knoten-Seite, `pollUntil`), bis die letzte Antwort ihren Lauf beendet hat. */
+/** Wartet (Knoten-Seite, `pollUntil`), bis die Antwort auf die zuletzt gesendete Frage da ist und ihr Lauf beendet. */
 async function chatWarteAufEnde(cdp: Cdp, ms = 20_000): Promise<boolean> {
   return (await pollUntil<boolean>(cdp, `return ${CHAT_ANTWORT_ENDE} ? true : null;`, ms, 100).catch(() => false)) === true;
 }
@@ -1960,7 +1965,7 @@ async function sektionDenkblock(cdp: Cdp): Promise<void> {
     await chatFrage(cdp, 'Folgefrage');
     const koerper = JSON.stringify((stub.letzte('chat')?.json as { messages?: unknown } | null)?.messages ?? null);
     record('denken/folgeanfrage-ohne-gedanken', koerper.includes('Folgefrage') && koerper.includes('Die fertige Antwort.') && !koerper.includes('wäge'),
-      `Folgeanfrage ${koerper.length} Zeichen, trägt die erste Antwort: ${String(koerper.includes('Die fertige Antwort.'))}, trägt den Gedanken: ${String(koerper.includes('wäge'))}`);
+      `Folgeanfrage ${koerper.length} Zeichen, trägt die Folgefrage: ${String(koerper.includes('Folgefrage'))}, trägt die erste Antwort: ${String(koerper.includes('Die fertige Antwort.'))}, trägt den Gedanken: ${String(koerper.includes('wäge'))}`);
   } catch (e) {
     if (istAbgebrochen()) throw e;
     for (const n of [...Object.values(NAMEN), 'denken/gedankenblock-offen-im-lauf-danach-zu', 'denken/folgeanfrage-ohne-gedanken']) if (!aufgezeichnet(n)) unmeasured(n, `Messung abgebrochen: ${(e as Error).message}`);

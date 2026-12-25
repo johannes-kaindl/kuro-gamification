@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/kuro-gamification/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Kuro Gamification als App im Kit (Welle 42): XP, Level, Streaks mit Freeze-Tokens, deterministischer Loot, Lore und ein optionaler Companion-Chat.
  *  Das Plugin im Repo trägt nur Manifest, `main.ts` (Klasse `extends Plugin`, ruft `mountKuroGamification`), `styles.css` (aus `./styles` und den Kit-Bausteinen), die Pack-Dateien und Doku.
  *  Kein Export über das Haupt-Barrel; vendort wird `src/apps/kuro-gamification/` nach `src/vendor/kit-app/kuro-gamification/`.
@@ -34,10 +34,9 @@ export async function mountKuroGamification(plugin: Plugin): Promise<KuroApp> {
     descriptors[key] = { value: (...args: unknown[]) => (seam[key] as (...a: unknown[]) => unknown).apply(app, args), configurable: true, writable: true };
   }
   Object.defineProperties(plugin, descriptors);
-  plugin.register(() => { app.unload(); });
   // Vor dem ersten loadData: Sync vom anderen Gerät neu einlesen (Kit `external-settings`).
   const external = watchExternalSettings(plugin, () => ({ ...app.data, lastSnapshot: null }), (data) => app.reloadSettings(data));
-  await app.load();
-  external.ready();
+  external.onUnload(() => { app.unload(); });
+  await external.start(() => app.load());
   return app;
 }

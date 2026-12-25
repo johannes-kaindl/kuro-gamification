@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/core/strings-en.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/kuro-gamification/core/strings-en.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* English strings — fallback + community-publication ready. */
 
 export const en: Record<string, string> = {
@@ -310,7 +310,7 @@ export const en: Record<string, string> = {
   'chat.contextNone': 'Kuro currently sees only your progress — nothing from the note.',
   'chat.contextFull': 'Kuro currently sees the full note for today.',
   'chat.setup.title': 'Set up chat',
-  'chat.setup.body': 'In settings under "Endpoints", add the address of a local AI server — e.g. LM Studio or Ollama, address like http://localhost:1234. Then you can talk to Kuro.',
+  'chat.setup.body': 'Kuro needs an endpoint to chat. In settings under "Endpoints", add the address of a local AI server, for example LM Studio or Ollama at http://localhost:1234.',
   'chat.setup.openSettings': 'Open settings',
 
   /* Chat settings */

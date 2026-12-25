@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/obsidian/views/KuroChatPanel.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/kuro-gamification/obsidian/views/KuroChatPanel.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Der Wirt des Chat-Fensters (obsidian-kit `buildChatWindow`,
    UI-STANDARD §8 Baustein 12) und der Modellzeile (`buildModelBar`,
@@ -142,17 +142,17 @@ export class KuroChatPanel {
   private drawHeader(el: HTMLElement): void {
     this.ctxSummaryEl = null;
     this.ctxBodyEl = null;
-    // Im Leerzustand blendet das Kit den Kopf nicht aus: keinen bauen.
+    // Ohne Endpunkt-Quelle geht keine Frage hinaus, also auch kein Kontext; das Kit blendet den Kopf dann nicht selbst aus.
     if (!this.endpointOk) return;
     this.drawContextLine(el);
   }
 
   /** Die Modellzeile, als direktes Kind des Einschubs (das Fenster hebt sie in den Composer). Das Kit ruft die Rückgabe vor der nächsten
    *  Zeichnung des Einschubs und bei `destroy()`: die Zeile gibt sich dort frei. Der Einschub zeichnet nur bei `win.refresh()` neu,
-   *  also bei einem Wechsel des Endpunkt-Zustands; die Kontextzeile im Kopf lädt dabei keine Modell-Liste. */
+   *  also bei einem Wechsel des Endpunkt-Zustands; die Kontextzeile im Kopf lädt dabei keine Modell-Liste.
+   *  Ohne Endpunkt-Quelle (weder Manager noch lokale Zeile) gibt es nichts zu wählen, also keine Modellzeile; „In Koda weiterreden“ bleibt, denn das Gespräch bleibt stehen. */
   private drawComposer(el: HTMLElement): () => void {
-    if (!this.endpointOk) return () => {};
-    const bar = buildModelBar({
+    const bar = !this.endpointOk ? null : buildModelBar({
       app: this.deps.app,
       containerEl: el,
       llm: this.deps.llm,
@@ -165,7 +165,7 @@ export class KuroChatPanel {
     this.handoff = buildKodaHandoffButton(el, { app: this.deps.app, lang: this.lang, from: 'Kuro', text: () => this.handoffText(), paths: () => this.handoffPaths() });
     return () => {
       this.handoff = null;
-      bar.destroy();
+      bar?.destroy();
       if (this.bar === bar) this.bar = null;
     };
   }

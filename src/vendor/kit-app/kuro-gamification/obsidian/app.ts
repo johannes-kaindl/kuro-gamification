@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -6,7 +6,6 @@
    Plugin-Objekt verlangt (Befehle, Ereignisse, Speicher), läuft
    über `host`.
    ========================================================== */
-import { settingsUnread } from '../../../kit-obsidian/external-settings';
 import {
   type App, type Command, type Debouncer, type Plugin, type PluginManifest, type TAbstractFile, TFile, debounce, Notice, normalizePath, Platform,
 } from 'obsidian';
@@ -181,7 +180,7 @@ export class KuroApp {
     // Vor allem, was speichern oder neu rechnen kann, anlegen.
     // Obsidians `debounce` statt code-kit `debounced`: öffentliche Host-API mit derselben Wirkung; das Speichern leert `unload` mit `run()`.
     this.debouncedRefresh = debounce(() => this.refreshStatus(false), 800, true);
-    this.debouncedSave = debounce(() => { void this.autoPersist(); }, 500, true);
+    this.debouncedSave = debounce(() => { void this.persist(); }, 500, true);
 
     // Nach den debounced Fns: der Handler ruft debouncedRefresh (onload-Reihenfolge
     // ist load-bearing, s. AGENTS.md § Gotchas).
@@ -220,8 +219,7 @@ export class KuroApp {
         this.syncChat({ models: true });
         this.refreshSettingsOverview();
       });
-      // Das Fenster speichert beim Schließen. War data.json nicht lesbar, ist das keine Neuinstallation, und es ersetzte den Spielstand.
-      if (!this.data.onboardingShown && !settingsUnread(this.host)) new WelcomeModal(this.app, this).open();
+      if (!this.data.onboardingShown) new WelcomeModal(this.app, this).open();
     });
 
     this.refreshStatusBar();
@@ -403,7 +401,7 @@ export class KuroApp {
     // unlock lore tracking — saved synchronously to avoid debounce coalescing loss
     if (save && fragment && !this.data.unlockedLore.includes(fragment.level)) {
       this.data.unlockedLore.push(fragment.level);
-      await this.autoPersist();
+      await this.persist();
     }
 
     const previousXp = this.data.lastSnapshot?.totalXp ?? snap.totalXp;
@@ -643,11 +641,6 @@ export class KuroApp {
       }
       return false;
     }
-  }
-
-  /** Speichern ohne Zutun der Person. War data.json beim Start nicht lesbar, stehen hier Vorgaben: sie ersetzen den Spielstand nicht. */
-  private async autoPersist(): Promise<void> {
-    if (!settingsUnread(this.host)) await this.persist();
   }
 
   /* ── Status-bar element ───────────────────────────────── */

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* German strings — default for v1.0 (DE-first audience). */
 
 export const de: Record<string, string> = {
@@ -322,7 +322,7 @@ export const de: Record<string, string> = {
   'chat.contextNone': 'Kuro sieht gerade nur deinen Fortschritt — nichts aus der Notiz.',
   'chat.contextFull': 'Kuro sieht gerade die vollständige heutige Notiz.',
   'chat.setup.title': 'Chat einrichten',
-  'chat.setup.body': 'Trage in den Einstellungen unter „Endpunkte" die Adresse eines lokalen KI-Servers ein — z. B. LM Studio oder Ollama, Adresse etwa http://localhost:1234. Danach kannst du mit Kuro reden.',
+  'chat.setup.body': 'Kuro braucht zum Reden einen Endpunkt. Trage in den Einstellungen unter „Endpunkte“ die Adresse eines lokalen KI-Servers ein, zum Beispiel LM Studio oder Ollama unter http://localhost:1234.',
   'chat.setup.openSettings': 'Einstellungen öffnen',
 
   /* Chat-Einstellungen */

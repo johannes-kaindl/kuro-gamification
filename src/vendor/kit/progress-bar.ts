@@ -1,4 +1,4 @@
-// vendored from code-kit@0.145.0, src/ts/pure/progress-bar.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from code-kit@0.148.1, src/ts/pure/progress-bar.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Origin: kuro-gamification `core/utils/progressBar.ts` (Welle 50).
 
 /** A text progress bar of `width` cells: `█` for the part done, `░` for the rest. `pct` is a fraction (0…1), clamped to that range. */

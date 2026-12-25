@@ -4,6 +4,25 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- If `data.json` is there but cannot be read (damaged or half synced), the plugin does not start. Until now it started with default settings. The file stays as it is. A notice names it and offers “Start over with default settings”, which keeps the damaged file under another name. As soon as a readable version arrives, for example from Obsidian Sync, the plugin starts by itself.
+
+### Fixed
+
+- Without an endpoint, the conversation and “Continue in Koda” stay. Until now the conversation disappeared.
+- Inserting the status block beside a numbered list no longer changes the numbers of your own lines. Until now `24. December` could become `6. December`.
+- If the chosen endpoint no longer exists, the line below the model says so instead of showing an internal ID.
+- While the LLM Endpoint Manager is turned on but cannot read its settings, nothing is sent to an older address stored in this plugin.
+- A model server that accepts the connection but never answers no longer holds up the first request for minutes.
+- In a German interface, a refused or failed connection is explained in a German sentence that names the cause.
+- If a settings change cannot be saved, for example on a full disk, a notice says so. Until now it was lost without a message when Obsidian closed.
+- Command line: a control character in an answer can no longer clear the terminal or cover earlier lines.
+
+### Security
+
+- Text from a model is made safe more strictly before it is shown or saved.
+
 ## [1.29.0] — 2026-12-25
 
 ### Added

@@ -70,7 +70,9 @@
         "race-abort",
         "read-value",
         "data-url",
-        "progress-bar"
+        "progress-bar",
+        "fence-body",
+        "sha256"
       ]
     },
     {
@@ -106,7 +108,11 @@
         "endpoint-origin",
         "koda-handoff-source",
         "tool-provider",
-        "tool-runner"
+        "tool-runner",
+        "block-writer",
+        "editor-write",
+        "note-edit",
+        "round-model"
       ],
       "rewrite": [
         [
@@ -192,7 +198,10 @@
         "koda-handoff",
         "dropdown-measure",
         "chat-archive-adapter",
-        "trash-path"
+        "trash-path",
+        "plugin-dir",
+        "settings-file-notices",
+        "transport-error-texts"
       ],
       "rewrite": [
         [

@@ -18,6 +18,7 @@ All notable changes to this plugin are documented here. This project follows [Ke
 - In a German interface, a refused or failed connection is explained in a German sentence that names the cause.
 - If a settings change cannot be saved, for example on a full disk, a notice says so. Until now it was lost without a message when Obsidian closed.
 - Command line: a control character in an answer can no longer clear the terminal or cover earlier lines.
+- If the plugin changes an open note in several places at once, the cursor stays where you are typing, also in a table cell. Until now what you typed next could end up in the wrong place or get lost.
 
 ### Security
 

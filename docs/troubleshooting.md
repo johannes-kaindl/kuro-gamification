@@ -8,6 +8,20 @@ summary: "Each entry starts with what you see — the wording is the plugin's ow
 
 Each entry starts with what you see — the wording is the plugin's own English text — then the cause and what to do. If yours is not here, see [Getting help](#getting-help).
 
+## Kuro Gamification does not start
+
+> Kuro Gamification has not started, because its settings file cannot be read (…).
+
+**Cause:** the plugin's `data.json` is damaged, only half synced or held by another program. Until it can be read, the sidebar, the settings page and Kuro's other commands are missing, and a ```` ```kuro-status ```` block shows as plain code. The file stays as it is. If you closed the notice, **Kuro Gamification: Check settings file** in the command palette shows it again.
+
+**Fix:** if a sync is still running or another program is using the file, let it finish. Otherwise restore the file from a backup or from the version history of Obsidian Sync. Kuro then starts by itself. The same file holds your habits, redeemed drops, unlocked lore, manual XP adjustments and Kuro's notes, so try this first.
+
+If there is no good version, press **Start over with default settings** in the notice. All of the above is then gone, and your synced devices get the new settings too. What Kuro counts from your notes stays. The damaged file stays in the plugin folder as `data-unreadable-….json`. It can contain passwords or tokens, so delete it when you no longer need it.
+
+> Kuro Gamification: The damaged settings file could not be renamed, so nothing was changed (…).
+
+**Fix:** check whether the file is write-protected or in use by another program, then run **Kuro Gamification: Check settings file** and try again.
+
 ## The sidebar says "Let's get you set up" / "No data yet"
 
 > Let's get you set up
@@ -74,7 +88,9 @@ Each entry starts with what you see — the wording is the plugin's own English 
 
 > Kuro: save failed — see the console.
 
-**Cause:** writing the plugin's `data.json` failed (disk full, a sync client holding the file).
+> Kuro Gamification: The settings could not be saved (…). Your latest change is lost when Obsidian closes. Check the free disk space and whether the file is write-protected.
+
+**Cause:** writing the plugin's `data.json` failed (disk full, a write-protected file, a sync client holding the file).
 
 **Fix:** free space or pause the sync client, then trigger any change; open the developer console (<kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>) for the exact error. Use **Settings → 🛠 Advanced → Export** to keep a copy of your data first.
 

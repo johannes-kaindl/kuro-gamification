@@ -10,7 +10,20 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ### Changed
 
+- On phones and tablets, the chat with an API key now only works if the server allows requests from the app (CORS). Servers without an API key are not affected.
+- Past chats that go beyond **Chats to keep**, or that you delete, now follow Obsidian's setting **Deleted files** (system trash, `.trash` folder or permanent). Before, they were deleted for good.
 - README and SECURITY.md describe what happens together with Koda Agent, including the button "Continue in Koda".
+
+### Fixed
+
+- If the plugin's `data.json` is damaged or half written when Obsidian starts, the plugin no longer replaces it with a fresh state on its own, and the welcome window does not open. Until the file is readable again, changing a setting, telling Kuro in the chat to remember something, or opening and closing the welcome window yourself still replaces it.
+- A setting you change while settings from another device arrive through sync is no longer set back to the older value.
+- A chat is saved even if the disk refuses the file name made from its first question. The file then has date and time as its name.
+
+### Security
+
+- With an API key, the model list and the connection test no longer follow a redirect to another host, port or protocol; enter the final address instead. Before, the key could be sent on to the new address. On phones and tablets, a request with an API key now follows no redirect at all.
+- More kinds of credentials are replaced by placeholders before a question goes to the model: `Authorization: Basic` headers, `api_key` and `client_secret` fields, and passwords after `curl -u` or `--password`. They are recognised by their form, so a short value or one without a digit can still go through.
 
 ## [1.28.0] — 2026-12-24
 

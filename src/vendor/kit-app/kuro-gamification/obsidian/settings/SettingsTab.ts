@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSettingsTab — Settings UI organized by section.
    Every escalating feature is individually toggleable.

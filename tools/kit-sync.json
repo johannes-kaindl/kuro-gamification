@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.164.6"
+      "ref": "0.168.0"
     },
     "code-kit": {
-      "ref": "0.140.0"
+      "ref": "0.145.0"
     }
   },
   "targets": [
@@ -68,7 +68,9 @@
         "string-list",
         "validate-input",
         "race-abort",
-        "read-value"
+        "read-value",
+        "data-url",
+        "progress-bar"
       ]
     },
     {
@@ -102,7 +104,9 @@
         "shared-settings",
         "vault-path",
         "endpoint-origin",
-        "koda-handoff-source"
+        "koda-handoff-source",
+        "tool-provider",
+        "tool-runner"
       ],
       "rewrite": [
         [
@@ -186,7 +190,9 @@
         "safe-redirect-request",
         "desktop-require",
         "koda-handoff",
-        "dropdown-measure"
+        "dropdown-measure",
+        "chat-archive-adapter",
+        "trash-path"
       ],
       "rewrite": [
         [

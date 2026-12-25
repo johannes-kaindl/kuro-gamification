@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Kuro Gamification als App im Kit (Welle 42): XP, Level, Streaks mit Freeze-Tokens, deterministischer Loot, Lore und ein optionaler Companion-Chat.
  *  Das Plugin im Repo trägt nur Manifest, `main.ts` (Klasse `extends Plugin`, ruft `mountKuroGamification`), `styles.css` (aus `./styles` und den Kit-Bausteinen), die Pack-Dateien und Doku.
  *  Kein Export über das Haupt-Barrel; vendort wird `src/apps/kuro-gamification/` nach `src/vendor/kit-app/kuro-gamification/`.
@@ -14,7 +14,7 @@ export { VIEW_TYPE_KURO } from './obsidian/views/KuroSidebarView';
 export { KURO_GAMIFICATION_STRINGS, KURO_GAMIFICATION_STRINGS_EN, KURO_GAMIFICATION_STRINGS_DE } from './strings';
 
 /** Zustand, den Treiber lesen und setzen. */
-export const SEAM_FIELDS = ['data', 'llm', 'chatHistory', 'lastDailyText', 'archive', 'logger', 'dataStore', 'vaultReader'] as const;
+export const SEAM_FIELDS = ['api', 'data', 'llm', 'chatHistory', 'lastDailyText', 'archive', 'logger', 'dataStore', 'vaultReader'] as const;
 /** Handgriffe, die Treiber (GUI-Smoke, Aufnahmen) am Plugin rufen. */
 export const SEAM_METHODS = [
   'persist', 'refreshStatus', 'refreshStatusBar', 'collectTaskNotesInput',

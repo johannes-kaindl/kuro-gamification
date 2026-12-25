@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/views/KuroStatusRenderer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/obsidian/views/KuroStatusRenderer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroStatusRenderer — builds the <pre class="kuro-status">,
    <pre class="kuro-loot"> blocks and lore-callout DOM.
@@ -7,7 +7,8 @@
 import { setIcon } from 'obsidian';
 import type { KuroSnapshot, KuroSettings, StatusBlockMode } from '../../core/types';
 import { TIER_EMOJI } from '../../core/data/default-levels';
-import { progressBar, fmtNum } from '../../core/utils/progressBar';
+import { fmtNum } from '../../core/utils/fmtNum';
+import { progressBar } from '../../../../kit/progress-bar';
 import { StreakEngine } from '../../core/engine/StreakEngine';
 import { t } from '../../core/i18n';
 

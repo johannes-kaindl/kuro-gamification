@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -6,6 +6,7 @@
    Plugin-Objekt verlangt (Befehle, Ereignisse, Speicher), läuft
    über `host`.
    ========================================================== */
+import { settingsUnread } from '../../../kit-obsidian/external-settings';
 import {
   type App, type Command, type Debouncer, type Plugin, type PluginManifest, type TAbstractFile, TFile, debounce, Notice, normalizePath, Platform,
 } from 'obsidian';
@@ -14,7 +15,7 @@ import {
   type KuroPluginData, type KuroSnapshot, DEFAULT_PLUGIN_DATA,
 } from '../core/types';
 import { DataStore } from './persistence/DataStore';
-import { VaultReader } from './persistence/VaultReader';
+import { VaultReader, type VaultReadOptions } from './persistence/VaultReader';
 import { Logger } from '../core/utils/logger';
 import { XpEngine } from '../core/engine/XpEngine';
 import { StreakEngine } from '../core/engine/StreakEngine';
@@ -38,7 +39,7 @@ import {
   pomodoroBonusSuppressed, shouldNotifyGain, type TaskNotesInput,
 } from '../core/engine/TaskNotesXp';
 import { todayIso } from '../core/utils/dateUtils';
-import { fmtNum } from '../core/utils/progressBar';
+import { fmtNum } from '../core/utils/fmtNum';
 import { t, setLang } from '../core/i18n';
 import { defaultHabits } from '../core/data/default-habits';
 import { splitChatMessages } from '../core/llm/chatRequest';
@@ -46,6 +47,7 @@ import { EMPTY_CHAT, type ChatHistory, type ChatModelMessage } from '../../../ki
 import type { ChatSendHandlers, ChatSendResult } from '../../../kit-obsidian/chat-window';
 import { kuroConnectionOptions } from './llm/kuroConnection';
 import { createChatArchive, type ChatArchive } from '../../../kit/chat-archive-store';
+import { chatArchiveAdapter } from '../../../kit-obsidian/chat-archive-adapter';
 import { clampChatKeep } from '../../../kit-obsidian/chat-archive-settings';
 import { openChatLeaf } from '../../../kit-obsidian/chat-leaf';
 import { thinkingLevelTexts, thinkingOffTexts, type ThinkingControlOptions } from '../../../kit-obsidian/thinking-control';
@@ -54,6 +56,8 @@ import { MODE } from '../core/llm/requestSettings';
 import { openPluginSettings } from '../../../kit-obsidian/plugin-settings';
 import { createLlmConnection, type LlmConnection } from '../../../kit-obsidian/llm-connection';
 import { buildContext } from '../core/llm/kuroContext';
+import { createKuroTools } from '../core/llm/kodaTools';
+import type { ToolProviderApi } from '../../../kit/tool-provider';
 import { buildMessages, resolvePersona } from '../core/llm/kuroPrompt';
 import { addNote, extractNoteFromMessage, MAX_NOTES } from '../core/llm/kuroNotes';
 import { findEndpointManager, onEndpointManagerChanged } from '../../../kit-obsidian/endpoint-source';
@@ -91,6 +95,13 @@ export class KuroApp {
   /** Der Verlauf vergangener Chats: eine `.json` je Gespräch im Vault-Ordner der Einstellung `chatFolder` (Getter, damit eine Änderung ohne
    *  Neuaufbau wirkt). Alle Blätter schreiben in denselben Ordner, jedes Gespräch in seine eigene Datei. Aufbewahrung 0 (Vorgabe) = aus. */
   public archive!: ChatArchive;
+
+  /** Kuros Lese-Werkzeuge nach dem Kit-Vertrag `tool-provider`: Koda liest sie als `plugin.api` und montiert sie von selbst. */
+  public api: ToolProviderApi = createKuroTools({
+    settings: () => this.data.settings,
+    snapshot: () => this.data.lastSnapshot,
+    today: () => this.vaultReader.readDailyNote(this.dailyOptions(), todayIso(new Date())),
+  });
 
   /** Der Statusleisten-Eintrag „Lvl X · N XP“ (Kit `status-bar-item`); entsteht in `onload`, sobald die Einstellungen geladen sind. */
   private statusBar: StatusBarItemHandle | null = null;
@@ -149,7 +160,7 @@ export class KuroApp {
 
     this.normalizeChatSettings();
     this.archive = createChatArchive({
-      adapter: this.app.vault.adapter,
+      adapter: chatArchiveAdapter(this.app),
       folder: () => this.data.settings.chatFolder,
       defaultFolder: `${this.manifest.name}/Chats`,
       keep: () => this.data.settings.chatKeep,
@@ -168,8 +179,9 @@ export class KuroApp {
     }));
 
     // Vor allem, was speichern oder neu rechnen kann, anlegen.
+    // Obsidians `debounce` statt code-kit `debounced`: öffentliche Host-API mit derselben Wirkung; das Speichern leert `unload` mit `run()`.
     this.debouncedRefresh = debounce(() => this.refreshStatus(false), 800, true);
-    this.debouncedSave = debounce(() => { void this.persist(); }, 500, true);
+    this.debouncedSave = debounce(() => { void this.autoPersist(); }, 500, true);
 
     // Nach den debounced Fns: der Handler ruft debouncedRefresh (onload-Reihenfolge
     // ist load-bearing, s. AGENTS.md § Gotchas).
@@ -208,7 +220,8 @@ export class KuroApp {
         this.syncChat({ models: true });
         this.refreshSettingsOverview();
       });
-      if (!this.data.onboardingShown) new WelcomeModal(this.app, this).open();
+      // Das Fenster speichert beim Schließen. War data.json nicht lesbar, ist das keine Neuinstallation, und es ersetzte den Spielstand.
+      if (!this.data.onboardingShown && !settingsUnread(this.host)) new WelcomeModal(this.app, this).open();
     });
 
     this.refreshStatusBar();
@@ -289,6 +302,12 @@ export class KuroApp {
     }
   }
 
+  /** Wo Tages- und Wochennotizen liegen und wie sie heißen, für den `VaultReader`. */
+  private dailyOptions(): VaultReadOptions {
+    const s = this.data.settings;
+    return { dailyFolder: s.dailyFolder, weeklyFolder: s.weeklyFolder, dailyFormat: s.dailyDateFormat, weeklyFormat: s.weeklyDateFormat };
+  }
+
   /** Der rechnende Teil: liest Vault und TaskNotes und baut den Snapshot; schreibt nichts und ändert keinen Zustand. Wirft, wenn etwas nicht lesbar ist. */
   async computeStatus(): Promise<ComputedStatus> {
     const data = this.data;
@@ -296,12 +315,7 @@ export class KuroApp {
     const today = new Date();
     const todayStr = todayIso(today);
 
-    const opts = {
-      dailyFolder: this.data.settings.dailyFolder,
-      weeklyFolder: this.data.settings.weeklyFolder,
-      dailyFormat: this.data.settings.dailyDateFormat,
-      weeklyFormat: this.data.settings.weeklyDateFormat,
-    };
+    const opts = this.dailyOptions();
     const dailies = await this.vaultReader.readDailies(opts);
     const weeklies = await this.vaultReader.readWeeklies(opts);
 
@@ -389,7 +403,7 @@ export class KuroApp {
     // unlock lore tracking — saved synchronously to avoid debounce coalescing loss
     if (save && fragment && !this.data.unlockedLore.includes(fragment.level)) {
       this.data.unlockedLore.push(fragment.level);
-      await this.persist();
+      await this.autoPersist();
     }
 
     const previousXp = this.data.lastSnapshot?.totalXp ?? snap.totalXp;
@@ -629,6 +643,11 @@ export class KuroApp {
       }
       return false;
     }
+  }
+
+  /** Speichern ohne Zutun der Person. War data.json beim Start nicht lesbar, stehen hier Vorgaben: sie ersetzen den Spielstand nicht. */
+  private async autoPersist(): Promise<void> {
+    if (!settingsUnread(this.host)) await this.persist();
   }
 
   /* ── Status-bar element ───────────────────────────────── */

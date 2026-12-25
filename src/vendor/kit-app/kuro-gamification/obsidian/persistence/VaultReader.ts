@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.6, src/apps/kuro-gamification/obsidian/persistence/VaultReader.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.168.0, src/apps/kuro-gamification/obsidian/persistence/VaultReader.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    VaultReader — reads daily/weekly notes from the vault and
    produces engine-ready DailyInput[] / WeeklyInput[].
@@ -103,9 +103,13 @@ export class VaultReader {
    * sie bekommen diesen Text als Argument (Schichtengrenze).
    */
   async readDailyRaw(opts: VaultReadOptions, isoDate: string): Promise<string | null> {
+    return (await this.readDailyNote(opts, isoDate))?.text ?? null;
+  }
+
+  /** Wie `readDailyRaw`, dazu der Pfad: Kuros Werkzeug für Koda nennt ihn in der Antwort. */
+  async readDailyNote(opts: VaultReadOptions, isoDate: string): Promise<{ path: string; text: string } | null> {
     const file = this.dailyFile(opts, isoDate);
-    if (!file) return null;
-    return this.app.vault.cachedRead(file);
+    return file ? { path: file.path, text: await this.app.vault.cachedRead(file) } : null;
   }
 
   private dailyFile(opts: VaultReadOptions, isoDate: string) {

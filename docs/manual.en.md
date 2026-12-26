@@ -150,7 +150,7 @@ Everything. Literally everything. In Settings → Kuro Gamification:
 ## When the XP looks wrong
 
 - **Adjust manually:** `Cmd+P` → "Adjust XP manually…" — enter a difference (positive or negative) and a reason
-- **Turn on verbose mode:** Settings → 🎮 General → "Verbose breakdown" — the sidebar then shows exactly where each XP came from
+- **Turn on verbose mode:** Settings → Appearance → "Verbose status (breakdown)" — the sidebar then shows exactly where each XP came from
 - **Full reset:** `Cmd+P` → "Reset all data…" — requires double confirmation. Resets only plugin data, **your daily notes are untouched**
 
 ## Export / backup data
@@ -172,7 +172,7 @@ Everything. Literally everything. In Settings → Kuro Gamification:
 
 | Symptom | Solution |
 |---|---|
-| Sidebar shows "No data yet" | Set the daily folder path in Settings → 📁 Paths to your own daily notes folder. On first launch it is seeded from the core "Daily notes" plugin; if that is unset, the field is empty. |
+| Sidebar shows "No data yet" | Set the daily folder path in Settings → Storage to your own daily notes folder. On first launch it is seeded from the core "Daily notes" plugin; if that is unset, the field is empty. |
 | XP counter not increasing | Settings → ⚡ XP Sources → "XP from checkboxes" must be on. Check logs via Settings → 🛠 Advanced → Log level: debug → open console (`Cmd+Opt+I`) |
 | Loot drop not appearing | Check your level — loot only starts from Level 2 (200 XP). |
 | Lore fragment missing | Settings → 📜 Lore → "Lore reveal active" must be on |

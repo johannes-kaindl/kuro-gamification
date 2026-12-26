@@ -36,7 +36,7 @@ Kuro Gamification fügt deinen Obsidian-Daily-Notes leise XP, Level und kleine B
 
 Das Plugin muss wissen, wo du deine Daily-Notes aufbewahrst und welches Datumsformat deine Dateinamen verwenden.
 
-**Settings → Kuro Gamification → 📁 Pfade**
+**Settings → Kuro Gamification → Ablage**
 
 | Einstellung | Standard | Was du einstellen solltest |
 |---|---|---|

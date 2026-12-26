@@ -146,7 +146,7 @@ Alles. Wirklich alles. In Settings → Kuro Gamification:
 ## Wenn die XP nicht mehr stimmen
 
 - **Manuell anpassen:** `Cmd+P` → „XP manuell anpassen…" — gib eine Differenz (positiv oder negativ) und einen Grund ein
-- **Verbose-Modus** anschalten in Settings → 🎮 Allgemein → „Verbose-Status (Aufschlüsselung)" — dann zeigt die Sidebar genau, woher jede XP kommt
+- **Verbose-Modus** anschalten in Settings → Darstellung → „Verbose-Status (Aufschlüsselung)" — dann zeigt die Sidebar genau, woher jede XP kommt
 - **Komplett zurücksetzen:** `Cmd+P` → „Alle Daten zurücksetzen…" — Doppel-Bestätigung erforderlich. Setzt nur Plugin-Daten zurück, **deine Daily-Notes bleiben unangetastet**
 
 ## Daten exportieren / sichern
@@ -168,7 +168,7 @@ Alles. Wirklich alles. In Settings → Kuro Gamification:
 
 | Symptom | Lösung |
 |---|---|
-| Sidebar zeigt „Noch keine Daten" | Daily-Folder-Pfad in Settings → 📁 Pfade auf deinen eigenen Daily-Notes-Ordner setzen. Beim ersten Start aus dem Core-Plugin „Tägliche Notizen" übernommen; ist dort nichts gesetzt, bleibt das Feld leer. |
+| Sidebar zeigt „Noch keine Daten" | Daily-Folder-Pfad in Settings → Ablage auf deinen eigenen Daily-Notes-Ordner setzen. Beim ersten Start aus dem Core-Plugin „Tägliche Notizen" übernommen; ist dort nichts gesetzt, bleibt das Feld leer. |
 | XP-Counter steigt nicht | Settings → ⚡ XP-Quellen → „XP aus Checkboxen" muss on sein. Logs checken via Settings → 🛠 Erweitert → Log-Level: debug → Console öffnen (`Cmd+Opt+I`) |
 | Loot-Drop kommt nicht | Levels prüfen — Loot startet erst ab Level 2 (200 XP). |
 | Lore-Fragment fehlt | Settings → 📜 Lore → „Lore-Reveal aktiv" muss on sein |

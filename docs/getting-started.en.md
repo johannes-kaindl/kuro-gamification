@@ -36,7 +36,7 @@ Open **Settings → Community plugins → Browse**, search for **Kuro Gamificati
 
 The plugin needs to know where you keep your daily notes and what date format your filenames use.
 
-**Settings → Kuro Gamification → 📁 Paths**
+**Settings → Kuro Gamification → Storage**
 
 | Setting | Default | What to set it to |
 |---|---|---|

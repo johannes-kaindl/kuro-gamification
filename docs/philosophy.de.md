@@ -35,7 +35,7 @@ Jedes Feature, das sich wie eine Verpflichtung anfühlen könnte, ist **standard
 | Lore-Fragmente | an, aber abschaltbar | Narrative kann für manche störend sein |
 | Audio-Feedback | nicht implementiert | Sensorische Unterbrechung, nie hinzugefügt |
 
-Die Leitlinie: **Du musst aktiv zustimmen für alles, was eskalieren könnte**. Das Plugin nervt nicht, sendet keine Push-Benachrichtigungen und ändert deine Notizen nie. Dateien legt es in deinem Vault nur an, wenn du **Vergangene Chats** einschaltest oder einen vergangenen Chat als Notiz speicherst.
+Die Leitlinie: **Du musst aktiv zustimmen für alles, was eskalieren könnte**. Das Plugin nervt nicht, sendet keine Push-Benachrichtigungen und ändert deine Notizen nie von selbst; nur der Befehl **Status-Codeblock einfügen** schreibt in die Notiz, in der du gerade bist. Dateien legt es in deinem Vault nur an, wenn du **Vergangene Chats** einschaltest oder einen vergangenen Chat als Notiz speicherst.
 
 ---
 
@@ -67,7 +67,7 @@ Versteckte XP-Formeln erzeugen Situationen, in denen die Zahl steigt und du nich
 
 Jede XP-Berechnung in Kuro ist Zeile für Zeile erklärbar:
 
-- **Verbose-Aufschlüsselung** (Settings → 🎮 Allgemein → „Verbose-Status") zeigt genau, welche Checkbox, welcher Habit oder welcher Bonus welchen Betrag beigetragen hat
+- **Verbose-Aufschlüsselung** (Settings → Darstellung → „Verbose-Status") zeigt genau, welche Checkbox, welcher Habit oder welcher Bonus welchen Betrag beigetragen hat
 - **Manuelle XP-Anpassung** (`Cmd+P` → „XP manuell anpassen…") lässt dich Fehler korrigieren oder Offline-Aktivitäten gutschreiben, mit einem Pflichtfeld für den Grund, das Teil des Prüfpfads wird
 - **Export** gibt den vollständigen State als JSON aus, damit du jede Entscheidung inspizieren kannst, die das Plugin je getroffen hat
 

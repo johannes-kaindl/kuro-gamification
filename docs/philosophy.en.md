@@ -35,7 +35,7 @@ Every feature that could feel like an obligation is **off by default** or can be
 | Lore fragments | on, but silenceable | Narrative may feel intrusive to some |
 | Audio feedback | not implemented | Sensory interruption, never added |
 
-The guiding rule: **you must opt in to anything that could escalate**. The plugin never nags, never sends push notifications and never edits your notes. It creates files in your vault only if you turn on **Past chats** or save a past chat as a note.
+The guiding rule: **you must opt in to anything that could escalate**. The plugin never nags, never sends push notifications and never edits your notes on its own; only the command **Insert status code block** writes into the note you are in. It creates files in your vault only if you turn on **Past chats** or save a past chat as a note.
 
 ---
 
@@ -67,7 +67,7 @@ Hidden XP formulas create situations where the number goes up and you do not kno
 
 Every XP calculation in Kuro is explainable line-by-line:
 
-- **Verbose breakdown** (Settings → 🎮 General → "Verbose breakdown") shows exactly which checkbox, habit, or bonus contributed which amount
+- **Verbose breakdown** (Settings → Appearance → "Verbose status (breakdown)") shows exactly which checkbox, habit, or bonus contributed which amount
 - **Manual XP adjustment** (`Cmd+P` → "Adjust XP manually…") lets you correct mistakes or credit offline activities, with a mandatory reason field that becomes part of the audit trail
 - **Export** dumps the complete state to JSON so you can inspect every decision the plugin has ever made
 

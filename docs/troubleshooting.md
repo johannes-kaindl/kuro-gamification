@@ -34,7 +34,7 @@ If there is no good version, press **Start over with default settings** in the n
 
 **Fix:**
 
-1. **Settings → Kuro Gamification → 📁 Paths**: set **Daily notes folder** to where your notes live, and make sure the **Date format** fields match how your daily and weekly notes are named (default `YYYY-MM-DD` and `YYYY-[W]WW`; a name that does not match the format is not read).
+1. **Settings → Kuro Gamification → Storage**: set **Daily notes folder** to where your notes live, and make sure the **Date format** fields match how your daily and weekly notes are named (default `YYYY-MM-DD` and `YYYY-[W]WW`; a name that does not match the format is not read).
 2. **⚡ XP sources**: make sure at least one source is on (checkboxes are on by default).
 3. Tick a checkbox in today's daily note, then press **Recompute** in the sidebar (or run the command **Recompute status**).
 
@@ -104,7 +104,7 @@ If there is no good version, press **Start over with default settings** in the n
 
 **Cause:** the chat is optional and off by default. When it is on, none of the addresses in its endpoint list answered, or the server sent nothing for too long. The chat waits up to 10 minutes for the first data (a model that is still loading) and ends an answer after 2 minutes without data. These times are fixed; there is no setting for them.
 
-**Fix:** start your local model server and load a model, then check the endpoint list under **Settings → 💬 Kuro chat** (the **Test connection** button shows what the server answers). With the LLM Endpoint Manager installed, the endpoints come from there instead. The error line also names the reason the manager or the list gave; for an HTTP error from the server it names the server's own reason, and for a network error it adds the technical message in brackets (keys and tokens masked, cut to one line).
+**Fix:** start your local model server and load a model, then check the endpoint list under **Settings → Connection** (the **Test connection** button shows what the server answers). With the LLM Endpoint Manager installed, the endpoints come from there instead. The error line also names the reason the manager or the list gave; for an HTTP error from the server it names the server's own reason, and for a network error it adds the technical message in brackets (keys and tokens masked, cut to one line).
 
 ## "The answer was cut off at the token limit"
 
@@ -114,7 +114,7 @@ If there is no good version, press **Start over with default settings** in the n
 
 **Cause:** the model hit the token budget while answering (the second line, shown under the answer that came), or used it all for thinking before the first word (the first line).
 
-**Fix:** under **Settings → 💬 Kuro chat → Request** set **Thinking level** to *off* or *low*, or raise **Token budget (max_tokens)**.
+**Fix:** under **Settings → Connection → Request** set **Thinking level** to *off* or *low*, or raise **Token budget (max_tokens)**.
 
 ## Getting help
 

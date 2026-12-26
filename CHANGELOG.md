@@ -24,6 +24,11 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 - Text from a model is made safe more strictly before it is shown or saved.
 
+### Documentation
+
+- Troubleshooting explains what to do when the settings file cannot be read.
+- The documentation names the sections of the settings page as they are called today: Storage, Appearance and Connection.
+
 ## [1.29.0] — 2026-12-25
 
 ### Added

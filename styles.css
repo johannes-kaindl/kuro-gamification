@@ -277,6 +277,8 @@ button.okit-hub-more.is-hidden { display: none; }
 /* Rollt der Wirt selbst, ist der Body KEIN eigener Scroll-Container — sonst entstuende
    ein zweiter Rollbereich im ersten. Wird per Wurzelklasse geschaltet, nicht vom Consumer. */
 .okit-stream--host-scroll .okit-stream-body { flex: 0 0 auto; min-height: auto; overflow-y: visible; }
+/* Obsidian stellt in Seitenleisten das Markieren ab; Antwort und Denktext lassen sich sonst nicht kopieren. */
+.okit-stream-body, .okit-stream-reasoning > pre { user-select: text; }
 .okit-stream-block > :first-child { margin-top: 0; }
 .okit-stream-block > :last-child { margin-bottom: 0; }
 /* Abstand zwischen zwei Absatzblöcken (Aufgabe aus kuro-gamification, Welle 26: ohne ihn klebten die Absätze einer Antwort aneinander, weil jedem Block der erste und letzte Rand genommen wird). */
@@ -559,7 +561,7 @@ button.okit-hub-more.is-hidden { display: none; }
 .okit-chat { display: flex; flex-direction: column; min-height: 0; height: 100%; gap: var(--size-4-2); }
 .okit-chat-header:empty { display: none; }
 .okit-chat-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--size-4-3); }
-.okit-chat-round { display: flex; flex-direction: column; gap: var(--size-4-2); }
+.okit-chat-round { display: flex; flex-direction: column; gap: var(--size-4-2); user-select: text; }
 .okit-chat-turn { display: flex; flex-direction: column; gap: var(--size-4-2); min-width: 0; }
 .okit-chat-turn.is-user {
   flex-direction: row; align-items: flex-start; justify-content: space-between; gap: var(--size-4-2);

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.1, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.172.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -556,10 +556,10 @@ export class KuroApp {
     return {
       family: () => this.llm.source().family,
       backend: () => this.llm.source().backend,
-      current: () => thinkingFor(this.data.settings.request, MODE),
+      current: () => thinkingFor(this.data.settings.request, MODE, this.llm.thinkingContext()),
       onLevel: () => onLevelFor(this.data.settings.request, MODE),
       setLevel: async (level) => {
-        this.data.settings.request = withThinkingLevel(this.data.settings.request, MODE, level);
+        this.data.settings.request = withThinkingLevel(this.data.settings.request, MODE, level, this.llm.thinkingContext());
         await this.persist();
         // Weitere offene Chat-Blätter zeigen die neue Stufe.
         this.syncChat();

@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.171.1"
+      "ref": "0.172.0"
     },
     "code-kit": {
-      "ref": "0.148.2"
+      "ref": "0.152.0"
     }
   },
   "targets": [
@@ -13,6 +13,9 @@
       "source": "code-kit",
       "from": "src/ts/pure",
       "modules": [
+        "diff",
+        "editor-span",
+        "model-profiles",
         "backend-probe",
         "capabilities",
         "embeddings-client",
@@ -99,6 +102,7 @@
       "source": "obsidian-kit",
       "from": "src/pure",
       "modules": [
+        "edit-confirmed",
         "endpoint-secret-hook",
         "endpoint-source",
         "override-guard",
@@ -132,6 +136,10 @@
       "source": "obsidian-kit",
       "from": "src/obsidian",
       "modules": [
+        "device-store",
+        "key-servers",
+        "mod-enter",
+        "write-in-view",
         "backend-probe",
         "chat-client",
         "chat-transport",

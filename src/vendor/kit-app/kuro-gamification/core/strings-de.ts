@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.1, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.172.0, src/apps/kuro-gamification/core/strings-de.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* German strings — default for v1.0 (DE-first audience). */
 
 export const de: Record<string, string> = {
@@ -334,7 +334,7 @@ export const de: Record<string, string> = {
   /* Globales Modell — nutzt denselben Picker wie das Override je Endpunkt-Zeile */
 
   /* Request */
-  'notice.settingsUnavailable': 'Die Einstellungen ließen sich hier nicht öffnen. Bitte über Einstellungen → Community-Plugins → Kuro Gamification öffnen.',
+  'notice.settingsUnavailable': 'Die Einstellungen ließen sich hier nicht öffnen. Bitte über Einstellungen → Externe Erweiterungen → Kuro Gamification öffnen.',
   'request.dropped': '{n} gespeicherte Anfrage-Einstellung(en) waren ungültig und wurden auf den Profilwert zurückgesetzt.',
 
   'set.chatDailyContext.name': 'Aus der heutigen Notiz',

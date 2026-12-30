@@ -4,6 +4,29 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Added
+
+- With a version of the LLM Endpoint Manager that has model profiles, the chat takes the values of the model's profile (such as temperature and thinking level) unless you set your own under **Request**, and the section names the profile. A thinking level you pick for such a model is remembered for that model. Without the manager nothing changes.
+- The endpoint list says when an entry uses a key that is not stored on this device, for example on a new one. You enter it in that row.
+- The text of an answer in the sidebar can be selected and copied.
+
+### Changed
+
+- For Qwen 3.6 models the chat sends the values of the model card: without thinking `top_p` 0.8 instead of 0.95, plus `presence_penalty` 1.5 and `min_p` 0.
+- The notice about a damaged `data.json` says what starting over with default settings costs.
+
+### Fixed
+
+- On the Mac, <kbd>Cmd</kbd>+<kbd>Enter</kbd> in the chat input and in the request field sends. Until now it did nothing.
+- A note cut in the middle of an emoji no longer makes the request fail.
+- In rare cases a settings change was lost without a message, or a version from another device was overwritten: while the file could not be read, when a damaged file arrived on a new device, after a failed start, or when the clock of the other device was ahead.
+
+### Security
+
+- An API key in the endpoint list now belongs to the server it was entered for. If you change the address of an entry to another server (another host or port, or `http` instead of `https`), the key is not sent there: the row says which server it belongs to and offers **Use it here too**, or you enter a new key. Endpoints that are already set up keep working. A different path, upper or lower case, or `localhost` instead of `127.0.0.1` do not count as another server.
+- Before a question is sent, more passwords and secrets written in JSON or YAML are replaced by placeholders.
+- Error messages no longer repeat a user name or password that is part of a server address, and a request with a key goes to `http` and `https` addresses only.
+
 ## [1.29.1] — 2026-12-26
 
 ### Changed

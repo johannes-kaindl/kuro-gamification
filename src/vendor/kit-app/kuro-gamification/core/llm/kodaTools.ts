@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.1, src/apps/kuro-gamification/core/llm/kodaTools.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.172.0, src/apps/kuro-gamification/core/llm/kodaTools.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuros zwei Lese-Werkzeuge für Koda (Welle 50, Entwurf 9) — pure, kein Obsidian-Import.
 

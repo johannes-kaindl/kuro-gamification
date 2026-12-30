@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.1, src/apps/kuro-gamification/obsidian/views/KuroSidebarView.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.172.0, src/apps/kuro-gamification/obsidian/views/KuroSidebarView.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSidebarView — ItemView mit Toolbar, Loot-Knopf und
    Status-Snapshot; optional mit Chat-Tab. Sitzt am Desktop in der
@@ -25,6 +25,7 @@
    beliebigen Notiz weg — samt Verlauf und Eingabe-Entwurf.
    ========================================================== */
 import { ItemView, MarkdownRenderer, type WorkspaceLeaf, setIcon } from 'obsidian';
+import { letModEnterThrough } from '../../../../kit-obsidian/mod-enter';
 import type { KuroApp } from '../app';
 import { KuroStatusRenderer } from './KuroStatusRenderer';
 import { KuroChatPanel } from './KuroChatPanel';
@@ -66,6 +67,7 @@ export class KuroSidebarView extends ItemView {
 
   /** Baut sofort; die Zusage ist die Signatur von Obsidian, ein Wurf wird zur Ablehnung. */
   onOpen(): Promise<void> {
+    letModEnterThrough(this);
     return new Promise((resolve) => { this.buildView(); resolve(); });
   }
 

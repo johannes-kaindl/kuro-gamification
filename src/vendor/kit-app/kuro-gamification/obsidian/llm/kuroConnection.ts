@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.1, src/apps/kuro-gamification/obsidian/llm/kuroConnection.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.172.0, src/apps/kuro-gamification/obsidian/llm/kuroConnection.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuros LLM-Anbindung als Optionen für `createLlmConnection` (obsidian-kit 0.51.2): was DIESES
    Plugin der Verbindung sagt — Modus companion, Budget, Settings-Namen, Fehlerart am Limit.
@@ -11,6 +11,7 @@ import type { App } from 'obsidian';
 import type { KuroSettings } from '../../core/types';
 import type { LlmConnectionOptions, LlmConnectionSettings } from '../../../../kit-obsidian/llm-connection';
 import { COMPANION_MAX_TOKENS, MODE } from '../../core/llm/requestSettings';
+import { WIDE_REDACT_RULES } from '../../../../kit/redact';
 
 export interface KuroConnectionHost {
   app: App;
@@ -29,6 +30,8 @@ export function kuroConnectionOptions(host: KuroConnectionHost): LlmConnectionOp
     maxTokens: COMPANION_MAX_TOKENS,
     // „Am Limit ohne Text“ bleibt eine eigene Fehlerart (das Fenster sagt es als `errTruncated`); mit Text ist es ein Ergebnis mit Hinweis.
     truncated: 'error',
+    // Die Antwort wird nur angezeigt und nie über vorhandenen Text geschrieben, deshalb der weite Regelsatz.
+    redact: { rules: WIDE_REDACT_RULES },
     // Claude (native Messages-API) als Endpunkt des Endpunkt-Managers: ohne dieses Opt-in fragt die Verbindung den Manager nicht danach.
     transports: { anthropic: true },
     // Zusage: Text geht nur an den gewählten Endpunkt. Fällt er aus (abgeschaltet, gelöscht, ohne Schlüssel), springt keiner ein (`strictChoice`).

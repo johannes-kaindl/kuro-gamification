@@ -106,6 +106,8 @@ If there is no good version, press **Start over with default settings** in the n
 
 **Fix:** start your local model server and load a model, then check the endpoint list under **Settings → Connection** (the **Test connection** button shows what the server answers). With the LLM Endpoint Manager installed, the endpoints come from there instead. The error line also names the reason the manager or the list gave; for an HTTP error from the server it names the server's own reason, and for a network error it adds the technical message in brackets (keys and tokens masked, cut to one line).
 
+If the row of an endpoint says **Key belongs to another server**, its address now points to another server than the one the key was entered for, and requests go out without it. Choose **Use it here too** or enter the key for the new server. **Key missing on this device** means that the key is not stored here (keys do not sync): enter it in that row.
+
 ## "The answer was cut off at the token limit"
 
 > The answer was cut off before the first word — thinking used up the token limit.

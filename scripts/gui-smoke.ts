@@ -143,6 +143,7 @@ const PUNKTE = [
   'verbindung/schwaerzung-platzhalter-hin-original-zurueck',
   'verbindung/antwort-mit-bild-url-erzeugt-kein-img',
   'verbindung/dataviewjs-block-rendert-als-text',
+  'verbindung/schluessel-bleibt-beim-server',
   'stream/folge-regel-respektiert-hochscrollen',
   'stream/folgt-ohne-stoerung',
   'stream/folgt-wieder-nach-dem-zurueckscrollen',
@@ -1656,6 +1657,120 @@ async function sektionVerbindung(cdp: Cdp): Promise<void> {
   }
 }
 
+/* ------------------------------ 14b · Ein Schlüssel gehört zu dem Server, für den er eingegeben wurde (Kit 0.172.0) */
+
+const PLATZHALTER_SCHLUESSEL = 'smoke-platzhalter-schluessel-0815';
+/** Schlüsselbund-Einträge, die der Punkt anlegt. Auf Modulebene, damit auch der Abbruch-Schritt (`cleanupState`) sie abräumt. */
+const offeneSchluessel = new Set<string>();
+
+async function raeumeSchluessel(cdp: Cdp): Promise<void> {
+  for (const id of offeneSchluessel) {
+    await cdp.evaluate(`app.secretStorage.deleteSecret(${JSON.stringify(id)}); return true;`);
+    offeneSchluessel.delete(id);
+  }
+}
+
+/** Die Zeile der eigenen Endpunkt-Liste, deren Adressfeld `url` zeigt (Ausdruck über die Einstellungs-Wurzel). */
+const zeileMit = (wurzel: string, url: string): string =>
+  `Array.from((${wurzel}).querySelectorAll(".okit-ep-row")).find((z) => Array.from(z.querySelectorAll("input")).some((i) => i.value === ${JSON.stringify(url)}))`;
+
+/** Lokale Liste ohne Manager: Schlüssel im Feld der Zeile eingeben, Adresse auf einen zweiten Stub (anderer Port) ändern. Gemessen wird,
+ *  was bei diesem Server ankommt. Kontrollen: vorher ging der Schlüssel an den ersten Server, nach „Use it here too“ geht er an den zweiten. */
+async function sektionSchluesselServer(cdp: Cdp): Promise<void> {
+  const NAME = 'verbindung/schluessel-bleibt-beim-server';
+  const stubA = await startLlmStub({ models: [MANAGER_DEFAULT_MODEL] });
+  const stubB = await startLlmStub({ models: [MANAGER_DEFAULT_MODEL] });
+  let ui: SettingsUi | null = null;
+  const oeffnen = async (): Promise<SettingsUi> => {
+    const neu = await oeffneEinstellungen(cdp, 'w.querySelector(".okit-ep-row input[type=password], .okit-ep-row .okit-ep-secret")');
+    if (!neu) throw new Error('Endpunkt-Liste auf keinem Bereich der Einstellungen');
+    return neu;
+  };
+  const bild = async (name: string, sicht: SettingsUi): Promise<void> => {
+    const dir = process.env.SMOKE_SHOT_DIR;
+    if (!dir) return;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${name}.png`), await capture(sicht.cdp, undefined, 1));
+  };
+  const traegt = (a: { header: Record<string, unknown> }): boolean => JSON.stringify(a.header).includes(PLATZHALTER_SCHLUESSEL);
+  const fragen = async (): Promise<void> => {
+    await schliesseEinstellungen(cdp, ui);
+    ui = null;
+    await rebuildSidebar(cdp);
+    await oeffneChatTab(cdp);
+    await chatNeu(cdp);
+    await chatFrage(cdp, 'Wohin?');
+  };
+  try {
+    await removeFakeManager(cdp);
+    await setSetting(cdp, 'chatEndpoints', [{ url: stubA.url, model: MANAGER_DEFAULT_MODEL }]);
+    await setSetting(cdp, 'chatChoice', {});
+
+    ui = await oeffnen();
+    await ui.cdp.evaluate(`
+      const z = ${zeileMit(ui.wurzel, stubA.url)};
+      const i = z.querySelector("input[type=password]");
+      i.focus(); i.value = ${JSON.stringify(PLATZHALTER_SCHLUESSEL)}; i.dispatchEvent(new Event("input", { bubbles: true })); i.blur();
+      await new Promise((r) => setTimeout(r, 1500));
+      return true;
+    `);
+    const id = await cdp.evaluate<string | null>(`return ${PLUGIN_EXPR}.data.settings.chatEndpoints[0]?.secretId ?? null;`);
+    if (id !== null) offeneSchluessel.add(id);
+    await fragen();
+    const vorher = stubA.letzte('chat')?.header.authorization === `Bearer ${PLATZHALTER_SCHLUESSEL}`;
+
+    ui = await oeffnen();
+    await ui.cdp.evaluate(`
+      const z = ${zeileMit(ui.wurzel, stubA.url)};
+      const i = Array.from(z.querySelectorAll("input")).find((x) => x.value === ${JSON.stringify(stubA.url)});
+      i.focus(); i.value = ${JSON.stringify(stubB.url)}; i.dispatchEvent(new Event("input", { bubbles: true })); i.blur();
+      await new Promise((r) => setTimeout(r, 2000));
+      return true;
+    `);
+    const zeile = await ui.cdp.evaluate<{ hinweis: boolean; knopf: boolean }>(`
+      const z = ${zeileMit(ui.wurzel, stubB.url)};
+      const knopf = z ? Array.from(z.querySelectorAll("button")).find((b) => b.textContent === "Use it here too") : undefined;
+      (knopf ?? z)?.scrollIntoView({ block: "center" });
+      await new Promise((r) => setTimeout(r, 300));
+      return { hinweis: Boolean(z && z.textContent.includes("Key belongs to another server")), knopf: Boolean(knopf) };
+    `);
+    await bild('schluessel-anderer-server', ui);
+
+    await fragen();
+    const anB = stubB.anfragen();
+    const chatAnB = stubB.letzte('chat') !== null;
+    const mitSchluessel = anB.filter(traegt).length;
+
+    let danach = false;
+    if (zeile.knopf) {
+      ui = await oeffnen();
+      await ui.cdp.evaluate(`
+        const z = ${zeileMit(ui.wurzel, stubB.url)};
+        Array.from(z.querySelectorAll("button")).find((b) => b.textContent === "Use it here too")?.click();
+        await new Promise((r) => setTimeout(r, 2000));
+        return true;
+      `);
+      await bild('schluessel-freigegeben', ui);
+      await fragen();
+      danach = stubB.letzte('chat')?.header.authorization === `Bearer ${PLATZHALTER_SCHLUESSEL}`;
+    }
+    record(
+      NAME,
+      vorher && zeile.hinweis && zeile.knopf && chatAnB && mitSchluessel === 0 && danach,
+      `vorher am ersten Server: ${vorher ? 'mit Schlüssel' : 'ohne'} · Zeile: Hinweis ${String(zeile.hinweis)}, Knopf ${String(zeile.knopf)} · neue Adresse: ${anB.length} Anfragen (Chat ${String(chatAnB)}), davon ${mitSchluessel} mit Schlüssel · nach „Use it here too“: ${danach ? 'mit Schlüssel' : 'nicht gemessen oder ohne'}`,
+    );
+  } catch (e) {
+    record(NAME, false, `abgebrochen: ${(e as Error).message}`);
+  } finally {
+    await schliesseEinstellungen(cdp, ui);
+    await cdp.evaluate(`${CHAT_LEEREN} return true;`);
+    await setSetting(cdp, 'chatEndpoints', []);
+    await raeumeSchluessel(cdp);
+    await stubA.stop();
+    await stubB.stop();
+  }
+}
+
 /* ------------------------------------- 13 · Sampling-Profile (Abschnitt „Anfrage“) */
 
 /** Einstellungen öffnen und die Wurzel liefern, in der der Tab gezeichnet ist: Modal (< 1.13) oder eigenes Fenster (≥ 1.13). Der Tab ist eine Übersicht mit
@@ -2557,6 +2672,7 @@ async function main(): Promise<void> {
   // (`enableChat`, `chatEndpoints`, `language`) im Smoke-Zustand stehen.
   const cleanupState = async (): Promise<void> => {
     await removeFakeManager(cdp).catch(() => undefined);
+    await raeumeSchluessel(cdp).catch(() => undefined);
     if (vorwert !== null) {
       const abweichend = await cdp
         .evaluate<string[] | null>(`
@@ -2820,6 +2936,9 @@ async function main(): Promise<void> {
     console.log('');
     console.log('── 14 · Verbindung (Schlüsselbund, Schwärzung, Neutralisierung)');
     await sektionVerbindung(cdp);
+    console.log('');
+    console.log('── 14b · Schlüssel bleibt beim Server');
+    await sektionSchluesselServer(cdp);
     console.log('');
     console.log('── 15 · Streak (laufender Tag, Arbeitstage)');
     await sektionStreak(cdp);

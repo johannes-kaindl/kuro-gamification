@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.30.0] — 2026-12-30
+
 ### Added
 
 - With a version of the LLM Endpoint Manager that has model profiles, the chat takes the values of the model's profile (such as temperature and thinking level) unless you set your own under **Request**, and the section names the profile. A thinking level you pick for such a model is remembered for that model. Without the manager nothing changes.

@@ -17,7 +17,7 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ### Fixed
 
-- On the Mac, <kbd>Cmd</kbd>+<kbd>Enter</kbd> in the chat input and in the request field sends. Until now it did nothing.
+- On the Mac, <kbd>Cmd</kbd>+<kbd>Enter</kbd> in the chat input sends. Until now it did nothing.
 - A note cut in the middle of an emoji no longer makes the request fail.
 - In rare cases a settings change was lost without a message, or a version from another device was overwritten: while the file could not be read, when a damaged file arrived on a new device, after a failed start, or when the clock of the other device was ahead.
 

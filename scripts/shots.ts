@@ -264,8 +264,6 @@ const SHOTS: Shot[] = [
           { kind: 'assistant', text: 'Start there. The other two are still there afterwards, and you will have moved.' },
           { kind: 'user', text: 'Done. Booked it.' },
           { kind: 'assistant', text: 'Good. That is one of three, and it was the one you were avoiding. The landing page copy is next: write the first sentence.' },
-          { kind: 'user', text: 'Okay, first sentence only.' },
-          { kind: 'assistant', text: 'First sentence only. I will be here when you are back.' },
         ].map((z, i) => (z.kind === 'user' ? { ...z, id: i + 1 } : { ...z, id: i + 1, reasoning: '', state: 'done' }));
         await cdp.evaluate(`
           const p = app.plugins.plugins[${JSON.stringify(PLUGIN_ID)}];

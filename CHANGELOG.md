@@ -4,6 +4,16 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- Past chats are kept from the start (50 chats), so your questions and Kuro's answers are written into your vault as `.json` files. A value you have stored stays; set **Chats to keep** to 0 to turn it off.
+- **New** sits at the top right of the chat, no longer below the input field.
+- In the **Request** section there is no separate field for `reasoning_effort` any more where a thinking level exists. A value stored there keeps working and stays visible until you choose another level or reset it.
+
+### Fixed
+
+- A command from the Obsidian CLI reports `failed` if the change could not be saved, instead of reporting success.
+
 ## [1.30.0] — 2026-12-30
 
 ### Added

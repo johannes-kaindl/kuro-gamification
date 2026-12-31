@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.31.0] — 2026-12-31
+
 ### Changed
 
 - Past chats are kept from the start (50 chats), so your questions and Kuro's answers are written into your vault as `.json` files. A value you have stored stays; set **Chats to keep** to 0 to turn it off.

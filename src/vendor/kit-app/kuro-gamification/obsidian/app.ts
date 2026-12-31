@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.172.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.174.0, src/apps/kuro-gamification/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — der Ablauf des Plugins (früher `main.ts`).
    `KuroApp` trägt Zustand und Verdrahtung; die Hülle im Plugin
@@ -123,7 +123,7 @@ export class KuroApp {
   saveData(data: unknown): Promise<void> { return this.host.saveData(data); }
 
   /** `clampChatKeep` liegt im Kit-Modul mit `obsidian`-Import und kann deshalb nicht in den DataStore. Ein Wert, der keine Zahl ist, wird die
-   *  Vorgabe dieses Plugins (0, Verlauf aus), nicht die des Kits (50): ein kaputter Eintrag schaltet den Verlauf nie ein. */
+   *  0 (Verlauf aus), nicht die Vorgabe 50: ein kaputter Eintrag schaltet den Verlauf nie ein. */
   private normalizeChatSettings(): void {
     const st = this.data.settings;
     st.chatKeep = typeof st.chatKeep === 'number' && Number.isFinite(st.chatKeep) ? clampChatKeep(st.chatKeep) : 0;

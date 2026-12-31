@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.172.0, src/apps/kuro-gamification/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.174.0, src/apps/kuro-gamification/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    Kuro Gamification — Type Definitions + Defaults
    ========================================================== */
@@ -355,7 +355,7 @@ export const DEFAULT_SETTINGS: KuroSettings = {
   chatPersonaOverride: '',
   allowObsidianLinks: false,
   chatFolder: '',
-  chatKeep: 0,
+  chatKeep: 50,
   chatInputPosition: 'bottom',
   enterSends: true,
 };

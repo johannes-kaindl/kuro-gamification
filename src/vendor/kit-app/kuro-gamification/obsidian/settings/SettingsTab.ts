@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.172.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.174.0, src/apps/kuro-gamification/obsidian/settings/SettingsTab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    KuroSettingsTab — Settings UI organized by section.
    Every escalating feature is individually toggleable.
@@ -732,7 +732,7 @@ export class KuroSettingsTab extends PluginSettingTab {
   }
 
   /* ── §12b Vergangene Chats ────────────────────────────── */
-  /** Ordner und Aufbewahrung des Verlaufs (Texte und Prüfung des Ordners kommen aus dem Kit, `chat-archive-settings`). Vorgabe 0: aus. */
+  /** Ordner und Aufbewahrung des Verlaufs (Texte und Prüfung des Ordners kommen aus dem Kit, `chat-archive-settings`). Vorgabe 50. */
   private _chatArchiveGroup(lang: Lang): KuroGroup {
     return {
       type: 'group', heading: resolveChatArchiveStrings({ lang }).settingsHeading,

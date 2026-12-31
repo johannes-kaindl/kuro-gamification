@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.172.0, src/apps/kuro-gamification/obsidian/persistence/DataStore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.174.0, src/apps/kuro-gamification/obsidian/persistence/DataStore.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /* ==========================================================
    DataStore — load/save with deep-merge against defaults.
    Forward-compatible: missing keys get default values.
@@ -26,6 +26,11 @@ const storedNumber: FieldCheck<number> = (raw, fallback) => parseNumeric(raw) ??
 
 const SETTINGS_CHECKS: SettingsSchema<KuroSettings> = {
   ...Object.fromEntries(Object.entries(DEFAULT_SETTINGS).filter(([, v]) => typeof v === 'number').map(([k]) => [k, storedNumber])),
+  // Ohne Eintrag steht hier schon die Vorgabe (50); ein kaputter Wert schaltet den Verlauf nie ein.
+  chatKeep: (raw) => {
+    const n = typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : raw;
+    return typeof n === 'number' && Number.isFinite(n) ? n : 0;
+  },
   settingsLayout: check<string>((v) => isString(v) && (SETTINGS_LAYOUTS as readonly string[]).includes(v)),
   chatInputPosition: oneOf(['bottom', 'top']),
   chatDailyContext: oneOf(['none', 'tasks', 'full']),

@@ -4,6 +4,8 @@ All notable changes to this plugin are documented here. This project follows [Ke
 
 ## [Unreleased]
 
+## [1.31.1] — 2027-01-01
+
 ### Fixed
 
 - If the chat view is closed and built again, the conversation keeps being saved into the same file instead of a second one.

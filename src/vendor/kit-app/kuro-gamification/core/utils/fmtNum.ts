@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.174.0, src/apps/kuro-gamification/core/utils/fmtNum.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.178.0, src/apps/kuro-gamification/core/utils/fmtNum.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { getLang } from '../../../../kit/i18n';
 
 /** Integer with the thousand-grouping of the interface language. */
